@@ -1,8 +1,9 @@
 # ADR-0008: Repository names of the kb family
 
 Status: Accepted (owner decision, 2026-11-13); amended 2026-11-14 (port repositories are brandless and live in
-`kokeb-labs-drivers`, see [Amendment](#amendment-2026-11-14)). Proposed names only: this record creates no
-repository.
+`kokeb-labs-drivers`, see [Amendment](#amendment-2026-11-14)). Rule 6's public address superseded by
+[ADR-0043](ADR-0043-github-only-contact.md) (2026-12-13: no email address; contact through GitHub). Proposed names
+only: this record creates no repository.
 
 ## Context
 
@@ -46,7 +47,8 @@ root that users type.
 
 6. Every repository tags `vX.Y.Z` and `vX.Y.Z-rc.N` only, publishes its site at
    `https://kokeb-labs.github.io/<repository>/`, is MIT with copyright "The `<repository>` authors", and uses
-   <kokeblabs@gmail.com> as its only public address.
+   the project's email address as its only public address (superseded by
+   [ADR-0043](ADR-0043-github-only-contact.md): no email address, contact through GitHub).
 
 Figure: [repository family](../design/ports.md#repository-family).
 

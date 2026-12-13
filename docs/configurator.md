@@ -263,4 +263,4 @@ gates reports the first of: MCU family (`KB-RES-013`), peripheral (`KB-RES-031`)
 (`KB-RES-033`), kb-core (`KB-RES-014`), language (`KB-RES-024`, `KB-RES-025`); a selection that cannot build at all
 (`KB-RES-003` to `KB-RES-008`, for example no port yet) blocks every driver with that one reason.
 
-Contact: <kokeblabs@gmail.com>
+Contact: [GitHub Discussions](https://github.com/kokeb-labs/.github/discussions)
