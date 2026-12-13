@@ -40,10 +40,10 @@ class ImageSbomTest(unittest.TestCase):
                           "soup:threadx", "soup:stm32cube-h7", "toolchain:arm-none-eabi-gcc"])
         by_ref = {c["bom-ref"]: c for c in doc["components"]}
         self.assertEqual(by_ref["kb-core"]["version"], "0.1.0-rc.4")
-        self.assertEqual(by_ref["kb-core"]["purl"], "pkg:github/kokeb-labs/kb-core@v0.1.0-rc.4")
+        self.assertEqual(by_ref["kb-core"]["purl"], "pkg:github/kokeb-labs-platform/kb-core@v0.1.0-rc.4")
         self.assertIn({"name": "kb:commit", "value": "a" * 40}, by_ref["kb-core"]["properties"])
         self.assertIn({"name": "kb:commit", "value": "2" * 40}, by_ref["driver-pcal9555"]["properties"])
-        self.assertEqual(by_ref["bsp:bsp-demo"]["purl"], "pkg:github/kokeb-labs/bsp-demo@v0.2.0")
+        self.assertEqual(by_ref["bsp:bsp-demo"]["purl"], "pkg:github/kokeb-labs-drivers/bsp-demo@v0.2.0")
         self.assertNotIn("licenses", by_ref["bsp:bsp-demo"])   # the lock does not say
         self.assertEqual(by_ref["soup:threadx"]["version"], "v6.5.2.202603b_rel")
         self.assertEqual(by_ref["soup:stm32cube-h7"]["version"], "v1.11.2")

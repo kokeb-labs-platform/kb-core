@@ -41,7 +41,7 @@
    "version": "v4.1",
    "from": "gitlink third_party/canopennode (the commit of tag v4.1); ADR-0038, docs/assurance/soup.md",
    "note": "The CANopen stack of the device node: built only for an image that selects the canopen part, behind kb-core's own boundary (components/lib/canopen/boundary/)."},
-  {"name": "kb-core", "kind": "framework", "repo": "kokeb-labs/kb-core", "tag": "latest", "version": "latest release tag",
+  {"name": "kb-core", "kind": "framework", "repo": "kokeb-labs-platform/kb-core", "tag": "latest", "version": "latest release tag",
    "from": "the newest vX.Y.Z or vX.Y.Z-rc.N tag of this repository when the scan runs",
    "note": "Its own released code, so a security advisory published for kb-core is seen by the scan."},
   {"name": "port-esp32", "kind": "port", "repo": "kokeb-labs-drivers/port-esp32", "tag": "latest", "version": "latest release tag",

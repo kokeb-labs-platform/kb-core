@@ -41,8 +41,8 @@ one holds and every rule has a pass and a fail vector.
 The file is YAML (or JSON). Names are lower-case words joined by single underscores (`spi1_stage_rx`); integers may be
 written `0x30000000`. Expressions are refused (`bytes: 2*2*6` is an error: write 24). Unknown keys are errors, not
 ignored. The schema is `catalog/schemas/board.schema.json`; the examples are
-[`examples/boards/stm32h743-dma`](https://github.com/kokeb-labs/kb-core/tree/main/examples/boards/stm32h743-dma) and
-[`esp32c6-dma`](https://github.com/kokeb-labs/kb-core/tree/main/examples/boards/esp32c6-dma).
+[`examples/boards/stm32h743-dma`](https://github.com/kokeb-labs-platform/kb-core/tree/main/examples/boards/stm32h743-dma) and
+[`esp32c6-dma`](https://github.com/kokeb-labs-platform/kb-core/tree/main/examples/boards/esp32c6-dma).
 
 | Key | Meaning |
 | --- | --- |

@@ -36,7 +36,7 @@ class SbomTest(unittest.TestCase):
         self.assertEqual([c["bom-ref"] for c in kb["components"]],
                          ["kb-core/utils", "kb-core/rtos", "kb-core/interfaces", "kb-core/handlers",
                           "kb-core/port-esp32"])
-        self.assertEqual(kb["purl"], "pkg:github/kokeb-labs/kb-core@v0.4.0")
+        self.assertEqual(kb["purl"], "pkg:github/kokeb-labs-platform/kb-core@v0.4.0")
         self.assertEqual(doc["components"][1]["licenses"], [{"license": {"id": "MIT"}}])
         self.assertEqual(doc["dependencies"][0]["dependsOn"], sorted(refs))
         self.assertTrue(doc["serialNumber"].startswith("urn:uuid:"))
@@ -70,7 +70,7 @@ class SbomTest(unittest.TestCase):
         self.assertIn("port-esp32", [c["ref"] for c in comps])
         dev = lock_of("022-dev-kb-core.json")
         doc = sbom.cyclonedx(dev)
-        self.assertEqual(doc["components"][0]["purl"], f"pkg:github/kokeb-labs/kb-core@{dev['kb_core']['commit']}")
+        self.assertEqual(doc["components"][0]["purl"], f"pkg:github/kokeb-labs-platform/kb-core@{dev['kb_core']['commit']}")
         spdx = sbom.spdx(dev)
         self.assertIn(dev["kb_core"]["commit"], spdx["packages"][1]["downloadLocation"])
 

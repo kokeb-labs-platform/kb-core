@@ -3528,8 +3528,8 @@ globalThis.KB_CATALOG = {
     "name": "host",
     "path": "components/lib/interfaces/host",
     "releases": [],
-    "repo": "kokeb-labs/kb-core",
-    "url": "https://github.com/kokeb-labs/kb-core.git"
+    "repo": "kokeb-labs-platform/kb-core",
+    "url": "https://github.com/kokeb-labs-platform/kb-core.git"
    },
    "rtos": [
     "host",
@@ -3755,8 +3755,8 @@ globalThis.KB_CATALOG = {
     "version": "0.1.0-rc.1"
    }
   ],
-  "repo": "kokeb-labs/kb-core",
-  "url": "https://github.com/kokeb-labs/kb-core.git"
+  "repo": "kokeb-labs-platform/kb-core",
+  "url": "https://github.com/kokeb-labs-platform/kb-core.git"
  },
  "rtos": [
   {

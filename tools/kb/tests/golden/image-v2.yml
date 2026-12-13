@@ -9,12 +9,12 @@ board:
 shields: [shields/carrier.dts]
 overlays: [demo_bench.overlay]
 kb_core:
-  repository: kokeb-labs/kb-core
+  repository: kokeb-labs-platform/kb-core
   commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 drivers: [tmc9660, pcal9555]
 ports:
-  - {name: stm32, repository: kokeb-labs/port-stm32, version: 0.1.0-rc.2, commit: cccccccccccccccccccccccccccccccccccccccc}
-kb_boot: {repository: kokeb-labs/kb-boot, version: 0.3.0, commit: dddddddddddddddddddddddddddddddddddddddd}
+  - {name: stm32, repository: kokeb-labs-drivers/port-stm32, version: 0.1.0-rc.2, commit: cccccccccccccccccccccccccccccccccccccccc}
+kb_boot: {repository: kokeb-labs-platform/kb-boot, version: 0.3.0, commit: dddddddddddddddddddddddddddddddddddddddd}
 rtos: threadx
 sdk: {name: stm32cube-h7, version: v1.11.2}
 toolchain: arm-none-eabi-gcc-13.2.1

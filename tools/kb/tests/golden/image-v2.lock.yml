@@ -42,7 +42,7 @@
   "kb_boot": {
     "commit": "dddddddddddddddddddddddddddddddddddddddd",
     "path": "firmware/kb-boot",
-    "repo": "kokeb-labs/kb-boot",
+    "repo": "kokeb-labs-platform/kb-boot",
     "tag": "v0.3.0",
     "version": "0.3.0"
   },
@@ -50,7 +50,7 @@
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "kind": "rc",
     "path": "firmware/kb-core",
-    "repo": "kokeb-labs/kb-core",
+    "repo": "kokeb-labs-platform/kb-core",
     "tag": "v0.1.0-rc.4",
     "version": "0.1.0-rc.4"
   },
@@ -63,7 +63,7 @@
       "commit": "cccccccccccccccccccccccccccccccccccccccc",
       "name": "stm32",
       "path": "firmware/ports/port-stm32",
-      "repo": "kokeb-labs/port-stm32",
+      "repo": "kokeb-labs-drivers/port-stm32",
       "tag": "v0.1.0-rc.2",
       "version": "0.1.0-rc.2"
     }

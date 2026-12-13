@@ -414,7 +414,7 @@ globalThis.KB_VULNERABILITIES = {
    "name": "kb-core",
    "note": "Its own released code, so a security advisory published for kb-core is seen by the scan.",
    "open": 0,
-   "purl": "pkg:github/kokeb-labs/kb-core@v0.1.0-rc.4",
+   "purl": "pkg:github/kokeb-labs-platform/kb-core@v0.1.0-rc.4",
    "reviewed": 0,
    "status": "none known",
    "version": "v0.1.0-rc.4"

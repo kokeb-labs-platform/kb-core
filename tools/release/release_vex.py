@@ -82,7 +82,7 @@ def document(snapshot: dict, aliases: dict, tag: str, created: str) -> dict | No
     version = tag[1:]
     return {
         "@context": CONTEXT,
-        "@id": f"https://github.com/kokeb-labs/kb-core/releases/download/{tag}/kb-core-{version}.openvex.json",
+        "@id": f"https://github.com/kokeb-labs-platform/kb-core/releases/download/{tag}/kb-core-{version}.openvex.json",
         "author": "The kb-core authors", "role": "Document Creator",
         "timestamp": created, "last_updated": created, "version": 1,
         "tooling": f"{TOOL}; scan of {snapshot['checked_at']}",

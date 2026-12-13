@@ -45,7 +45,7 @@ class EmitTest(unittest.TestCase):
         text = emit.fetch_text(lock)
         commands = [line for line in text.splitlines() if not line.startswith("#")]
         self.assertFalse(any("--recursive" in line for line in commands))
-        self.assertIn(f"pin 'external/kb-core' 'https://github.com/kokeb-labs/kb-core.git' 'v0.4.0' "
+        self.assertIn(f"pin 'external/kb-core' 'https://github.com/kokeb-labs-platform/kb-core.git' 'v0.4.0' "
                       f"'{lock['kb_core']['commit']}'", text)
         self.assertIn(f"pin 'external/drivers/driver-pcal9555' 'https://github.com/kokeb-labs-drivers/"
                       f"driver-pcal9555.git' 'v0.1.0' '{lock['drivers'][0]['commit']}'", text)

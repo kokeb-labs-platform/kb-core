@@ -7,7 +7,7 @@
 
 from . import repolayout
 
-KB_CORE_REPO = "kokeb-labs/kb-core"
+KB_CORE_REPO = "kokeb-labs-platform/kb-core"
 KB_CORE_LICENSE = "MIT"
 KB_CORE_AUTHORS = ["The kb-core authors"]
 PARTS = ["utils", "rtos", "dma", "interfaces", "handlers"]

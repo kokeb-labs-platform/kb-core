@@ -130,7 +130,7 @@
       "commit": "1db0b82914767ef3059455486bc204393bcef314",
       "kind": "release",
       "license": "MIT",
-      "repo": "kokeb-labs/kb-core",
+      "repo": "kokeb-labs-platform/kb-core",
       "tag": "v0.3.0",
       "version": "0.3.0"
     },

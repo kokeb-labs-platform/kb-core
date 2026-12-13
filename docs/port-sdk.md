@@ -15,7 +15,7 @@ Both are listed in `SHA256SUMS` and covered by the same signed build provenance 
 ([Verify a release](assurance/verify-release.md)):
 
 ```bash
-gh release download v0.1.0-rc.2 -R kokeb-labs/kb-core -p 'kb-port-sdk-*' -p SHA256SUMS
+gh release download v0.1.0-rc.2 -R kokeb-labs-platform/kb-core -p 'kb-port-sdk-*' -p SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
 gh attestation verify kb-port-sdk-0.1.0-rc.2.tar.gz -o kokeb-labs
 ```

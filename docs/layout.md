@@ -1,7 +1,7 @@
 # Repository layout
 
 Where things live is decided once, in
-[`tools/layout/paths.yml`](https://github.com/kokeb-labs/kb-core/blob/main/tools/layout/paths.yml).
+[`tools/layout/paths.yml`](https://github.com/kokeb-labs-platform/kb-core/blob/main/tools/layout/paths.yml).
 CMake, the tools, `tools/preflight.sh` and the tests read that file; none of them spells out a location, so another
 grouping is a change of one line there. Prose, workflow files and YAML cannot read it and carry the literal path;
 a check fails when one still names a retired location.

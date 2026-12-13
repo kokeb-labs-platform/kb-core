@@ -66,7 +66,7 @@ class Sbom(unittest.TestCase):
         self.assertEqual({c["name"] for c in self.cdx["components"]}, want)
         main = self.spdx["packages"][0]
         self.assertEqual((main["name"], main["versionInfo"], main["licenseDeclared"]), ("kb-core", "0.1.0-rc.2", "MIT"))
-        self.assertEqual(self.cdx["metadata"]["component"]["purl"], "pkg:github/kokeb-labs/kb-core@v0.1.0-rc.2")
+        self.assertEqual(self.cdx["metadata"]["component"]["purl"], "pkg:github/kokeb-labs-platform/kb-core@v0.1.0-rc.2")
 
     def test_licences_come_from_their_sources(self):
         by = {p["name"]: p for p in self.spdx["packages"]}

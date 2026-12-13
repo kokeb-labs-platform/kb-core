@@ -22,7 +22,7 @@ class FetchScriptTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         root = self.tmp.name
         self.github = os.path.join(root, "github")
-        kb = gitfixture.driver_repo(os.path.join(self.github, "kokeb-labs", "kb-core.git"), "kb", [("v0.4.0", "0.4.0", "[i2c]")])
+        kb = gitfixture.driver_repo(os.path.join(self.github, "kokeb-labs-platform", "kb-core.git"), "kb", [("v0.4.0", "0.4.0", "[i2c]")])
         drv = gitfixture.driver_repo(os.path.join(self.github, "kokeb-labs-drivers", "driver-chip.git"), "chip",
                                      [("v0.1.0", "0.1.0", "[i2c]")])
         self.kb_commit = gitfixture.git(kb, "rev-list", "-n", "1", "v0.4.0")
@@ -37,7 +37,7 @@ class FetchScriptTest(unittest.TestCase):
 
     def lock(self, drv_commit=None):
         return {
-            "image": "e2e", "kb_core": {"version": "0.4.0", "repo": "kokeb-labs/kb-core", "tag": "v0.4.0",
+            "image": "e2e", "kb_core": {"version": "0.4.0", "repo": "kokeb-labs-platform/kb-core", "tag": "v0.4.0",
                                         "commit": self.kb_commit},
             "ports": [{"name": "host", "in_tree": True, "path": "components/lib/interfaces/host", "commit": self.kb_commit}],
             "drivers": [{"name": "chip", "version": "0.1.0", "repo": "kokeb-labs-drivers/driver-chip",

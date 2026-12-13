@@ -35,7 +35,7 @@ class DiffTest(unittest.TestCase):
         new = copy.deepcopy(old)
         new["drivers"] = [d for d in new["drivers"] if d["name"] != "tmc9660"]
         new["kb_boot"] = None
-        new["ports"].append({"name": "esp32", "repo": "kokeb-labs/port-esp32", "version": "0.2.0", "tag": "v0.2.0",
+        new["ports"].append({"name": "esp32", "repo": "kokeb-labs-drivers/port-esp32", "version": "0.2.0", "tag": "v0.2.0",
                              "commit": "7" * 40, "path": "firmware/ports/port-esp32"})
         result = sbomdiff.diff(doc(old), doc(new))
         self.assertEqual(refs(result["added"]), ["port-esp32"])
