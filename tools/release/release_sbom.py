@@ -161,8 +161,8 @@ def gather(root: pathlib.Path, tag: str, commit: str) -> dict:
 
 def assemble(snapshot: dict, own: dict, drivers: dict, main_lic: dict, tag: str, commit: str, created: str) -> dict:
     """The model of the release from the scan snapshot and the licence records (pure)."""
-    main = {"name": "kb-core", "kind": "framework", "version": tag[1:], "commit": commit, "repo": "kokeb-labs/kb-core",
-            "purl": purl_of("kokeb-labs/kb-core", tag), "licence": main_lic["spdx"], "copyright": main_lic["copyright"],
+    main = {"name": "kb-core", "kind": "framework", "version": tag[1:], "commit": commit, "repo": "kokeb-labs-platform/kb-core",
+            "purl": purl_of("kokeb-labs-platform/kb-core", tag), "licence": main_lic["spdx"], "copyright": main_lic["copyright"],
             "licence_source": f"LICENSE at {commit}"}
     comps, missing = [], []
     for c in snapshot["components"]:
@@ -243,7 +243,7 @@ def spdx(doc: dict) -> dict:
     body["relationships"] = [
         {"spdxElementId": ids.get(a, a), "relationshipType": t, "relatedSpdxElement": ids.get(b, b)}
         for a, t, b in relationships(doc)]
-    body["documentNamespace"] = (f"https://github.com/kokeb-labs/kb-core/releases/{doc['tag']}/"
+    body["documentNamespace"] = (f"https://github.com/kokeb-labs-platform/kb-core/releases/{doc['tag']}/"
                                  f"kb-core-{version}.sbom.spdx.json#{uuid.uuid5(uuid.NAMESPACE_URL, digest(body))}")
     return body
 

@@ -204,7 +204,7 @@
       "The kb-core authors"
     ],
     "license": "MIT",
-    "repo": "kokeb-labs/kb-core",
+    "repo": "kokeb-labs-platform/kb-core",
     "versions": [
       {
         "commit": "080f7cfe7e98e006ac3b7c6695b3a9599a39f64d",
@@ -252,7 +252,7 @@
       "port": {
         "name": "host",
         "path": "components/lib/interfaces/host",
-        "repo": "kokeb-labs/kb-core",
+        "repo": "kokeb-labs-platform/kb-core",
         "versions": []
       },
       "rtos": [

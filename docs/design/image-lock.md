@@ -45,7 +45,7 @@ whose order is the devicetree merge order and is kept.
 | `catalog` | `sha256` of the catalogue file given with `--catalog`, else `null` | the file's bytes |
 
 Versions are `X.Y.Z` or `X.Y.Z-rc.N` and commits are 40 lower-case hex digits; a placeholder such as `TODO` is an
-error, so a draft image does not resolve until its pins exist. The BSP repository is `<owner of kb-core>/<bsp>`.
+error, so a draft image does not resolve until its pins exist. The BSP repository is `kokeb-labs-drivers/<bsp>`.
 
 ## Rules checked
 
@@ -63,7 +63,7 @@ empty image; the full pair is the golden test `tools/kb/tests/golden/image-v2.*`
 ```yaml
 schema: 2
 board: {bsp: bsp-demo, version: 0.2.0, commit: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, variant: demo, file: boards/demo.dts}
-kb_core: {repository: kokeb-labs/kb-core, commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}
+kb_core: {repository: kokeb-labs-platform/kb-core, commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}
 drivers: [tmc9660, pcal9555]
 rtos: threadx
 ```
@@ -75,7 +75,7 @@ rtos: threadx
      "repo": "kokeb-labs-drivers/driver-pcal9555", "source": "kb-core", "tag": "v0.1.0", "version": "0.1.0"}
   ],
   "kb_core": {"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "kind": "rc", "path": "firmware/kb-core",
-              "repo": "kokeb-labs/kb-core", "tag": "v0.1.0-rc.4", "version": "0.1.0-rc.4"},
+              "repo": "kokeb-labs-platform/kb-core", "tag": "v0.1.0-rc.4", "version": "0.1.0-rc.4"},
   "layout": "firmware",
   "schema": 2
 }

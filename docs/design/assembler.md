@@ -20,10 +20,10 @@ specification and has its own vectors in `tests/resolver/vectors/upgrade/`.
 
 | Document | Schema | Written by | Read by |
 | --- | --- | --- | --- |
-| Catalogue | [`catalog/schemas/catalog.schema.json`](https://github.com/kokeb-labs/kb-core/blob/main/catalog/schemas/catalog.schema.json) | `kb catalog build`, the release job | the resolver |
-| Image | [`catalog/schemas/kb-image.schema.json`](https://github.com/kokeb-labs/kb-core/blob/main/catalog/schemas/kb-image.schema.json) | the user, the site | the resolver |
-| Lock | [`catalog/schemas/lock.schema.json`](https://github.com/kokeb-labs/kb-core/blob/main/catalog/schemas/lock.schema.json) | the resolver, the release job | `kb sbom`, the fetch script, people |
-| `driver.yml` | [`catalog/schemas/driver-yml.schema.json`](https://github.com/kokeb-labs/kb-core/blob/main/catalog/schemas/driver-yml.schema.json) | each driver repository | `kb catalog build` |
+| Catalogue | [`catalog/schemas/catalog.schema.json`](https://github.com/kokeb-labs-platform/kb-core/blob/main/catalog/schemas/catalog.schema.json) | `kb catalog build`, the release job | the resolver |
+| Image | [`catalog/schemas/kb-image.schema.json`](https://github.com/kokeb-labs-platform/kb-core/blob/main/catalog/schemas/kb-image.schema.json) | the user, the site | the resolver |
+| Lock | [`catalog/schemas/lock.schema.json`](https://github.com/kokeb-labs-platform/kb-core/blob/main/catalog/schemas/lock.schema.json) | the resolver, the release job | `kb sbom`, the fetch script, people |
+| `driver.yml` | [`catalog/schemas/driver-yml.schema.json`](https://github.com/kokeb-labs-platform/kb-core/blob/main/catalog/schemas/driver-yml.schema.json) | each driver repository | `kb catalog build` |
 
 All three carry `schema: 1`. JSON is the exchange format; YAML is accepted where a person writes the file.
 

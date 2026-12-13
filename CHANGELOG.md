@@ -721,7 +721,7 @@ generated from them.
   fdo2, isf15acp4, max22200, mcp9700, ntc_thermistor, pca9685, pcal9555, pf1550, sfm_flow_meter, tle92466ed,
   tmc5160, tmc9660 and ws2812_rmt.
 
-[Unreleased]: https://github.com/kokeb-labs/kb-core/compare/v0.1.0-rc.4...HEAD
+[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.4...HEAD
 [0.1.0-rc.4]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.4
 [0.1.0-rc.3]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.3
 [0.1.0-rc.2]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.2

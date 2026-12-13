@@ -100,7 +100,7 @@ test('a development revision of kb-core is pinned by commit, an in-tree port is 
   const { r, out } = run(img);
   assert.equal(r.shared.ok, true, JSON.stringify(r.shared.errors));
   const sh = file(out, 'fetch');
-  assert.match(sh, /pin 'external\/kb-core' 'https:\/\/github\.com\/kokeb-labs\/kb-core\.git' '' '[0-9a-f]{40}'/);
+  assert.match(sh, /pin 'external\/kb-core' 'https:\/\/github\.com\/kokeb-labs-platform\/kb-core\.git' '' '[0-9a-f]{40}'/);
   assert.ok(!/external\/port-/.test(sh));
   assert.match(file(out, 'cmake'), /KB_DRIVER_BMP581_DIR "\$\{CMAKE_CURRENT_LIST_DIR\}\/external\/drivers\/driver-bmp581"/);
 });

@@ -13,7 +13,7 @@
  },
  "latest": {
   "kokeb-labs-drivers/port-esp32": "v0.1.0-rc.1",
-  "kokeb-labs/kb-core": "v0.1.0-rc.2"
+  "kokeb-labs-platform/kb-core": "v0.1.0-rc.2"
  },
  "pins": {
   "third_party/threadx": "1111111111111111111111111111111111111111"
@@ -26,7 +26,7 @@
   "gcc-mirror/gcc@releases/gcc-14.2.0": "5555555555555555555555555555555555555555",
   "gcc-mirror/gcc@releases/gcc-14.3.0": "7777777777777777777777777777777777777777",
   "kokeb-labs-drivers/port-esp32@v0.1.0-rc.1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "kokeb-labs/kb-core@v0.1.0-rc.2": "9999999999999999999999999999999999999999",
+  "kokeb-labs-platform/kb-core@v0.1.0-rc.2": "9999999999999999999999999999999999999999",
   "llvm/llvm-project@llvmorg-20.1.0": "8888888888888888888888888888888888888888"
  },
  "vulns": {

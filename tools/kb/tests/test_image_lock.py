@@ -144,7 +144,7 @@ class GitTest(unittest.TestCase):
         self.image = os.path.join(self.hal, "firmware", "boards", "demo", "kb-image.yml")
         with open(self.image, "w", encoding="utf-8") as fh:
             fh.write(f"schema: 2\nboard: {{bsp: bsp-demo, version: 0.2.0, commit: {self.bsp_commit}, variant: demo, "
-                     f"file: boards/demo.dts}}\nkb_core: {{repository: kokeb-labs/kb-core, commit: {self.kb_commit}}}\n"
+                     f"file: boards/demo.dts}}\nkb_core: {{repository: kokeb-labs-platform/kb-core, commit: {self.kb_commit}}}\n"
                      f"drivers: [chip]\n")
         self.kb_dir = os.path.join(self.hal, "firmware", "kb-core")
         self.folder = os.path.dirname(self.image)
@@ -290,8 +290,8 @@ class DriverPinRuleTest(unittest.TestCase):
 class FirmwareLayoutTest(unittest.TestCase):
     """`--layout firmware` for a schema-1 lock: kb-core is the existing submodule, the rest sits under firmware/."""
 
-    LOCK = {"image": "x", "kb_core": {"version": "0.4.0", "repo": "kokeb-labs/kb-core", "tag": "v0.4.0", "commit": "a" * 40},
-            "ports": [{"name": "esp32", "in_tree": False, "repo": "kokeb-labs/port-esp32", "version": "0.1.0",
+    LOCK = {"image": "x", "kb_core": {"version": "0.4.0", "repo": "kokeb-labs-platform/kb-core", "tag": "v0.4.0", "commit": "a" * 40},
+            "ports": [{"name": "esp32", "in_tree": False, "repo": "kokeb-labs-drivers/port-esp32", "version": "0.1.0",
                        "tag": "v0.1.0", "commit": "b" * 40}],
             "drivers": [{"name": "chip", "version": "0.1.0", "repo": "kokeb-labs-drivers/driver-chip",
                          "folder": "driver-chip", "tag": "v0.1.0", "commit": "c" * 40}],

@@ -21,7 +21,7 @@ CycloneDX or OpenVEX file.
 ## 1. The checksums
 
 ```bash
-gh release download v0.1.0-rc.3 -R kokeb-labs/kb-core
+gh release download v0.1.0-rc.3 -R kokeb-labs-platform/kb-core
 sha256sum -c SHA256SUMS            # macOS: shasum -a 256 -c SHA256SUMS
 ```
 

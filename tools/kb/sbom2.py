@@ -15,6 +15,8 @@ from .emit import canonical_json
 # The licence of the parts Kokeb Labs publishes (kb-core, drivers, ports, kb-boot). The lock does not carry
 # licences, so a component whose repository is not one of these says NOASSERTION.
 OWN_LICENCE = "MIT"
+# The organisation of the bsp-* repositories (the lock names a BSP only by its repository name).
+BSP_ORG = "kokeb-labs-drivers"
 _SOUP_LICENCE = {"threadx": ("MIT", "Eclipse Foundation"), "esp-idf": ("Apache-2.0", "Espressif Systems"),
                  "freertos": ("MIT", "Amazon Web Services")}
 
@@ -44,9 +46,8 @@ def components(lock):
     pinned third-party software (RTOS, SDK, toolchain)."""
     out = [_own("kb-core", "kb-core", "framework", "kb-core", lock["kb_core"])]
     board = lock["board"]
-    owner = lock["kb_core"]["repo"].split("/")[0]
     bsp = {"version": board["version"], "tag": board["tag"], "commit": board["commit"], "path": board["path"]}
-    out.append(_own(f"bsp:{board['bsp']}", board["bsp"], "library", "board-support", bsp, f"{owner}/{board['bsp']}"))
+    out.append(_own(f"bsp:{board['bsp']}", board["bsp"], "library", "board-support", bsp, f"{BSP_ORG}/{board['bsp']}"))
     for drv in lock["drivers"]:
         out.append(_own(f"driver-{drv['name']}", drv["repo"].split("/")[-1], "library", "driver", drv))
     for port in lock["ports"]:

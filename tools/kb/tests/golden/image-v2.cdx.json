@@ -6,7 +6,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/kokeb-labs/kb-core"
+          "url": "https://github.com/kokeb-labs-platform/kb-core"
         }
       ],
       "licenses": [
@@ -35,7 +35,7 @@
           "value": "firmware/kb-core"
         }
       ],
-      "purl": "pkg:github/kokeb-labs/kb-core@v0.1.0-rc.4",
+      "purl": "pkg:github/kokeb-labs-platform/kb-core@v0.1.0-rc.4",
       "type": "framework",
       "version": "0.1.0-rc.4"
     },
@@ -44,7 +44,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/kokeb-labs/bsp-demo"
+          "url": "https://github.com/kokeb-labs-drivers/bsp-demo"
         }
       ],
       "name": "bsp-demo",
@@ -66,7 +66,7 @@
           "value": "firmware/bsp/bsp-demo"
         }
       ],
-      "purl": "pkg:github/kokeb-labs/bsp-demo@v0.2.0",
+      "purl": "pkg:github/kokeb-labs-drivers/bsp-demo@v0.2.0",
       "type": "library",
       "version": "0.2.0"
     },
@@ -151,7 +151,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/kokeb-labs/port-stm32"
+          "url": "https://github.com/kokeb-labs-drivers/port-stm32"
         }
       ],
       "licenses": [
@@ -180,7 +180,7 @@
           "value": "firmware/ports/port-stm32"
         }
       ],
-      "purl": "pkg:github/kokeb-labs/port-stm32@v0.1.0-rc.2",
+      "purl": "pkg:github/kokeb-labs-drivers/port-stm32@v0.1.0-rc.2",
       "type": "library",
       "version": "0.1.0-rc.2"
     },
@@ -189,7 +189,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/kokeb-labs/kb-boot"
+          "url": "https://github.com/kokeb-labs-platform/kb-boot"
         }
       ],
       "licenses": [
@@ -218,7 +218,7 @@
           "value": "firmware/kb-boot"
         }
       ],
-      "purl": "pkg:github/kokeb-labs/kb-boot@v0.3.0",
+      "purl": "pkg:github/kokeb-labs-platform/kb-boot@v0.3.0",
       "type": "application",
       "version": "0.3.0"
     },
@@ -296,7 +296,7 @@
       "properties": [
         {
           "name": "kb:lock-sha256",
-          "value": "8dc140c87bcb97bfc5892a61dcb9c31635424b9a01da4774bd3172ca2021a970"
+          "value": "94600b4febe1ba306779e6efa922cd543480f0520ba2446fa174f614f66b6949"
         },
         {
           "name": "kb:board",
@@ -319,7 +319,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:2529a40d-bf5b-5c15-9727-a027512fd7fc",
+  "serialNumber": "urn:uuid:cca57f9e-7ec8-5300-838a-05d83c20cd91",
   "specVersion": "1.6",
   "version": 1
 }

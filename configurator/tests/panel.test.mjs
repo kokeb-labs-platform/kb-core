@@ -97,10 +97,10 @@ test('licence summary: all MIT, or the sorted list', () => {
 
 test('provenance: the release asset and the verify command, "per release process", never invented', () => {
   const ev = { release: { version: '1.2.3' }, supply: { release_assets: [{ name: 'kb-core-1.2.3.spdx.json', sha256: 'ab' }, { name: 'kb-core-1.2.3.tar.gz', sha256: 'cd' }] } };
-  const p = M.provenance(ev, 'kokeb-labs/kb-core');
+  const p = M.provenance(ev, 'kokeb-labs-platform/kb-core');
   assert.equal(p.state, 'per release process');
-  assert.equal(p.command, 'gh attestation verify kb-core-1.2.3.tar.gz --repo kokeb-labs/kb-core');
-  assert.equal(M.provenance(null, 'kokeb-labs/kb-core').state, 'none');
+  assert.equal(p.command, 'gh attestation verify kb-core-1.2.3.tar.gz --repo kokeb-labs-platform/kb-core');
+  assert.equal(M.provenance(null, 'kokeb-labs-platform/kb-core').state, 'none');
   assert.equal(M.provenance({ release: { version: '1' }, supply: { release_assets: [] } }, 'a/b').state, 'none');
   const evil = { release: { version: '1' }, supply: { release_assets: [{ name: 'x; rm -rf ~', sha256: '' }] } };
   assert.equal(M.provenance(evil, 'a/b').command, null);

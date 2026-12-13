@@ -1,6 +1,6 @@
 # kb-core
 
-[![CI](https://github.com/kokeb-labs/kb-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kokeb-labs/kb-core/actions/workflows/ci.yml)
+[![CI](https://github.com/kokeb-labs-platform/kb-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kokeb-labs-platform/kb-core/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-kokeb--labs.github.io%2Fkb--core-informational)](https://kokeb-labs.github.io/kb-core/)
 
@@ -11,7 +11,7 @@ behaviour. Six parts, each its own CMake target, one version. No heap, no except
 CI, developed at assurance level `high` ([ADR-0011](docs/adr/ADR-0011-assurance-level-high.md)); no safety class
 is claimed.
 
-> **Status: release candidate.** [v0.1.0-rc.4](https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.4) is
+> **Status: release candidate.** [v0.1.0-rc.4](https://github.com/kokeb-labs-platform/kb-core/releases/tag/v0.1.0-rc.4) is
 > the fourth release candidate: the parts, DMA assignment from a declared board, 23 pinned chip drivers, the ESP32 and
 > host ports and the port SDK, tested in CI. APIs may still change before 0.1.0.
 
@@ -21,7 +21,7 @@ Pick a chip, then enable only its driver. This builds the PCAL9555 I/O-expander 
 computer (CMake 3.25 or later, a C++20 compiler):
 
 ```bash
-git clone https://github.com/kokeb-labs/kb-core.git && cd kb-core
+git clone https://github.com/kokeb-labs-platform/kb-core.git && cd kb-core
 git submodule update --init components/drivers/driver-pcal9555
 cmake -S . -B build -DKB_BUILD_TESTS=ON -DKB_ENABLE_PCAL9555=ON
 cmake --build build -j && ctest --test-dir build

@@ -279,7 +279,7 @@ try {
     live: v('supply-sum').getAttribute('aria-live'), sum: v('supply-sum').textContent,
     inFiles: document.querySelectorAll('#advanced #tabs [role=tab]').length }; })()`);
   check('panel: SBOM, vulnerabilities, provenance and safety sections for the default selection', base.sections === 'SBOM|Known vulnerabilities|Provenance|Safety evidence'
-    && base.spdx && base.cdx && base.zip && /^gh attestation verify kb-core-.*\.tar\.gz --repo kokeb-labs\/kb-core$/.test(base.cmd) && /None known/.test(base.chip), base);
+    && base.spdx && base.cdx && base.zip && /^gh attestation verify kb-core-.*\.tar\.gz --repo kokeb-labs-platform\/kb-core$/.test(base.cmd) && /None known/.test(base.chip), base);
   check('panel: details closed by default, summary in a live region, files tabs stay under Advanced', !base.details && base.perDetail && base.live === 'polite'
     && /components/.test(base.sum) && base.inFiles === 9, base);
   await click('#add-bmp581');
