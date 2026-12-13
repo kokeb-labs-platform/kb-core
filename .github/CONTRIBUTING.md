@@ -14,4 +14,4 @@ kb-core rules are in [docs/contributing.md](../docs/contributing.md); the short 
   never copied from older stacks (ADR-0005).
 - A change to a boundary file, a deviation record or the layering rules needs a second review.
 
-Questions: open a discussion or write to <kokeblabs@gmail.com>.
+Questions: open a discussion in [GitHub Discussions](https://github.com/kokeb-labs/.github/discussions).

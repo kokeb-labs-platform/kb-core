@@ -114,7 +114,7 @@ The site is published at <https://kokeb-labs.github.io/kb-core/>. Build it local
 ## Contributing and security
 
 [Contributing](.github/CONTRIBUTING.md) and [security policy](.github/SECURITY.md). Contact:
-<kokeblabs@gmail.com>.
+[GitHub Discussions](https://github.com/kokeb-labs/.github/discussions).
 
 ## License
 

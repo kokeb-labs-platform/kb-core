@@ -74,14 +74,16 @@ test('every source file names its licence and the copyright holder', () => {
   }
 });
 
-test('wording rules: one public address, no names of people, products or tools', () => {
+test('wording rules: GitHub no-reply addresses only, no names of people, products or tools', () => {
+  const allowed = (a) => a === 'noreply@github.com' || /@users\.noreply\.github\.com$/.test(a) || /example\.com$/.test(a);
+  assert.ok(!allowed(['kokeblabs', 'gmail.com'].join('@')), 'the old role address is no longer allowed');
   const banned = [['hard', 'foc'], ['pw', '-controller'], ['clau', 'de'], ['anthro', 'pic'], ['co-auth', 'ored'], ['nebi', 'yu'], ['n3b', '3x'], ['generated ', 'with']]
     .map(([a, b]) => new RegExp(a + b, 'i'));
   for (const p of files.filter((f) => /\.(js|mjs|py|css|html|md|json|svg)$/.test(f) && !f.includes('vendor'))) {
     const text = readFileSync(p, 'utf8');
     for (const re of banned) assert.ok(!re.test(text), `${relative(root, p)} matches ${re}`);
     for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g)) {
-      assert.ok(['kokeblabs@gmail.com', 'noreply@github.com'].includes(m[0]) || /example\.com$/.test(m[0]), `${relative(root, p)}: ${m[0]}`);
+      assert.ok(allowed(m[0]), `${relative(root, p)}: ${m[0]}`);
     }
   }
 });

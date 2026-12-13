@@ -20,7 +20,7 @@ code under a Proposed record fails review. A record that waits for a need says s
 | [ADR-0005](ADR-0005-no-code-port.md) | No code is ported from older stacks | Accepted |
 | [ADR-0006](ADR-0006-concepts-only.md) | Interface contracts are C++20 concepts only; a register of permitted bases | Accepted |
 | [ADR-0007](ADR-0007-mcu-ports-isolated.md) | MCU ports start isolated in `components/ports/<mcu>/`, ready to move out | Accepted |
-| [ADR-0008](ADR-0008-repository-naming.md) | Repository names of the kb family | Accepted; amended 2026-11-14 (brandless `port-<family>`) |
+| [ADR-0008](ADR-0008-repository-naming.md) | Repository names of the kb family | Accepted; amended 2026-11-14 (brandless `port-<family>`); public address superseded by ADR-0043 |
 | [ADR-0009](ADR-0009-handler-thread-models.md) | Handler thread models, declared per bus | Accepted |
 | [ADR-0010](ADR-0010-handler-startup-pipeline.md) | Handler start-up is a pipeline of declared stages | Accepted |
 | [ADR-0011](ADR-0011-assurance-level-high.md) | Assurance level `high`; drivers and handlers are not the safety layer | Accepted |
@@ -43,5 +43,6 @@ code under a Proposed record fails review. A record that waits for a need says s
 | [ADR-0040](ADR-0040-interface-stays-in-kb-core.md) | The interface stays in kb-core, guarded by a CHANGELOG check instead of a repository (number provisional) | Accepted |
 | [ADR-0041](ADR-0041-runtime-gaps.md) | Runtime additions from the first product HAL: layout fingerprint, overdue safe rounds, release policy, ReadingCell, freshness, CommandCell, part kind | Accepted |
 | [ADR-0042](ADR-0042-can-controller-and-blob-store.md) | Two port contracts: `CanController` for protocol stacks, `BlobStore` (with `TwoCopyBlobStore`) for records that survive a reset (number provisional) | Accepted |
+| [ADR-0043](ADR-0043-github-only-contact.md) | GitHub-only contact: no email address; security reports through private vulnerability reporting, other contact through GitHub Discussions | Accepted |
 
 Format: Status, Context, Decision, Consequences, Alternatives considered.

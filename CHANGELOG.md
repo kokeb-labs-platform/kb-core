@@ -8,6 +8,10 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Changed
 
+- **GitHub-only contact (ADR-0043, accepted)**: the project has no email address. Security reports go through
+  GitHub private vulnerability reporting on the repository, other contact through GitHub Discussions
+  (`kokeb-labs/.github`). The configurator footer links Discussions; its page test allows only GitHub no-reply and
+  `example.com` addresses. ADR-0008 rule 6's public address is superseded.
 - **`kb dt`: ESP32-S3 SoC tree now checks.** `dts/xtensa/xtensa.dtsi` joined `tools/kb/data/dt/zephyr-paths.txt`
   (the preprocessor stopped at that include); KB-DT-CAP-004 accepts a plain memory node wholly inside a larger plain
   one as a carve-out (the shared memory of the S3 tree inside SRAM1). Equal ranges and partial overlaps are still

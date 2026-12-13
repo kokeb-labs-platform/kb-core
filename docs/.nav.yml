@@ -110,3 +110,4 @@ nav:
           - "ADR-0040 Interface stays in kb-core": adr/ADR-0040-interface-stays-in-kb-core.md
           - "ADR-0041 Runtime additions": adr/ADR-0041-runtime-gaps.md
           - "ADR-0042 CAN controller and blob store": adr/ADR-0042-can-controller-and-blob-store.md
+          - "ADR-0043 GitHub-only contact": adr/ADR-0043-github-only-contact.md
