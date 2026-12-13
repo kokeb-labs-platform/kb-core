@@ -1,8 +1,8 @@
 {
   "_comment": "Input of tools/build_catalog.py: MCU families, targets, boards, RTOS backends, bus kinds and kb-core facts that no driver.yml carries. Peripherals lists the MCU peripherals (rmt, ...) a driver can require of a target. Peripheral counts are the general-purpose instances a port can hand to drivers (from the vendor's SoC capability tables); usable_gpio is an approximate count for the named board and null where it is not known.",
   "kb_core": {
-    "repo": "kokeb-labs/kb-core",
-    "url": "https://github.com/kokeb-labs/kb-core.git",
+    "repo": "kokeb-labs-platform/kb-core",
+    "url": "https://github.com/kokeb-labs-platform/kb-core.git",
     "parts": ["utils", "rtos", "dma", "interfaces", "handlers"]
   },
   "rtos": [
@@ -93,7 +93,7 @@
       "default_rtos": "none",
       "default_language": {"standard": 20},
       "rtos_note": "The host port is kb-core's test doubles with fault injection; the host backend runs std::thread.",
-      "port": {"name": "host", "repo": "kokeb-labs/kb-core", "url": "https://github.com/kokeb-labs/kb-core.git", "path": "components/lib/interfaces/host"},
+      "port": {"name": "host", "repo": "kokeb-labs-platform/kb-core", "url": "https://github.com/kokeb-labs-platform/kb-core.git", "path": "components/lib/interfaces/host"},
       "targets": [
         {"id": "host", "label": "Host computer", "buses": {"i2c": 8, "spi": 8, "uart": 8, "can": 8, "pio": 8, "adc": 64, "gpio": null}, "peripherals": []}
       ],
