@@ -58,7 +58,7 @@ list of what is not scanned is below.
 | `freertos-kernel` | sdk-library | `V10.5.1` | `def7d2df2b05` | none known | 0 | 0 |
 | `gcc-arm-none-eabi` | toolchain | `14.3.0` | `c9cd41fba9eb` | none known | 0 | 0 |
 | `gcc-esp-elf` | toolchain | `14.2.0` | `04696df09633` | none known | 0 | 0 |
-| `kb-core` | framework | `v0.1.0-rc.4` | `3237f1e07be5` | none known | 0 | 0 |
+| `kb-core` | framework | `v0.1.0-rc.5` | `e8dab90832e8` | none known | 0 | 0 |
 | `llvm-project` | toolchain | `20.1.0` | `24a30daaa559` | none known | 0 | 0 |
 | `mbedtls` | sdk-library | `3.6.3` | `22098d41c662` | none known | 0 | 0 |
 | `micro-ecc` | sdk-library | `24c60e243580` | `24c60e243580` | none known | 0 | 0 |
