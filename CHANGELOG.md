@@ -8,6 +8,9 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Changed
 
+- **BSP early init uses drivers (ADR-0044, accepted)**: a BSP's early init talks to a chip through its kb driver, kb-core's
+  binding and the port's before-the-scheduler bus, releases the bus before the scheduler, and leaves run-time ownership to
+  the HAL. Docs only.
 - **Configurator tags: listed per driver.** The driver repositories' GitHub topics are now a bus word and a category
   word (`spi`, `sensor`), which do not say which sensor, so `configurator/data/tags.json` lists each published
   driver's search tags in `driver_tags` (the same tags and categories as before) and maps the category words
@@ -96,6 +99,13 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
   it coasts and confirms the coast. The two stops in register mode read both energising registers and the chip
   identity back (`Identity` proof) instead of returning `Unsupported`. `NoDevice` (a floating identity) maps to
   `kb::Status::NoDevice`.
+
+### Fixed
+
+- **Image lock: the BSP's repository.** `lock2.pins` (used by `kb fetch`, `kb verify` and `kb export`) named the
+  BSP `kokeb-labs-platform/<bsp>`, from kb-core's organisation; the BSPs live in `kokeb-labs-drivers`, as the SBOM
+  already said. Both now read `platforms.BSP_ORG`; a test pins it.
+
 
 ## [0.1.0-rc.4] - 2026-12-06
 
