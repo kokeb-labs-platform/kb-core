@@ -8,6 +8,9 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Changed
 
+- **BSP early init uses drivers (ADR-0044, proposed)**: a BSP's early init talks to a chip through its kb driver, kb-core's
+  binding and the port's before-the-scheduler bus, releases the bus before the scheduler, and leaves run-time ownership to
+  the HAL. Docs only.
 - **GitHub-only contact (ADR-0043, accepted)**: the project has no email address. Security reports go through
   GitHub private vulnerability reporting on the repository, other contact through GitHub Discussions
   (`kokeb-labs/.github`). The configurator footer links Discussions; its page test allows only GitHub no-reply and
