@@ -1,0 +1,114 @@
+{
+ "direction": "TB",
+ "edges": [
+  {
+   "from": "handlers",
+   "to": "interfaces",
+   "via": [
+    [
+     464,
+     179
+    ]
+   ]
+  },
+  {
+   "from": "runtime",
+   "to": "interfaces",
+   "via": []
+  },
+  {
+   "from": "interfaces",
+   "to": "rtos",
+   "via": []
+  },
+  {
+   "from": "rtos",
+   "to": "utils",
+   "via": []
+  },
+  {
+   "from": "dma",
+   "to": "utils",
+   "via": []
+  },
+  {
+   "from": "canopen",
+   "to": "utils",
+   "via": []
+  },
+  {
+   "from": "ports",
+   "to": "interfaces",
+   "via": []
+  },
+  {
+   "from": "handlers",
+   "to": "drivers",
+   "via": []
+  }
+ ],
+ "engine": "graphviz dot 13.1.0 (recorded for the reader; render never reads it)",
+ "figkit_layout": 1,
+ "id": "components-map",
+ "input": "6e79d9526a6154d71abf12c24cec6edbd0eb05dfacf11325622ff7fcb43dc2d5",
+ "nodes": {
+  "canopen": [
+   738,
+   593,
+   190,
+   69
+  ],
+  "dma": [
+   492,
+   584,
+   190,
+   88
+  ],
+  "drivers": [
+   492,
+   179,
+   190,
+   314
+  ],
+  "handlers": [
+   492,
+   9,
+   190,
+   69
+  ],
+  "interfaces": [
+   246,
+   292,
+   190,
+   88
+  ],
+  "ports": [
+   246,
+   0,
+   190,
+   88
+  ],
+  "rtos": [
+   246,
+   584,
+   190,
+   88
+  ],
+  "runtime": [
+   0,
+   9,
+   190,
+   69
+  ],
+  "utils": [
+   492,
+   763,
+   190,
+   88
+  ]
+ },
+ "size": [
+  928,
+  851
+ ]
+}
