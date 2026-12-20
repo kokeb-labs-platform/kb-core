@@ -1,7 +1,8 @@
 # ADR-0044: BSP early init may use drivers through the port before the scheduler
 
-Status: Proposed (number provisional). Amends [ADR-0035](ADR-0035-bsp-contract.md) point 1 (`overlay/`, "early init")
-and states the run-time rule of [ADR-0037](ADR-0037-product-hal-runtime.md) for the time before the scheduler.
+Status: Accepted (owner decision, 2026-12-19; number provisional). Amends [ADR-0035](ADR-0035-bsp-contract.md)
+point 1 (`overlay/`, "early init") and states the run-time rule of [ADR-0037](ADR-0037-product-hal-runtime.md) for the
+time before the scheduler.
 
 ## Context
 
