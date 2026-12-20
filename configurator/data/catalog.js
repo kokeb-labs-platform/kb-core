@@ -3656,10 +3656,34 @@ globalThis.KB_CATALOG = {
   ],
   "releases": [
    {
-    "bindings": [],
-    "commit": "19fad3939389498e1334431ce4b6f5d0d8f94719",
-    "date": "2026-12-20T07:09:56Z",
-    "kind": "dev",
+    "bindings": [
+     "ads7952",
+     "ads9324",
+     "alicat_basis2",
+     "as5047u",
+     "at25040b",
+     "bmp581",
+     "bno08x",
+     "canopen_client",
+     "dynamixel",
+     "fdo2",
+     "isf15acp4",
+     "max22200",
+     "mcp9700",
+     "ntc_thermistor",
+     "pca9685",
+     "pcal9555",
+     "pf1550",
+     "se05x",
+     "sfm_flow_meter",
+     "tle92466ed",
+     "tmc5160",
+     "tmc9660",
+     "ws2812_rmt"
+    ],
+    "commit": "e8dab90832e8f7c0480db519bd98f7642c1a1874",
+    "date": "2026-12-20T07:34:55Z",
+    "kind": "rc",
     "language": {
      "compilers": {
       "arm_gcc": "11",
@@ -3675,8 +3699,8 @@ globalThis.KB_CATALOG = {
      ]
     },
     "osv": null,
-    "tag": null,
-    "version": "0.1.0"
+    "tag": "v0.1.0-rc.5",
+    "version": "0.1.0-rc.5"
    },
    {
     "bindings": [
@@ -3898,7 +3922,7 @@ globalThis.KB_CATALOG = {
   }
  ],
  "schema": 1,
- "source_date": "2026-12-20T07:09:56Z",
+ "source_date": "2026-12-20T07:34:55Z",
  "tag_index": {
   "categories": {
    "io": 4,

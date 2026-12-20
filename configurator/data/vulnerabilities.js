@@ -408,16 +408,16 @@ globalThis.KB_VULNERABILITIES = {
   },
   {
    "advisories": [],
-   "commit": "3237f1e07be52f9c68ad9769a01ddc5f57f0ebe2",
+   "commit": "e8dab90832e8f7c0480db519bd98f7642c1a1874",
    "count": 0,
    "kind": "framework",
    "name": "kb-core",
    "note": "Its own released code, so a security advisory published for kb-core is seen by the scan.",
    "open": 0,
-   "purl": "pkg:github/kokeb-labs-platform/kb-core@v0.1.0-rc.4",
+   "purl": "pkg:github/kokeb-labs-platform/kb-core@v0.1.0-rc.5",
    "reviewed": 0,
    "status": "none known",
-   "version": "v0.1.0-rc.4"
+   "version": "v0.1.0-rc.5"
   },
   {
    "advisories": [],
