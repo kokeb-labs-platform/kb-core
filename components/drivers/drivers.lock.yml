@@ -74,8 +74,8 @@ drivers:
     kind: rc
   - name: pf1550
     repo: kokeb-labs-drivers/driver-pf1550
-    tag: v0.1.0-rc.1
-    commit: c45f52351738a9107f65ad0d4bb895cb8e1ff5d3
+    tag: v0.1.0-rc.4
+    commit: 788f208317618a545100adf6ef6190be9dbd6145
     kind: rc
   - name: ws2812_rmt
     repo: kokeb-labs-drivers/driver-ws2812-rmt

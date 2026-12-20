@@ -4,7 +4,7 @@
 not edit; the data is configurator/data/vulnerabilities.json (schema catalog/schemas/vulnerabilities.schema.json),
 written by tools/vuln/scan.py. -->
 
-Checked on **2026-12-11** (UTC) against the [OSV](https://osv.dev) database, by `kb-vuln-scan/1`. The scan asks about
+Checked on **2026-12-20** (UTC) against the [OSV](https://osv.dev) database, by `kb-vuln-scan/1`. The scan asks about
 the commit of each pinned component, so a release candidate and a moved tag are judged by the code that is pinned. A
 scan workflow repeats it, rebuilds this page and the configurator's data, and opens an issue when an advisory appears;
 it commits nothing. If the data is more than 10 days old the configurator and this page say so.
@@ -47,7 +47,7 @@ list of what is not scanned is below.
 | `driver-ntc-thermistor` | driver | `v0.1.0-rc.1` | `731831ed59bf` | none known | 0 | 0 |
 | `driver-pca9685` | driver | `v0.1.0-rc.1` | `ba554fcf9bff` | none known | 0 | 0 |
 | `driver-pcal9555` | driver | `v0.1.0-rc.1` | `b9dabab24897` | none known | 0 | 0 |
-| `driver-pf1550` | driver | `v0.1.0-rc.1` | `c45f52351738` | none known | 0 | 0 |
+| `driver-pf1550` | driver | `v0.1.0-rc.4` | `788f20831761` | none known | 0 | 0 |
 | `driver-se05x` | driver | `v0.1.0-rc.2` | `7538e10516f9` | none known | 0 | 0 |
 | `driver-sfm-flow-meter` | driver | `v0.1.0-rc.1` | `d7b75124f4e7` | none known | 0 | 0 |
 | `driver-tle92466ed` | driver | `v0.1.0-rc.1` | `4a33db170d10` | none known | 0 | 0 |
@@ -58,7 +58,7 @@ list of what is not scanned is below.
 | `freertos-kernel` | sdk-library | `V10.5.1` | `def7d2df2b05` | none known | 0 | 0 |
 | `gcc-arm-none-eabi` | toolchain | `14.3.0` | `c9cd41fba9eb` | none known | 0 | 0 |
 | `gcc-esp-elf` | toolchain | `14.2.0` | `04696df09633` | none known | 0 | 0 |
-| `kb-core` | framework | `v0.1.0-rc.4` | `3237f1e07be5` | none known | 0 | 0 |
+| `kb-core` | framework | `v0.1.0-rc.5` | `e8dab90832e8` | none known | 0 | 0 |
 | `llvm-project` | toolchain | `20.1.0` | `24a30daaa559` | none known | 0 | 0 |
 | `mbedtls` | sdk-library | `3.6.3` | `22098d41c662` | none known | 0 | 0 |
 | `micro-ecc` | sdk-library | `24c60e243580` | `24c60e243580` | none known | 0 | 0 |

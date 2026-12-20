@@ -4,7 +4,7 @@
 # Copyright (c) 2026 The kb-core authors
 """Build the schema-2 lock, its CMake fragment and the list of pinned sources; no I/O, no clock."""
 
-from . import emit, image2, sbom, semver
+from . import emit, image2, platforms, sbom, semver
 
 LOCK_HEADER = "# kb image lock (schema 2), written by kb resolve: do not edit.\n"
 LAYOUT = "firmware"
@@ -189,7 +189,7 @@ def pins(lock):
             "tag": kb["tag"], "commit": kb["commit"]}]
     bsp = lock["board"]
     out.append({"label": f"bsp {bsp['bsp']} {bsp['version']}", "path": bsp["path"], "parent": None,
-                "repo": f"{kb['repo'].split('/')[0]}/{bsp['bsp']}", "tag": bsp["tag"], "commit": bsp["commit"]})
+                "repo": f"{platforms.BSP_ORG}/{bsp['bsp']}", "tag": bsp["tag"], "commit": bsp["commit"]})
     for drv in lock["drivers"]:
         out.append({"label": f"driver {drv['name']} {drv['version']}", "path": drv["path"], "parent": kb["path"],
                     "repo": drv["repo"], "tag": drv["tag"], "commit": drv["commit"]})

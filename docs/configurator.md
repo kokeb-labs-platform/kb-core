@@ -9,6 +9,9 @@ or `configurator/offline.html` in the repository) and open it from disk.
 **[Open the configurator](app/index.html)**: pick a platform, add drivers, download the project. The defaults
 already resolve, so a first project takes four clicks.
 
+[From a selection to a firmware image](image-assembly.md) follows one board (VELA-MICRO-H7) from the selection to
+the product build.
+
 ## The main path
 
 Three steps, in this order; each one shows only what the earlier ones allow.
@@ -232,26 +235,32 @@ of targets and boards are approximate where the catalogue says so; check the boa
 
 ## Tags and availability
 
-Each driver carries search tags and one category, so the page only filters. They come from the GitHub topics of the
-driver repository, read by `build_catalog.py --online` with `gh api repos/<org>/<repo>/topics` and mapped by the rules
-in `configurator/data/tags.json` (schema `configurator/schemas-draft/tags.schema.json`):
+Each driver carries search tags and one category, so the page only filters. They come from the rules in
+`configurator/data/tags.json` (schema `configurator/schemas-draft/tags.schema.json`) and the GitHub topics of the driver
+repository, read by `build_catalog.py --online` with `gh api repos/<org>/<repo>/topics`. A driver repository's topics
+are a bus word and a category word (`spi`, `sensor`; `i2c`, `io`), which do not say which sensor, so the tags of each
+published driver are listed in `driver_tags`; the other rules apply to a driver not listed there:
 
 | Rule | Meaning |
 |---|---|
+| `driver_tags` | The tags of each published driver, by its `driver.yml` name, used whatever its topics say; its category is the one most of these tags have (`category_of`) |
 | `drop` | Topics every driver has (`cpp20`, `driver`, `embedded`, `header-only`, `kokeb-labs`, `misra-cpp`, `kb-driver`) and the bus names (`spi`, `i2c`, `uart`, `can`, `modbus`); never tags. `adc` is not a bus here and stays a tag |
 | `alias` | A variant spelling to the allowed tag it means (`motor-drive` and `gate-driver` to `motor-driver`, `ntc` to `temperature-sensor`) |
 | `allow` | The tags the page offers as chips; a topic that is none of the above (chip and vendor names, anything unknown) is not a tag and stays searchable through the card's own text |
 | `category_of` | Each allowed tag to one category: sensor, motor, memory, io, radio, secure-element or other. A driver's category is the one most of its tags have; a tie goes to the category listed first in `categories` |
-| `fallback` | A driver left with no allowed tag takes `category` from `driver.yml`, else tags from keywords of its description or README summary, else a category from its bus, else `other`; the category is never empty |
+| `topic_category` | A category word among the topics to its category (`actuator` to motor, `power` to other, `security` to secure-element); a topic that is also an allowed tag (`led`, `display`, `adc`) counts through `category_of` only when it is the driver's tag |
+| `fallback` | A driver left with no allowed tag takes tags from keywords of its description or README summary, and `category` from `driver.yml`, else its category word, else the category of those tags, else a category from its bus, else `other`; the category is never empty |
 
 The catalogue stores `tags` (sorted) and `category` per driver and a `tag_index` with the number of drivers per tag and
 per category, for the chip counts. The raw topics are not stored. Without `--online` the topics are not fetched and
 nothing is reused from an earlier build: the builder says so, tags come from the fallback only, and `--check` skips
 them; CI runs `--check --online`, which compares them. Commit a catalogue only after an online build.
 
-To add a tag: add it to `allow` and `category_of` in `tags.json` (and an `alias` for each spelling that should map to
-it), put the topic on the driver repositories, rebuild with `--online`, and commit the catalogue. `load_rules` refuses
-an alias that names a tag not in `allow`, a tag without a category and a tag that is also dropped.
+To publish a driver: add its tags to `driver_tags` (a test fails while a driver in the catalogue is missing there),
+rebuild with `--online`, and commit the catalogue. To add a tag: add it to `allow` and `category_of` (and an `alias`
+for each spelling that should map to it), then to the drivers in `driver_tags` that have it. `load_rules` refuses an
+alias that names a tag not in `allow`, a tag without a category, a tag that is also dropped, a category word that is
+also a tag, and a listed driver whose tags are empty, unsorted or not allowed.
 
 Availability is data too. Each driver has `requires` (bus kinds, MCU families, peripheral, RTOS backends, kb-core
 minimum and language floor of its newest version), each family has `default_language`, `rtos` and `default_rtos`, and

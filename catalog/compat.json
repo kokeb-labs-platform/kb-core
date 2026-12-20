@@ -281,7 +281,7 @@
       "bus": [
         "i2c"
       ],
-      "commit": "c45f52351738a9107f65ad0d4bb895cb8e1ff5d3",
+      "commit": "788f208317618a545100adf6ef6190be9dbd6145",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -290,7 +290,7 @@
       "name": "pf1550",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-pf1550",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.4",
       "version": "0.1.0"
     },
     {

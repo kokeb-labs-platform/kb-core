@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from kb import cli, emit, imagecmd, kbtree, lock2, yamlio
+from kb import cli, emit, imagecmd, kbtree, lock2, sbom2, yamlio
 
 from . import common, gitfixture
 
@@ -285,6 +285,22 @@ class DriverPinRuleTest(unittest.TestCase):
         self.assertEqual([f["code"] for f in found], ["KB-EXP-002", "KB-EXP-002"])
         self.assertIn("not pinned by kb-core", found[0]["message"])
         self.assertIn("comes from 'hal'", found[1]["message"])
+
+
+class PinsTest(unittest.TestCase):
+    """lock2.pins: where each pinned source is fetched from (pure)."""
+
+    def test_the_bsp_comes_from_the_bsp_organisation_not_kb_cores(self):
+        lock = lock2.build(image(), FACTS)["lock"]
+        self.assertTrue(lock["kb_core"]["repo"].startswith("kokeb-labs-platform/"))
+        bsp = [p for p in lock2.pins(lock) if p["label"].startswith("bsp ")]
+        self.assertEqual(len(bsp), 1)
+        self.assertEqual(bsp[0]["repo"], f"kokeb-labs-drivers/{lock['board']['bsp']}")
+
+    def test_the_lock_and_the_sbom_name_the_same_bsp_repository(self):
+        lock = lock2.build(image(), FACTS)["lock"]
+        bsp = [p for p in lock2.pins(lock) if p["label"].startswith("bsp ")][0]
+        self.assertEqual(bsp["repo"].split("/")[0], sbom2.BSP_ORG)
 
 
 class FirmwareLayoutTest(unittest.TestCase):
