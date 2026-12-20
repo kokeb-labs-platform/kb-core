@@ -2097,13 +2097,13 @@ globalThis.KB_CATALOG = {
    "folder": "driver-pf1550",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-pf1550 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "pf1550",
    "optional_pins": 2,
    "package": "HVQFN-40",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.4",
    "repo": "kokeb-labs-drivers/driver-pf1550",
    "requires": {
     "bus": [
@@ -2132,6 +2132,66 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-pf1550.git",
    "versions": [
+    {
+     "bus": [
+      "i2c"
+     ],
+     "commit": "788f208317618a545100adf6ef6190be9dbd6145",
+     "date": "2026-12-20T01:47:55Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.4",
+     "version": "0.1.0-rc.4"
+    },
+    {
+     "bus": [
+      "i2c"
+     ],
+     "commit": "edb82178a3f17fd519cf5bedfbb01a1ea10aebce",
+     "date": "2026-12-20T00:53:04Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "i2c"
@@ -3407,6 +3467,12 @@ globalThis.KB_CATALOG = {
      "usable_gpio": null
     },
     {
+     "id": "vela-micro-h7",
+     "label": "VELA-MICRO-H7 (STM32H747XI, dual core)",
+     "target": "stm32h7",
+     "usable_gpio": null
+    },
+    {
      "id": "nucleo-l476rg",
      "label": "NUCLEO-L476RG",
      "target": "stm32l4",
@@ -3426,15 +3492,39 @@ globalThis.KB_CATALOG = {
    "id": "stm32",
    "kb_mcu": "STM32",
    "label": "STM32 (STM32Cube)",
-   "port": null,
-   "port_planned": "kokeb-labs-drivers/port-stm32",
+   "port": {
+    "name": "stm32",
+    "path": "components/ports/stm32",
+    "releases": [
+     {
+      "commit": "9303e6406f7b9db7c9b178ea13411ddb759dcf02",
+      "date": "2026-12-20T01:23:49Z",
+      "kb_core": "",
+      "kind": "rc",
+      "osv": null,
+      "tag": "v0.1.0-rc.2",
+      "version": "0.1.0-rc.2"
+     },
+     {
+      "commit": "3cabfad5781e7fd0ec6d772c3428f06252a3ea85",
+      "date": "2026-11-14T13:53:20Z",
+      "kb_core": "",
+      "kind": "rc",
+      "osv": null,
+      "tag": "v0.1.0-rc.1",
+      "version": "0.1.0-rc.1"
+     }
+    ],
+    "repo": "kokeb-labs-drivers/port-stm32",
+    "url": "https://github.com/kokeb-labs-drivers/port-stm32.git"
+   },
    "rtos": [
     "freertos",
     "threadx",
     "none"
    ],
    "rtos_note": "STM32Cube offers FreeRTOS and ThreadX; bare metal is possible.",
-   "status": "planned",
+   "status": "supported",
    "targets": [
     {
      "buses": {
@@ -3565,6 +3655,53 @@ globalThis.KB_CATALOG = {
    "handlers"
   ],
   "releases": [
+   {
+    "bindings": [
+     "ads7952",
+     "ads9324",
+     "alicat_basis2",
+     "as5047u",
+     "at25040b",
+     "bmp581",
+     "bno08x",
+     "canopen_client",
+     "dynamixel",
+     "fdo2",
+     "isf15acp4",
+     "max22200",
+     "mcp9700",
+     "ntc_thermistor",
+     "pca9685",
+     "pcal9555",
+     "pf1550",
+     "se05x",
+     "sfm_flow_meter",
+     "tle92466ed",
+     "tmc5160",
+     "tmc9660",
+     "ws2812_rmt"
+    ],
+    "commit": "e8dab90832e8f7c0480db519bd98f7642c1a1874",
+    "date": "2026-12-20T07:34:55Z",
+    "kind": "rc",
+    "language": {
+     "compilers": {
+      "arm_gcc": "11",
+      "clang": "13",
+      "esp_idf": "5.0",
+      "gcc": "11"
+     },
+     "profile": "KB-CPP20",
+     "source": "kb.yml",
+     "standard": 20,
+     "tested": [
+      20
+     ]
+    },
+    "osv": null,
+    "tag": "v0.1.0-rc.5",
+    "version": "0.1.0-rc.5"
+   },
    {
     "bindings": [
      "ads7952",
@@ -3785,7 +3922,7 @@ globalThis.KB_CATALOG = {
   }
  ],
  "schema": 1,
- "source_date": "2026-12-10T17:36:04Z",
+ "source_date": "2026-12-20T07:34:55Z",
  "tag_index": {
   "categories": {
    "io": 4,

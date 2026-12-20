@@ -34,8 +34,20 @@ test('the ESP32-only driver is not offered on the host', () => {
   assert.equal(Object.keys(got).length, 1);
 });
 
-test('a planned family has no port', () => {
+test('stm32 is supported through port-stm32: every driver but the ESP32-only one', () => {
   const got = availability(site, { family: 'stm32' });
+  assert.deepEqual(Object.keys(byName(got)), ['ws2812_rmt']);
+  assert.equal(byName(got).ws2812_rmt.code, 'KB-RES-013');
+});
+
+test('a planned family has no port', () => {
+  // No family is planned in the shipped data since stm32 got its port, so plan one in a copy.
+  const planned = copy(site);
+  const stm32 = planned.families.find((f) => f.id === 'stm32');
+  stm32.status = 'planned';
+  stm32.port_planned = stm32.port.repo;
+  stm32.port = null;
+  const got = availability(planned, { family: 'stm32' });
   assert.deepEqual(got.available, []);
   assert.deepEqual([...new Set(got.unavailable.map((u) => u.code))], ['KB-RES-004']);
   assert.match(got.unavailable[0].reason, /no port/);

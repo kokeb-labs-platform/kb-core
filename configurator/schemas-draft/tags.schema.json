@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "kb configurator tag rules, schema 1",
-  "description": "configurator/data/tags.json: how GitHub topics of a driver repository become search tags and a category.",
+  "description": "configurator/data/tags.json: the search tags and category of each driver: the published drivers' tags, and how the GitHub topics of any other driver repository become tags and a category.",
   "type": "object",
-  "required": ["schema", "categories", "drop", "allow", "alias", "category_of", "fallback"],
+  "required": ["schema", "categories", "drop", "allow", "alias", "category_of", "topic_category", "driver_tags", "fallback"],
   "additionalProperties": false,
   "properties": {
     "_comment": {"type": "string"},
@@ -32,6 +32,21 @@
       "type": "object",
       "description": "Allowed tag to category",
       "additionalProperties": {"type": "string", "pattern": "^[a-z][a-z-]*$"}
+    },
+    "topic_category": {
+      "type": "object",
+      "description": "A category word among a driver's topics, to the category it names",
+      "properties": {"_comment": {"type": "string"}},
+      "additionalProperties": {"type": "string", "pattern": "^[a-z][a-z-]*$"}
+    },
+    "driver_tags": {
+      "type": "object",
+      "description": "driver.yml name of a published driver to its search tags (allowed tags, sorted), used whatever its topics say",
+      "properties": {"_comment": {"type": "string"}},
+      "additionalProperties": {
+        "type": "array", "uniqueItems": true,
+        "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}
+      }
     },
     "fallback": {
       "type": "object",
