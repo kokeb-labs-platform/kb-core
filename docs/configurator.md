@@ -9,6 +9,9 @@ or `configurator/offline.html` in the repository) and open it from disk.
 **[Open the configurator](app/index.html)**: pick a platform, add drivers, download the project. The defaults
 already resolve, so a first project takes four clicks.
 
+[From a selection to a firmware image](image-assembly.md) follows one board (VELA-MICRO-H7) from the selection to
+the product build.
+
 ## The main path
 
 Three steps, in this order; each one shows only what the earlier ones allow.
