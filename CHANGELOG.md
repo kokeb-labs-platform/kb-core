@@ -6,6 +6,14 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+## [0.1.0-rc.5] - 2026-12-20
+
+The fifth release candidate: driver pf1550 pinned at v0.1.0-rc.4. The configurator supports STM32 through
+port-stm32 and has the VELA-MICRO-H7 board, and its search tags follow the drivers' new topic scheme. ADR-0044 (BSP
+early init uses drivers) is accepted. The image lock now fetches the BSP from `kokeb-labs-drivers`, and the `kb`
+tool has new image commands (`kb sbom` of a schema-2 image, `kb sbom diff`, `kb export`, `kb scope`, `kb dt`
+views). APIs may still change before 0.1.0.
+
 ### Changed
 
 - **Driver pin: pf1550 v0.1.0-rc.4** (commit `788f20831761`, was v0.1.0-rc.1) in the gitlink, `drivers.lock.yml`,
@@ -750,7 +758,8 @@ generated from them.
   fdo2, isf15acp4, max22200, mcp9700, ntc_thermistor, pca9685, pcal9555, pf1550, sfm_flow_meter, tle92466ed,
   tmc5160, tmc9660 and ws2812_rmt.
 
-[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.4...HEAD
+[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.5...HEAD
+[0.1.0-rc.5]: https://github.com/kokeb-labs-platform/kb-core/releases/tag/v0.1.0-rc.5
 [0.1.0-rc.4]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.4
 [0.1.0-rc.3]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.3
 [0.1.0-rc.2]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.2
