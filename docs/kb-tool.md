@@ -63,7 +63,7 @@ kb-core commit, optional drivers, ports, kb-boot, RTOS, SDK, toolchain and board
 writes from it. The page [Image lock](design/image-lock.md) has the field table and an example.
 
 ```bash
-K=firmware/kb-core/tools/kb/kb.py; B=firmware/boards/synapse_micro_h7
+K=firmware/kb-core/tools/kb/kb.py; B=firmware/boards/vela_micro_h7
 python3 $K resolve $B/kb-image.yml -o $B/                  # kb-image.lock.yml and kb_image.cmake
 python3 $K resolve $B/kb-image.yml --catalog catalog.json  # also records the SHA-256 of the catalogue
 python3 $K fetch $B/kb-image.yml                           # init exactly the submodules the lock lists
@@ -151,9 +151,9 @@ with its pinned version and commit) as CycloneDX only; the component list is on 
 [Image, lock and SBOM](design/image-lock.md#sbom-of-the-image) page.
 
 ```bash
-python3 $K sbom $B/kb-image.lock.yml -o sbom/synapse_micro_h7.cdx.json
-python3 $K sbom diff sbom/old.cdx.json sbom/synapse_micro_h7.cdx.json            # text, for the pull request
-python3 $K sbom diff sbom/old.cdx.json sbom/synapse_micro_h7.cdx.json --json --exit-code
+python3 $K sbom $B/kb-image.lock.yml -o sbom/vela_micro_h7.cdx.json
+python3 $K sbom diff sbom/old.cdx.json sbom/vela_micro_h7.cdx.json            # text, for the pull request
+python3 $K sbom diff sbom/old.cdx.json sbom/vela_micro_h7.cdx.json --json --exit-code
 ```
 
 | Exit | `sbom diff` |
