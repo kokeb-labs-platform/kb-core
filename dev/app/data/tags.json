@@ -1,5 +1,5 @@
 {
-  "_comment": "Input of tools/build_catalog.py: how a driver repository's GitHub topics become the Configurator's search tags and category. A topic is dropped, aliased to an allowed tag, an allowed tag, or ignored (chip names, vendor names and unknown topics stay searchable through the card's own text). Read docs/configurator.md, section Tags, before changing it.",
+  "_comment": "Input of tools/build_catalog.py: the Configurator's search tags and category of each driver. A driver repository's GitHub topics are a bus word and a category word (spi, sensor), which do not say which sensor, so the tags of each published driver are listed in driver_tags. For a driver not listed there a topic is dropped, aliased to an allowed tag, an allowed tag, a category word, or ignored (chip names, vendor names and unknown topics stay searchable through the card's own text). Read docs/configurator.md, section Tags, before changing it.",
   "schema": 1,
   "categories": ["sensor", "motor", "memory", "io", "radio", "secure-element", "other"],
   "drop": [
@@ -48,8 +48,40 @@
     "stepper": "motor",
     "temperature-sensor": "sensor"
   },
+  "topic_category": {
+    "_comment": "A category word of the new topic scheme (a topic that is also an allowed tag counts through category_of). It gives the category of a driver that is not in driver_tags and has no allowed tag.",
+    "sensor": "sensor", "actuator": "motor", "motor": "motor", "memory": "memory", "io": "io", "radio": "radio",
+    "security": "secure-element", "power": "other"
+  },
+  "driver_tags": {
+    "_comment": "The search tags of each published driver, by driver.yml name: exactly these, whatever its topics say. Its category is the one most of these tags have (category_of). A new driver is added here when it is published.",
+    "ads7952": ["adc"],
+    "ads9324": ["adc"],
+    "alicat_basis2": ["flow-sensor"],
+    "as5047u": ["magnetic-encoder"],
+    "at25040b": ["eeprom"],
+    "bmp581": ["pressure-sensor"],
+    "bno08x": ["imu"],
+    "canopen_client": ["motor-driver"],
+    "dynamixel": ["servo"],
+    "fdo2": ["oxygen-sensor"],
+    "isf15acp4": ["display"],
+    "max22200": ["solenoid-driver"],
+    "mcp9700": ["adc", "temperature-sensor"],
+    "ntc_thermistor": ["adc", "temperature-sensor"],
+    "pca9685": ["pwm-controller"],
+    "pcal9555": ["gpio-expander"],
+    "pf1550": ["battery-charger", "pmic"],
+    "se05x": ["secure-element"],
+    "sfm_flow_meter": ["flow-sensor"],
+    "tle92466ed": ["solenoid-driver"],
+    "tmc5160": ["motion-control", "motor-driver", "stepper"],
+    "tmc9660": ["motion-control", "motor-driver", "servo"],
+    "tmp117": ["temperature-sensor"],
+    "ws2812_rmt": ["led"]
+  },
   "fallback": {
-    "_comment": "Used only when no topic ends as an allowed tag: driver.yml `category` (when it names a category), then the first keyword found in driver.yml `description` or the README summary, then the bus. The category is never empty.",
+    "_comment": "Used only for a driver that is not in driver_tags and has no topic that ends as an allowed tag. Tags: the keywords found in driver.yml `description` or the README summary. Category: driver.yml `category` (when it names a category), then a category word among its topics (topic_category), then the category of the keyword tags, then the bus. The category is never empty.",
     "keywords": {
       "temperature": "temperature-sensor",
       "pressure": "pressure-sensor",

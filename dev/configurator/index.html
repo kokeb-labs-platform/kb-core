@@ -1848,9 +1848,11 @@ tree. A tag whose commit differs between a local clone and GitHub stops the buil
 come from the scan in CI (osv-scanner); a component without a scan shows <em>not scanned</em>. Bus counts and free pins
 of targets and boards are approximate where the catalogue says so; check the board's schematic.</p>
 <h2 id="tags-and-availability">Tags and availability<a class="headerlink" href="#tags-and-availability" title="Permanent link">&para;</a></h2>
-<p>Each driver carries search tags and one category, so the page only filters. They come from the GitHub topics of the
-driver repository, read by <code>build_catalog.py --online</code> with <code>gh api repos/&lt;org&gt;/&lt;repo&gt;/topics</code> and mapped by the rules
-in <code>configurator/data/tags.json</code> (schema <code>configurator/schemas-draft/tags.schema.json</code>):</p>
+<p>Each driver carries search tags and one category, so the page only filters. They come from the rules in
+<code>configurator/data/tags.json</code> (schema <code>configurator/schemas-draft/tags.schema.json</code>) and the GitHub topics of the driver
+repository, read by <code>build_catalog.py --online</code> with <code>gh api repos/&lt;org&gt;/&lt;repo&gt;/topics</code>. A driver repository's topics
+are a bus word and a category word (<code>spi</code>, <code>sensor</code>; <code>i2c</code>, <code>io</code>), which do not say which sensor, so the tags of each
+published driver are listed in <code>driver_tags</code>; the other rules apply to a driver not listed there:</p>
 <table>
 <thead>
 <tr>
@@ -1859,6 +1861,10 @@ in <code>configurator/data/tags.json</code> (schema <code>configurator/schemas-d
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>driver_tags</code></td>
+<td>The tags of each published driver, by its <code>driver.yml</code> name, used whatever its topics say; its category is the one most of these tags have (<code>category_of</code>)</td>
+</tr>
 <tr>
 <td><code>drop</code></td>
 <td>Topics every driver has (<code>cpp20</code>, <code>driver</code>, <code>embedded</code>, <code>header-only</code>, <code>kokeb-labs</code>, <code>misra-cpp</code>, <code>kb-driver</code>) and the bus names (<code>spi</code>, <code>i2c</code>, <code>uart</code>, <code>can</code>, <code>modbus</code>); never tags. <code>adc</code> is not a bus here and stays a tag</td>
@@ -1876,8 +1882,12 @@ in <code>configurator/data/tags.json</code> (schema <code>configurator/schemas-d
 <td>Each allowed tag to one category: sensor, motor, memory, io, radio, secure-element or other. A driver's category is the one most of its tags have; a tie goes to the category listed first in <code>categories</code></td>
 </tr>
 <tr>
+<td><code>topic_category</code></td>
+<td>A category word among the topics to its category (<code>actuator</code> to motor, <code>power</code> to other, <code>security</code> to secure-element); a topic that is also an allowed tag (<code>led</code>, <code>display</code>, <code>adc</code>) counts through <code>category_of</code> only when it is the driver's tag</td>
+</tr>
+<tr>
 <td><code>fallback</code></td>
-<td>A driver left with no allowed tag takes <code>category</code> from <code>driver.yml</code>, else tags from keywords of its description or README summary, else a category from its bus, else <code>other</code>; the category is never empty</td>
+<td>A driver left with no allowed tag takes tags from keywords of its description or README summary, and <code>category</code> from <code>driver.yml</code>, else its category word, else the category of those tags, else a category from its bus, else <code>other</code>; the category is never empty</td>
 </tr>
 </tbody>
 </table>
@@ -1885,9 +1895,11 @@ in <code>configurator/data/tags.json</code> (schema <code>configurator/schemas-d
 per category, for the chip counts. The raw topics are not stored. Without <code>--online</code> the topics are not fetched and
 nothing is reused from an earlier build: the builder says so, tags come from the fallback only, and <code>--check</code> skips
 them; CI runs <code>--check --online</code>, which compares them. Commit a catalogue only after an online build.</p>
-<p>To add a tag: add it to <code>allow</code> and <code>category_of</code> in <code>tags.json</code> (and an <code>alias</code> for each spelling that should map to
-it), put the topic on the driver repositories, rebuild with <code>--online</code>, and commit the catalogue. <code>load_rules</code> refuses
-an alias that names a tag not in <code>allow</code>, a tag without a category and a tag that is also dropped.</p>
+<p>To publish a driver: add its tags to <code>driver_tags</code> (a test fails while a driver in the catalogue is missing there),
+rebuild with <code>--online</code>, and commit the catalogue. To add a tag: add it to <code>allow</code> and <code>category_of</code> (and an <code>alias</code>
+for each spelling that should map to it), then to the drivers in <code>driver_tags</code> that have it. <code>load_rules</code> refuses an
+alias that names a tag not in <code>allow</code>, a tag without a category, a tag that is also dropped, a category word that is
+also a tag, and a listed driver whose tags are empty, unsorted or not allowed.</p>
 <p>Availability is data too. Each driver has <code>requires</code> (bus kinds, MCU families, peripheral, RTOS backends, kb-core
 minimum and language floor of its newest version), each family has <code>default_language</code>, <code>rtos</code> and <code>default_rtos</code>, and
 each target has <code>peripherals</code>. <code>availability(catalog, selection)</code> in <code>configurator/resolver.mjs</code> and
