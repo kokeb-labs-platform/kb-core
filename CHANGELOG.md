@@ -8,6 +8,9 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Changed
 
+- **BSP early init uses drivers (ADR-0044, accepted)**: a BSP's early init talks to a chip through its kb driver, kb-core's
+  binding and the port's before-the-scheduler bus, releases the bus before the scheduler, and leaves run-time ownership to
+  the HAL. Docs only.
 - **Configurator tags: listed per driver.** The driver repositories' GitHub topics are now a bus word and a category
   word (`spi`, `sensor`), which do not say which sensor, so `configurator/data/tags.json` lists each published
   driver's search tags in `driver_tags` (the same tags and categories as before) and maps the category words
