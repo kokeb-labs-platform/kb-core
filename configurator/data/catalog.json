@@ -2095,7 +2095,7 @@
    "folder": "driver-pf1550",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-pf1550 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "pf1550",
@@ -2130,6 +2130,66 @@
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-pf1550.git",
    "versions": [
+    {
+     "bus": [
+      "i2c"
+     ],
+     "commit": "788f208317618a545100adf6ef6190be9dbd6145",
+     "date": "2026-12-20T01:47:55Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.4",
+     "version": "0.1.0-rc.4"
+    },
+    {
+     "bus": [
+      "i2c"
+     ],
+     "commit": "edb82178a3f17fd519cf5bedfbb01a1ea10aebce",
+     "date": "2026-12-20T00:53:04Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "i2c"
@@ -3564,6 +3624,29 @@
   ],
   "releases": [
    {
+    "bindings": [],
+    "commit": "8297ecdc6c8d151ddf220dc04dc200fcf8edbb60",
+    "date": "2026-12-13T18:09:14Z",
+    "kind": "dev",
+    "language": {
+     "compilers": {
+      "arm_gcc": "11",
+      "clang": "13",
+      "esp_idf": "5.0",
+      "gcc": "11"
+     },
+     "profile": "KB-CPP20",
+     "source": "kb.yml",
+     "standard": 20,
+     "tested": [
+      20
+     ]
+    },
+    "osv": null,
+    "tag": null,
+    "version": "0.1.0"
+   },
+   {
     "bindings": [
      "ads7952",
      "ads9324",
@@ -3783,7 +3866,7 @@
   }
  ],
  "schema": 1,
- "source_date": "2026-12-10T17:36:04Z",
+ "source_date": "2026-12-20T01:47:55Z",
  "tag_index": {
   "categories": {
    "io": 4,

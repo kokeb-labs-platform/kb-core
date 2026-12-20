@@ -81,6 +81,32 @@ class TagMappingTest(unittest.TestCase):
         self.assertEqual(got["tags"], ["stepper"])
         self.assertEqual(got["category"], "motor")
 
+    def test_a_listed_driver_takes_its_listed_tags_whatever_its_topics_say(self):
+        # The topic scheme: a bus word and a category word, which do not say which sensor (or that led means PWM).
+        self.assertEqual(tags.driver_tags(["i2c", "sensor"], {"name": "tmp117"}, "", ["i2c"], self.rules),
+                         {"tags": ["temperature-sensor"], "category": "sensor"})
+        self.assertEqual(tags.driver_tags(["i2c", "led"], {"name": "pca9685"}, "", ["i2c"], self.rules),
+                         {"tags": ["pwm-controller"], "category": "io"})
+        self.assertEqual(tags.driver_tags(None, {"name": "pf1550"}, "", ["i2c"], self.rules),
+                         {"tags": ["battery-charger", "pmic"], "category": "other"})
+
+    def test_category_word_gives_the_category_of_an_unlisted_driver(self):
+        got = tags.driver_tags(["i2c", "sensor"], {"name": "newchip"}, "C++20 driver for a chip", ["i2c"], self.rules)
+        self.assertEqual(got, {"tags": [], "category": "sensor"})
+        got = tags.driver_tags(["spi", "actuator"], {"name": "newchip"}, "", ["spi"], self.rules)
+        self.assertEqual(got["category"], "motor")
+        got = tags.driver_tags(["i2c", "security"], {"name": "newchip"}, "", ["i2c"], self.rules)
+        self.assertEqual(got["category"], "secure-element")
+
+    def test_category_word_comes_before_the_keyword_tags(self):
+        got = tags.driver_tags(["i2c", "power"], {"name": "newchip"}, "Battery charger with LED driver", ["i2c"],
+                               self.rules)
+        self.assertEqual(got, {"tags": ["battery-charger", "led"], "category": "other"})
+
+    def test_a_declared_category_still_comes_first(self):
+        got = tags.driver_tags(["i2c", "sensor"], {"name": "newchip", "category": "radio"}, "", ["i2c"], self.rules)
+        self.assertEqual(got["category"], "radio")
+
     def test_counts(self):
         drivers = [{"tags": ["adc", "temperature-sensor"], "category": "sensor"},
                    {"tags": ["adc"], "category": "sensor"},
@@ -100,6 +126,11 @@ class TagMappingTest(unittest.TestCase):
             (lambda r: r["category_of"].pop("imu"), "no category_of"),
             (lambda r: r["category_of"].update({"imu": "nonsense"}), "not one of categories"),
             (lambda r: r["drop"].append("imu"), "both allow and drop"),
+            (lambda r: r["topic_category"].update({"sensor": "nonsense"}), "not one of categories"),
+            (lambda r: r["topic_category"].update({"imu": "sensor"}), "also an allowed tag"),
+            (lambda r: r["driver_tags"].update({"x": ["not-allowed"]}), "not in allow"),
+            (lambda r: r["driver_tags"].update({"x": ["imu", "adc"]}), "not sorted"),
+            (lambda r: r["driver_tags"].update({"x": []}), "no tags"),
         ]:
             rules = copy.deepcopy(self.rules)
             mutate(rules)
@@ -128,6 +159,14 @@ class CommittedCatalogueTest(unittest.TestCase):
                 self.assertEqual(drv["tags"], sorted(set(drv["tags"])))
                 self.assertTrue(set(drv["tags"]) <= set(self.rules["allow"]))
                 self.assertIn(drv["category"], self.rules["categories"])
+
+    def test_every_driver_has_its_listed_tags(self):
+        listed = dict(tags.entries(self.rules["driver_tags"]))
+        for drv in self.catalog["drivers"]:
+            with self.subTest(driver=drv["name"]):
+                self.assertIn(drv["name"], listed, "a published driver is listed in tags.json driver_tags")
+                self.assertEqual(drv["tags"], listed[drv["name"]])
+                self.assertEqual(drv["category"], tags.category_of_tags(listed[drv["name"]], self.rules))
 
     def test_counts_match_the_drivers(self):
         self.assertEqual(self.catalog["tag_index"], tags.tag_index(self.catalog["drivers"], self.rules))

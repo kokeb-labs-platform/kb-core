@@ -8,6 +8,12 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Changed
 
+- **Configurator tags: listed per driver.** The driver repositories' GitHub topics are now a bus word and a category
+  word (`spi`, `sensor`), which do not say which sensor, so `configurator/data/tags.json` lists each published
+  driver's search tags in `driver_tags` (the same tags and categories as before) and maps the category words
+  (`topic_category`: `actuator` to motor, `power` to other, `security` to secure-element) for a driver not listed yet.
+  The catalogue check on main failed on this ("catalogue differs"); the catalogue is rebuilt with the new driver
+  tags. A test fails while a published driver is missing from `driver_tags`.
 - **GitHub-only contact (ADR-0043, accepted)**: the project has no email address. Security reports go through
   GitHub private vulnerability reporting on the repository, other contact through GitHub Discussions
   (`kokeb-labs/.github`). The configurator footer links Discussions; its page test allows only GitHub no-reply and
