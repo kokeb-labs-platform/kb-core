@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-11",
+ "checked_at": "2026-12-20",
  "components": [
   {
    "advisories": [],
@@ -269,15 +269,15 @@
   },
   {
    "advisories": [],
-   "commit": "c45f52351738a9107f65ad0d4bb895cb8e1ff5d3",
+   "commit": "788f208317618a545100adf6ef6190be9dbd6145",
    "count": 0,
    "kind": "driver",
    "name": "driver-pf1550",
    "open": 0,
-   "purl": "pkg:github/kokeb-labs-drivers/driver-pf1550@v0.1.0-rc.1",
+   "purl": "pkg:github/kokeb-labs-drivers/driver-pf1550@v0.1.0-rc.4",
    "reviewed": 0,
    "status": "none known",
-   "version": "v0.1.0-rc.1"
+   "version": "v0.1.0-rc.4"
   },
   {
    "advisories": [],

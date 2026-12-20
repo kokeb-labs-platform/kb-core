@@ -62,13 +62,12 @@
       "id": "stm32",
       "label": "STM32 (STM32Cube)",
       "kb_mcu": "STM32",
-      "status": "planned",
+      "status": "supported",
       "rtos": ["freertos", "threadx", "none"],
       "default_rtos": "freertos",
       "default_language": {"standard": 20},
       "rtos_note": "STM32Cube offers FreeRTOS and ThreadX; bare metal is possible.",
-      "port": null,
-      "port_planned": "kokeb-labs-drivers/port-stm32",
+      "port": {"name": "stm32", "repo": "kokeb-labs-drivers/port-stm32", "url": "https://github.com/kokeb-labs-drivers/port-stm32.git", "path": "components/ports/stm32"},
       "targets": [
         {"id": "stm32f4", "label": "STM32F4", "buses": {"i2c": 3, "spi": 4, "uart": 6, "can": 2, "pio": 0, "adc": 16, "gpio": 50}, "peripherals": []},
         {"id": "stm32g4", "label": "STM32G4", "buses": {"i2c": 4, "spi": 3, "uart": 5, "can": 3, "pio": 0, "adc": 16, "gpio": 52}, "peripherals": []},
@@ -80,6 +79,7 @@
         {"id": "nucleo-f446re",  "label": "NUCLEO-F446RE",  "target": "stm32f4", "usable_gpio": null},
         {"id": "nucleo-g474re",  "label": "NUCLEO-G474RE",  "target": "stm32g4", "usable_gpio": null},
         {"id": "nucleo-h743zi",  "label": "NUCLEO-H743ZI",  "target": "stm32h7", "usable_gpio": null},
+        {"id": "vela-micro-h7",  "label": "VELA-MICRO-H7 (STM32H747XI, dual core)", "target": "stm32h7", "usable_gpio": null},
         {"id": "nucleo-l476rg",  "label": "NUCLEO-L476RG",  "target": "stm32l4", "usable_gpio": null},
         {"id": "nucleo-u575zi",  "label": "NUCLEO-U575ZI-Q", "target": "stm32u5", "usable_gpio": null}
       ]

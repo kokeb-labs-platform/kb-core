@@ -37,6 +37,10 @@
          <lastmod>2026-12-20</lastmod>
     </url>
     <url>
+         <loc>https://kokeb-labs-platform.github.io/kb-core/latest/image-assembly/</loc>
+         <lastmod>2026-12-20</lastmod>
+    </url>
+    <url>
          <loc>https://kokeb-labs-platform.github.io/kb-core/latest/kb-tool/</loc>
          <lastmod>2026-12-20</lastmod>
     </url>
@@ -202,6 +206,10 @@
     </url>
     <url>
          <loc>https://kokeb-labs-platform.github.io/kb-core/latest/adr/ADR-0043-github-only-contact/</loc>
+         <lastmod>2026-12-20</lastmod>
+    </url>
+    <url>
+         <loc>https://kokeb-labs-platform.github.io/kb-core/latest/adr/ADR-0044-bsp-early-init-uses-drivers/</loc>
          <lastmod>2026-12-20</lastmod>
     </url>
     <url>
