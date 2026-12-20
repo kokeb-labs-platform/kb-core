@@ -2103,7 +2103,7 @@ globalThis.KB_CATALOG = {
    "name": "pf1550",
    "optional_pins": 2,
    "package": "HVQFN-40",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.4",
    "repo": "kokeb-labs-drivers/driver-pf1550",
    "requires": {
     "bus": [
@@ -3657,8 +3657,8 @@ globalThis.KB_CATALOG = {
   "releases": [
    {
     "bindings": [],
-    "commit": "a5020f6f78a91feababadf1ac1d790d37e13f51a",
-    "date": "2026-12-20T06:34:19Z",
+    "commit": "19fad3939389498e1334431ce4b6f5d0d8f94719",
+    "date": "2026-12-20T07:09:56Z",
     "kind": "dev",
     "language": {
      "compilers": {
@@ -3898,7 +3898,7 @@ globalThis.KB_CATALOG = {
   }
  ],
  "schema": 1,
- "source_date": "2026-12-20T06:34:19Z",
+ "source_date": "2026-12-20T07:09:56Z",
  "tag_index": {
   "categories": {
    "io": 4,
