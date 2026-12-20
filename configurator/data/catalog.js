@@ -380,7 +380,8 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The BASIS 2 is a family of gas mass flow meters (B series) and controllers (BC series): it reports the flow, temperature and total of nine gases, and a controller sets the flow with its own valve (Introduction, p. 3).",
    "tags": [
-    "flow-sensor"
+    "flow-sensor",
+    "temperature-sensor"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-alicat-basis2.git",
    "versions": [
@@ -453,7 +454,7 @@ globalThis.KB_CATALOG = {
   },
   {
    "capabilities": [],
-   "category": "sensor",
+   "category": "io",
    "chip": "AS5047U",
    "figures": [
     {
@@ -508,7 +509,7 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The AS5047U is a magnetic rotary position sensor: it measures the absolute angle of a rotating magnet over a full 360 degrees in 14 bits and gives it over SPI with a CRC, and as incremental ABI, UVW commutation or PWM signals (General Description, p. 1).",
    "tags": [
-    "magnetic-encoder"
+    "pwm-controller"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-as5047u.git",
    "versions": [
@@ -749,7 +750,8 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The BMP581 is an absolute barometric pressure sensor that measures pressure from 30 kPa to 125 kPa and temperature, and linearises and compensates both on the chip (1 Basic Description, p. 2).",
    "tags": [
-    "pressure-sensor"
+    "pressure-sensor",
+    "temperature-sensor"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-bmp581.git",
    "versions": [
@@ -1008,9 +1010,7 @@ globalThis.KB_CATALOG = {
    "requires_owner": true,
    "status": "rc",
    "summary": "The SN65HVD230 is a 3.3 V CAN transceiver, the reference physical layer of a CANopen node: it turns a CAN controller's TXD and RXD into the differential CANH and CANL signals of an ISO 11898-2 bus, and this driver speaks CANopen to the nodes on that bus (1 Features, 2 Applications, 3 Description, p. 1).",
-   "tags": [
-    "motor-driver"
-   ],
+   "tags": [],
    "url": "https://github.com/kokeb-labs-drivers/driver-canopen-client.git",
    "versions": [
     {
@@ -1261,7 +1261,8 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The FDO2 is an optical oxygen sensor module with a UART: it excites a sensor dye with red light, measures the luminescence that oxygen quenches, and reports the oxygen partial pressure with its temperature, compensated and factory calibrated (1 Introduction, p. 4).",
    "tags": [
-    "oxygen-sensor"
+    "pressure-sensor",
+    "temperature-sensor"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-fdo2.git",
    "versions": [
@@ -1458,7 +1459,7 @@ globalThis.KB_CATALOG = {
   },
   {
    "capabilities": [],
-   "category": "motor",
+   "category": "other",
    "chip": "MAX22200",
    "figures": [
     {
@@ -1506,9 +1507,7 @@ globalThis.KB_CATALOG = {
    "requires_owner": false,
    "status": "rc",
    "summary": "The MAX22200 is an eight-channel driver for solenoids, valves, relays and brushed DC motors: each 36 V, 1 A half-bridge runs a HIT then HOLD sequence under current or voltage regulation, set over SPI (General Description; Applications; Benefits and Features, p. 1).",
-   "tags": [
-    "solenoid-driver"
-   ],
+   "tags": [],
    "url": "https://github.com/kokeb-labs-drivers/driver-max22200.git",
    "versions": [
     {
@@ -1633,8 +1632,7 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The MCP9700 is an analog temperature sensor in a three-pin package: its output voltage rises in a straight line with the temperature, 10.0 mV per degree from 500 mV at 0 °C, so an ADC input reads it with no other parts (Features, p. 1).",
    "tags": [
-    "adc",
-    "temperature-sensor"
+    "adc"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-mcp9700.git",
    "versions": [
@@ -1760,8 +1758,7 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The NTC thermistor (generic) is a resistor whose resistance falls as it heats: with a series resistor it makes a voltage divider an ADC can read, and a curve (a table, Steinhart-Hart coefficients, or R25 and B) turns the resistance into a temperature (Beta parameter model; Steinhart-Hart equation, p. 1).",
    "tags": [
-    "adc",
-    "temperature-sensor"
+    "adc"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-ntc-thermistor.git",
    "versions": [
@@ -1881,7 +1878,7 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The PCA9685 is a 16-channel LED controller on I2C: each output has its own 12-bit PWM, all at one frequency from about 24 Hz to 1526 Hz, and drives an LED directly or the input of an external driver (1 General description, p. 1).",
    "tags": [
-    "pwm-controller"
+    "led"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-pca9685.git",
    "versions": [
@@ -1952,7 +1949,7 @@ globalThis.KB_CATALOG = {
   },
   {
    "capabilities": [],
-   "category": "io",
+   "category": "other",
    "chip": "PCAL9555A",
    "figures": [
     {
@@ -2000,9 +1997,7 @@ globalThis.KB_CATALOG = {
    "requires_owner": false,
    "status": "rc",
    "summary": "The PCAL9555A is a 16-bit I/O expander that adds sixteen inputs or outputs on an I2C bus, with an interrupt line for input changes and, as the Agile I/O of the PCAL9555A, pull resistors, input latches and drive strength per pin (1 General description, p. 1).",
-   "tags": [
-    "gpio-expander"
-   ],
+   "tags": [],
    "url": "https://github.com/kokeb-labs-drivers/driver-pcal9555.git",
    "versions": [
     {
@@ -2097,7 +2092,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-pf1550",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-pf1550 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "pf1550",
@@ -2132,6 +2127,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-pf1550.git",
    "versions": [
+    {
+     "bus": [
+      "i2c"
+     ],
+     "commit": "edb82178a3f17fd519cf5bedfbb01a1ea10aebce",
+     "date": "2026-12-20T00:53:04Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "i2c"
@@ -2380,7 +2405,8 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The SFM flow meter is a family of digital gas mass flow sensors on I2C: each part reports the flow of its calibrated gases and gas mixtures and its own temperature as 16-bit words, and the reference SFM4300 does so for air, oxygen, nitrous oxide and carbon dioxide (Product Summary, p. 1).",
    "tags": [
-    "flow-sensor"
+    "flow-sensor",
+    "temperature-sensor"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-sfm-flow-meter.git",
    "versions": [
@@ -2451,7 +2477,7 @@ globalThis.KB_CATALOG = {
   },
   {
    "capabilities": [],
-   "category": "motor",
+   "category": "other",
    "chip": "TLE92466ED",
    "figures": [
     {
@@ -2499,9 +2525,7 @@ globalThis.KB_CATALOG = {
    "requires_owner": false,
    "status": "rc",
    "summary": "The TLE92466ED is a six-channel low-side driver for solenoids and valves: each channel switches its load through an integrated MOSFET and regulates the coil current itself, with an optional dither on top (Features, p. 1).",
-   "tags": [
-    "solenoid-driver"
-   ],
+   "tags": [],
    "url": "https://github.com/kokeb-labs-drivers/driver-tle92466ed.git",
    "versions": [
     {
@@ -2627,8 +2651,6 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The TMC5160A is a controller and driver for two-phase bipolar stepper motors: it runs the motion profile itself and drives an external MOSFET bridge for coil currents from 1 A to several 10 A (Title page, p. 1).",
    "tags": [
-    "motion-control",
-    "motor-driver",
     "stepper"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-tmc5160.git",
@@ -2758,9 +2780,8 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The TMC9660 is a gate driver and motor controller for BLDC, PMSM, stepper and brushed DC motors: field-oriented control, the servo loops and a ramp generator run in hardware, and a buck converter powers the chip from the motor supply (General Description, p. 1).",
    "tags": [
-    "motion-control",
-    "motor-driver",
-    "servo"
+    "servo",
+    "stepper"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-tmc9660.git",
    "versions": [
@@ -2919,6 +2940,7 @@ globalThis.KB_CATALOG = {
    "status": "rc",
    "summary": "The TMP117 is a digital temperature sensor with a 16-bit result in steps of 1/128 °C, accurate to 0.1 °C from -20 °C to 50 °C, a programmable alert window and a small EEPROM, read over I2C or SMBus (1 Features, p. 1).",
    "tags": [
+    "eeprom",
     "temperature-sensor"
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-tmp117.git",
@@ -3566,6 +3588,29 @@ globalThis.KB_CATALOG = {
   ],
   "releases": [
    {
+    "bindings": [],
+    "commit": "8297ecdc6c8d151ddf220dc04dc200fcf8edbb60",
+    "date": "2026-12-13T18:09:14Z",
+    "kind": "dev",
+    "language": {
+     "compilers": {
+      "arm_gcc": "11",
+      "clang": "13",
+      "esp_idf": "5.0",
+      "gcc": "11"
+     },
+     "profile": "KB-CPP20",
+     "source": "kb.yml",
+     "standard": 20,
+     "tested": [
+      20
+     ]
+    },
+    "osv": null,
+    "tag": null,
+    "version": "0.1.0"
+   },
+   {
     "bindings": [
      "ads7952",
      "ads9324",
@@ -3785,38 +3830,38 @@ globalThis.KB_CATALOG = {
   }
  ],
  "schema": 1,
- "source_date": "2026-12-10T17:36:04Z",
+ "source_date": "2026-12-20T00:53:04Z",
  "tag_index": {
   "categories": {
    "io": 4,
    "memory": 1,
-   "motor": 6,
-   "other": 1,
+   "motor": 4,
+   "other": 4,
    "radio": 0,
    "secure-element": 1,
-   "sensor": 11
+   "sensor": 10
   },
   "tags": {
    "adc": 4,
    "battery-charger": 1,
    "display": 1,
-   "eeprom": 1,
+   "eeprom": 2,
    "flow-sensor": 2,
-   "gpio-expander": 1,
+   "gpio-expander": 0,
    "imu": 1,
-   "led": 1,
-   "magnetic-encoder": 1,
-   "motion-control": 2,
-   "motor-driver": 3,
-   "oxygen-sensor": 1,
+   "led": 2,
+   "magnetic-encoder": 0,
+   "motion-control": 0,
+   "motor-driver": 0,
+   "oxygen-sensor": 0,
    "pmic": 1,
-   "pressure-sensor": 1,
+   "pressure-sensor": 2,
    "pwm-controller": 1,
    "secure-element": 1,
    "servo": 2,
-   "solenoid-driver": 2,
-   "stepper": 1,
-   "temperature-sensor": 3
+   "solenoid-driver": 0,
+   "stepper": 2,
+   "temperature-sensor": 5
   }
  },
  "tested_sets": []
