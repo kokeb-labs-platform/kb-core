@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The kb-core authors
-"""Search tags and category of a driver, from its GitHub topics and the rules in configurator/data/tags.json.
+"""Search tags and category of a driver, from the rules in configurator/data/tags.json and its GitHub topics.
 
-A topic is dropped (universal topics and bus names), aliased to an allowed tag, an allowed tag, or ignored: chip names,
-vendor names and unknown topics are not tags, they stay searchable through the card's own text. A driver whose topics
-leave no tag falls back to driver.yml (category, description keywords) and its bus; its category is never empty.
-Pure functions, no I/O except load_rules.
+A driver's topics are a bus word and a category word (spi, sensor): they do not say which sensor, so a published
+driver's tags are listed in `driver_tags` and used as they are. For any other driver a topic is dropped (universal
+topics and bus names), aliased to an allowed tag, an allowed tag, a category word (`topic_category`), or ignored: chip
+names, vendor names and unknown topics are not tags, they stay searchable through the card's own text. A driver whose
+topics leave no tag falls back to driver.yml (category, description keywords), its category word and its bus; its
+category is never empty. Pure functions, no I/O except load_rules.
 """
 
 from __future__ import annotations
@@ -53,12 +55,30 @@ def load_rules(path: Path = RULES_PATH) -> dict:
         for word, tag in rules["fallback"]["keywords"].items():
             if tag not in allow:
                 problems.append(f"fallback keyword {word} -> {tag}: {tag} is not in allow")
+        for word, cat in entries(rules["topic_category"]):
+            if cat not in cats:
+                problems.append(f"topic_category {word}: {cat} is not one of categories")
+            if word in allow or word in rules["alias"] or word in rules["drop"]:
+                problems.append(f"topic_category {word} is also an allowed tag, an alias or dropped")
+        for name, tags in entries(rules["driver_tags"]):
+            for tag in tags:
+                if tag not in allow:
+                    problems.append(f"driver_tags {name}: {tag} is not in allow")
+            if tags != sorted(tags):
+                problems.append(f"driver_tags {name}: tags are not sorted")
+            if not tags:
+                problems.append(f"driver_tags {name}: no tags")
         for bus, cat in rules["fallback"]["bus_category"].items():
             if cat not in cats:
                 problems.append(f"fallback bus {bus}: {cat} is not one of categories")
     if problems:
         raise RulesError("tags.json: " + "; ".join(problems))
     return rules
+
+
+def entries(table: dict) -> list[tuple]:
+    """The items of a tags.json table without its `_comment`."""
+    return [(k, v) for k, v in table.items() if k != "_comment"]
 
 
 def tags_from_topics(topics: list[str], rules: dict) -> list[str]:
@@ -86,9 +106,25 @@ def category_of_tags(tags: list[str], rules: dict) -> str | None:
     return sorted(counts, key=lambda c: (-counts[c], order.index(c)))[0]
 
 
-def fallback(meta: dict, summary: str, buses: list[str], rules: dict) -> tuple[list[str], str]:
+def category_of_topics(topics: list[str], rules: dict) -> str | None:
+    """The category named by the category words among `topics` (topic_category): the one most of them name, a tie to
+    the one listed first in `categories`. None when there is none."""
+    words = dict(entries(rules["topic_category"]))
+    counts: dict[str, int] = {}
+    for raw in topics:
+        cat = words.get(raw.strip().lower())
+        if cat is not None:
+            counts[cat] = counts.get(cat, 0) + 1
+    if not counts:
+        return None
+    order = rules["categories"]
+    return sorted(counts, key=lambda c: (-counts[c], order.index(c)))[0]
+
+
+def fallback(meta: dict, summary: str, buses: list[str], rules: dict,
+             topics: list[str] | None = None) -> tuple[list[str], str]:
     """(tags, category) for a driver without an allowed topic, from driver.yml `category` and `description`, the
-    README summary and the bus. The category is never empty."""
+    README summary, the category word among its topics and the bus. The category is never empty."""
     cats = rules["categories"]
     declared = meta.get("category")
     text = f"{meta.get('description') or ''} {summary or ''}".lower()
@@ -99,7 +135,7 @@ def fallback(meta: dict, summary: str, buses: list[str], rules: dict) -> tuple[l
     tags = sorted(tags)
     if isinstance(declared, str) and declared in cats:
         return tags, declared
-    cat = category_of_tags(tags, rules)
+    cat = category_of_topics(topics or [], rules) or category_of_tags(tags, rules)
     if cat is None:
         for bus in buses:
             if bus in rules["fallback"]["bus_category"]:
@@ -109,12 +145,16 @@ def fallback(meta: dict, summary: str, buses: list[str], rules: dict) -> tuple[l
 
 
 def driver_tags(topics: list[str] | None, meta: dict, summary: str, buses: list[str], rules: dict) -> dict:
-    """{"tags": [...], "category": ...} of one driver. `topics` None means they were not fetched (offline build):
-    only the fallback applies."""
+    """{"tags": [...], "category": ...} of one driver. A driver listed in driver_tags (by driver.yml `name`) takes
+    those tags and their category, fetched topics or not. `topics` None means they were not fetched (offline build):
+    for any other driver only the fallback applies."""
+    listed = dict(entries(rules["driver_tags"])).get(meta.get("name"))
+    if listed:
+        return {"tags": list(listed), "category": category_of_tags(listed, rules)}
     tags = tags_from_topics(topics or [], rules)
     if tags:
         return {"tags": tags, "category": category_of_tags(tags, rules)}
-    fb_tags, cat = fallback(meta, summary, buses, rules)
+    fb_tags, cat = fallback(meta, summary, buses, rules, topics)
     return {"tags": fb_tags, "category": cat}
 
 

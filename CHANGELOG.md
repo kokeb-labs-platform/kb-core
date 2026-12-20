@@ -6,8 +6,30 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+## [0.1.0-rc.5] - 2026-12-20
+
+The fifth release candidate: driver pf1550 pinned at v0.1.0-rc.4. The configurator supports STM32 through
+port-stm32 and has the VELA-MICRO-H7 board, and its search tags follow the drivers' new topic scheme. ADR-0044 (BSP
+early init uses drivers) is accepted. The image lock now fetches the BSP from `kokeb-labs-drivers`, and the `kb`
+tool has new image commands (`kb sbom` of a schema-2 image, `kb sbom diff`, `kb export`, `kb scope`, `kb dt`
+views). APIs may still change before 0.1.0.
+
 ### Changed
 
+- **Driver pin: pf1550 v0.1.0-rc.4** (commit `788f20831761`, was v0.1.0-rc.1) in the gitlink, `drivers.lock.yml`,
+  `catalog/compat.yml` and `.json`, and the vulnerability data (none known). The driver adds single-field setters
+  (`SetCurrentLimit()`, `SetInputLimit()`, `SetBatteryOvercurrent()`) and run-time charger LED control (`SetLed()`,
+  `ReadLed()`) and builds with GCC 10 and Clang 13. The pf1550 binding is unchanged. se05x stays at v0.1.0-rc.2, its
+  newest candidate.
+- **BSP early init uses drivers (ADR-0044, accepted)**: a BSP's early init talks to a chip through its kb driver, kb-core's
+  binding and the port's before-the-scheduler bus, releases the bus before the scheduler, and leaves run-time ownership to
+  the HAL. Docs only.
+- **Configurator tags: listed per driver.** The driver repositories' GitHub topics are now a bus word and a category
+  word (`spi`, `sensor`), which do not say which sensor, so `configurator/data/tags.json` lists each published
+  driver's search tags in `driver_tags` (the same tags and categories as before) and maps the category words
+  (`topic_category`: `actuator` to motor, `power` to other, `security` to secure-element) for a driver not listed yet.
+  The catalogue check on main failed on this ("catalogue differs"); the catalogue is rebuilt with the new driver
+  tags. A test fails while a published driver is missing from `driver_tags`.
 - **GitHub-only contact (ADR-0043, accepted)**: the project has no email address. Security reports go through
   GitHub private vulnerability reporting on the repository, other contact through GitHub Discussions
   (`kokeb-labs/.github`). The configurator footer links Discussions; its page test allows only GitHub no-reply and
@@ -24,6 +46,10 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Added
 
+- **Configurator: STM32 through port-stm32, and the VELA-MICRO-H7 board.** The stm32 family is supported (it was
+  planned) through the extracted port `kokeb-labs-drivers/port-stm32` (v0.1.0-rc.1 and rc.2 catalogued), and the
+  VELA-MICRO-H7 board (STM32H747XI, dual core) is on the stm32h7 target. Every driver but the ESP32-only ws2812_rmt is
+  available there. New page `docs/image-assembly.md`: one board from the selection to the firmware image.
 - **`kb sbom` of a schema-2 image, `kb sbom diff`, `kb export`, `kb scope`, driver-pin rule**: `kb sbom` accepts a
   schema-2 lock and writes a deterministic CycloneDX SBOM of the whole image (kb-core, drivers, board support, ports,
   kb-boot, RTOS, SDK, toolchain; pinned versions, commits, lock and catalogue SHA-256). `kb sbom diff OLD NEW` lists
@@ -86,6 +112,13 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
   it coasts and confirms the coast. The two stops in register mode read both energising registers and the chip
   identity back (`Identity` proof) instead of returning `Unsupported`. `NoDevice` (a floating identity) maps to
   `kb::Status::NoDevice`.
+
+### Fixed
+
+- **Image lock: the BSP's repository.** `lock2.pins` (used by `kb fetch`, `kb verify` and `kb export`) named the
+  BSP `kokeb-labs-platform/<bsp>`, from kb-core's organisation; the BSPs live in `kokeb-labs-drivers`, as the SBOM
+  already said. Both now read `platforms.BSP_ORG`; a test pins it.
+
 
 ## [0.1.0-rc.4] - 2026-12-06
 
@@ -725,7 +758,8 @@ generated from them.
   fdo2, isf15acp4, max22200, mcp9700, ntc_thermistor, pca9685, pcal9555, pf1550, sfm_flow_meter, tle92466ed,
   tmc5160, tmc9660 and ws2812_rmt.
 
-[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.4...HEAD
+[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.5...HEAD
+[0.1.0-rc.5]: https://github.com/kokeb-labs-platform/kb-core/releases/tag/v0.1.0-rc.5
 [0.1.0-rc.4]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.4
 [0.1.0-rc.3]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.3
 [0.1.0-rc.2]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.2

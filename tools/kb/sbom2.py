@@ -9,14 +9,14 @@ import hashlib
 import re
 import uuid
 
-from . import __version__
+from . import __version__, platforms
 from .emit import canonical_json
 
 # The licence of the parts Kokeb Labs publishes (kb-core, drivers, ports, kb-boot). The lock does not carry
 # licences, so a component whose repository is not one of these says NOASSERTION.
 OWN_LICENCE = "MIT"
 # The organisation of the bsp-* repositories (the lock names a BSP only by its repository name).
-BSP_ORG = "kokeb-labs-drivers"
+BSP_ORG = platforms.BSP_ORG
 _SOUP_LICENCE = {"threadx": ("MIT", "Eclipse Foundation"), "esp-idf": ("Apache-2.0", "Espressif Systems"),
                  "freertos": ("MIT", "Amazon Web Services")}
 

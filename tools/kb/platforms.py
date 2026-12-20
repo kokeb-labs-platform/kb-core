@@ -8,6 +8,9 @@
 from . import repolayout
 
 KB_CORE_REPO = "kokeb-labs-platform/kb-core"
+# The organisation of the bsp-* repositories: a lock names a BSP by its repository name only, and the BSPs live with
+# the drivers and ports, not with kb-core (lock2.pins, sbom2).
+BSP_ORG = "kokeb-labs-drivers"
 KB_CORE_LICENSE = "MIT"
 KB_CORE_AUTHORS = ["The kb-core authors"]
 PARTS = ["utils", "rtos", "dma", "interfaces", "handlers"]

@@ -183,8 +183,8 @@ drivers:
   - name: pf1550
     version: 0.1.0
     repo: kokeb-labs-drivers/driver-pf1550
-    tag: v0.1.0-rc.1
-    commit: c45f52351738a9107f65ad0d4bb895cb8e1ff5d3
+    tag: v0.1.0-rc.4
+    commit: 788f208317618a545100adf6ef6190be9dbd6145
     bus: [i2c]
     mcus: [any]
     peripheral: null

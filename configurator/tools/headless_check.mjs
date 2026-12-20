@@ -313,8 +313,11 @@ try {
     && /lists 6\.5\.2\.202603b as patched/.test(rev.title || '') && /security\/advisories\/GHSA-/.test(rev.href || '') && !/not built/i.test(rev.text)
     && /0 open vulnerabilities, 8 reviewed/.test(rev.sum), rev);
 
-  await open('#v=1&f=stm32&t=stm32h7&b=nucleo-h743zi&r=threadx&n=planned', {});
-  check('planned family and RTOS flagged', (await evaluate(`[...document.querySelectorAll('.finding.error code')].map(e => e.textContent)`)).includes('CFG-MCU-004'));
+  // stm32 has its port (port-stm32) since VELA-MICRO-H7; no shipped family is planned any more (the resolver unit tests
+  // keep the planned-family case on a copy of the catalogue).
+  await open('#v=1&f=stm32&t=stm32h7&b=vela-micro-h7&r=threadx&n=vela', {});
+  const stmCodes = await evaluate(`[...document.querySelectorAll('.finding.error code')].map(e => e.textContent)`);
+  check('stm32 is not flagged as planned (VELA-MICRO-H7, ThreadX)', !stmCodes.includes('CFG-MCU-004'), stmCodes);
 
   await open(example, { width: 360, height: 780, mobile: true });
   check('no horizontal scroll at 360 px', await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),
@@ -371,8 +374,10 @@ try {
     hidden: document.getElementById('cascade').hidden })`);
   check('Undo restores the selection and the target', undone.selected === 4 && undone.family === 'esp32' && undone.hidden, undone);
   await click('label[for="fam-stm32"]');
-  check('a planned family makes every driver unavailable, with one reason', await evaluate(`new RegExp('^(Show|Hide) ' + ${driverCount} + ' unavailable$').test(document.getElementById('unavail-toggle').textContent)
-    && document.querySelectorAll('#catalogue .card').length === 0 && /no port/.test(document.querySelector('#unavail .reason').textContent)`));
+  const stm = await evaluate(`({ toggle: document.getElementById('unavail-toggle').textContent, cards: document.querySelectorAll('#catalogue .card').length,
+    unavail: document.getElementById('unavail').textContent })`);
+  check('stm32 (port-stm32) offers every driver but the ESP32-only one', /^(Show|Hide) 1 unavailable$/.test(stm.toggle)
+    && stm.cards === driverCount - 1 && /needs MCU family esp32/.test(stm.unavail), stm);
   await click('#cascade-undo');
 
   // Views: cards, list, grouped; sort and group; remembered per viewer; the link reproduces the view.
