@@ -91,7 +91,7 @@ test('licence summary: all MIT, or the sorted list', () => {
   const r = run(['bmp581']);
   const b = M.sbom(r.output, KB.generate.lockComponents);
   assert.ok(b.ready && b.count >= 6 && b.pinned >= 1 && b.pins >= b.pinned);
-  const broken = run(['bmp581'], 'stm32', 'stm32f4', 'freertos');
+  const broken = run(['bmp581'], 'esp32', 'nope', 'freertos');
   assert.equal(M.sbom(broken.output, KB.generate.lockComponents).ready, false);
 });
 
