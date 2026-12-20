@@ -8,6 +8,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Changed
 
+- **Driver pin: pf1550 v0.1.0-rc.4** (commit `788f20831761`, was v0.1.0-rc.1) in the gitlink, `drivers.lock.yml`,
+  `catalog/compat.yml` and `.json`, and the vulnerability data (none known). The driver adds single-field setters
+  (`SetCurrentLimit()`, `SetInputLimit()`, `SetBatteryOvercurrent()`) and run-time charger LED control (`SetLed()`,
+  `ReadLed()`) and builds with GCC 10 and Clang 13. The pf1550 binding is unchanged. se05x stays at v0.1.0-rc.2, its
+  newest candidate.
 - **BSP early init uses drivers (ADR-0044, accepted)**: a BSP's early init talks to a chip through its kb driver, kb-core's
   binding and the port's before-the-scheduler bus, releases the bus before the scheduler, and leaves run-time ownership to
   the HAL. Docs only.
