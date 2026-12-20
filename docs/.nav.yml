@@ -24,6 +24,7 @@ nav:
   - Examples: examples.md
   - Configurator:
       - User guide: configurator.md
+      - From a selection to an image: image-assembly.md
       - Checks: configurator-checks.md
   - Handlers:
       - Overview: handlers/index.md

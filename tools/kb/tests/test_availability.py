@@ -37,8 +37,17 @@ class AvailabilityTest(unittest.TestCase):
         self.assertEqual(got["ws2812_rmt"]["code"], "KB-RES-013")
         self.assertEqual(len(got), 1)
 
+    def test_stm32_is_supported_through_port_stm32(self):
+        got = unavailable(resolver.availability(SITE, {"family": "stm32"}))
+        self.assertEqual(list(got), ["ws2812_rmt"])
+        self.assertEqual(got["ws2812_rmt"]["code"], "KB-RES-013")
+
     def test_a_planned_family_has_no_port(self):
-        got = resolver.availability(SITE, {"family": "stm32"})
+        # No family is planned in the shipped data since stm32 got its port, so plan one in a copy.
+        planned = copy.deepcopy(SITE)
+        stm32 = next(f for f in planned["families"] if f["id"] == "stm32")
+        stm32.update(status="planned", port_planned=stm32["port"]["repo"], port=None)
+        got = resolver.availability(planned, {"family": "stm32"})
         self.assertEqual(got["available"], [])
         self.assertEqual({u["code"] for u in got["unavailable"]}, {"KB-RES-004"})
         self.assertIn("no port", got["unavailable"][0]["reason"])

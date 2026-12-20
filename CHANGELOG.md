@@ -38,6 +38,10 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Added
 
+- **Configurator: STM32 through port-stm32, and the VELA-MICRO-H7 board.** The stm32 family is supported (it was
+  planned) through the extracted port `kokeb-labs-drivers/port-stm32` (v0.1.0-rc.1 and rc.2 catalogued), and the
+  VELA-MICRO-H7 board (STM32H747XI, dual core) is on the stm32h7 target. Every driver but the ESP32-only ws2812_rmt is
+  available there. New page `docs/image-assembly.md`: one board from the selection to the firmware image.
 - **`kb sbom` of a schema-2 image, `kb sbom diff`, `kb export`, `kb scope`, driver-pin rule**: `kb sbom` accepts a
   schema-2 lock and writes a deterministic CycloneDX SBOM of the whole image (kb-core, drivers, board support, ports,
   kb-boot, RTOS, SDK, toolchain; pinned versions, commits, lock and catalogue SHA-256). `kb sbom diff OLD NEW` lists
