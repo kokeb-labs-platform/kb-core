@@ -119,7 +119,8 @@ host backend then leaves the object in place rather than destroy it under that t
 
 ## MISRA C++:2023 notes
 
-- The API headers and the `none` backend: zero findings, zero deviations (level `high`).
+- The API headers and the `none` backend: no recorded deviation (level `high`).
+  Results are on the [test evidence](../assurance/evidence.md) page.
 - The FreeRTOS backend is two boundary files (`deviations/boundary-files.yml`). FreeRTOS headers are SOUP, reached
   with `-isystem`; a finding at a FreeRTOS call site (a macro of the kernel API, a cast of the opaque storage to the
   static buffer type) is a recorded deviation in `deviations/deviations.yml`, cited at the line.

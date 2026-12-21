@@ -111,7 +111,8 @@ against its concept.
 
 ## MISRA C++:2023 notes
 
-- The contract headers: zero findings and zero deviations (level `high`). The `*Ref` values live in `refs.hpp`,
+- The contract headers: no recorded deviation other than the one below (level `high`); results are on the
+  [test evidence](../assurance/evidence.md) page. The `*Ref` values live in `refs.hpp`,
   kb-core's one library deviation, DEV-KBC-004 (Rule 8.2.6): one helper, `detail::ContextAs<T>`, turns the `void*`
   context back into the type its table was built for (ADR-0011 amendment).
 - Concepts only, no virtual function (ADR-0006); the function tables are namespace-scope structs and variable

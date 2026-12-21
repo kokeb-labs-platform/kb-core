@@ -137,7 +137,7 @@ kb::Reading<int32_t> r = kb::NewSample(last, raw, kb::Quality::Ok, now);
 
 ## MISRA C++:2023 notes
 
-- Zero findings and zero deviations is the target for every header here (level `high`, ADR-0011).
+- Zero findings and zero deviations is the target for every header here, not a measured result (level `high`, ADR-0011).
 - Factories build a value-initialised object and set its fields (`Result r{}; r.error_ = e; return r;`), the form
   the scan accepts under Rule 0.2.2.
 - Comparison operators are non-member functions (Rule 16.6.1); there are no user-defined literals (Rule 6.9.2) and
