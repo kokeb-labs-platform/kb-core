@@ -102,6 +102,6 @@ ads7952 mode programming followed by its frames, se05x T=1 block chains.
 | Contract, adapter and fakes (latency, hang, NACK, late completion, cancel race, buffers untouched) | `components/lib/interfaces/tests/test_async.cpp` |
 | Poller and an owner pass that never waits | `components/lib/handlers/tests/test_async_poller.cpp` |
 | Holds, moves, release, both facades' held calls | `components/lib/handlers/tests/test_hold.cpp` |
-| Held calls against plain callers and against the owner's passes, under ThreadSanitizer | `components/lib/handlers/tests/test_threads.cpp` |
+| Held calls against plain callers and against the owner's passes, (ThreadSanitizer is planned, not run in CI yet) | `components/lib/handlers/tests/test_threads.cpp` |
 | Misuse that does not compile: copy, discard, a temporary's bus, another bus's hold, a guarded `Held`, a blocking hot path | `components/lib/handlers/tests/compile_fail/` |
 | at25040b ranges held whole in both models | `tests/integration/at25040b/` |

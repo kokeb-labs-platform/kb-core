@@ -4,23 +4,33 @@
 
 | Part | Unit tests | Fuzz | Mutation | Other |
 | --- | --- | --- | --- | --- |
-| utils | Every function, boundaries, `static_assert` tests, compile-fail tests | containers, CRCs, curves | yes | Coverage goal 100 % branch |
-| rtos | `none` backend with the fake clock; FreeRTOS and ThreadX boundaries over fake kernels; the threaded suite on std::thread and on the ThreadX Linux port | queue and flag sequences | yes | ThreadSanitizer, ESP32 builds, ThreadX backend and kernel for Cortex-M0+, M4F, M7F |
+| utils | Every function, boundaries, `static_assert` tests, compile-fail tests | containers, CRCs, curves | yes | Branch coverage is measured, not at 100 % ([results](assurance/evidence.md)) |
+| rtos | `none` backend with the fake clock; FreeRTOS and ThreadX boundaries over fake kernels; the threaded suite on std::thread and on the ThreadX Linux port | queue and flag sequences | yes | ESP32 builds, ThreadX backend and kernel for Cortex-M0+, M4F, M7F |
 | interfaces | Concept conformance per port, compile-fail tests, host fault injection | loopback bus scripts | yes | ESP-IDF build of the ESP32 port |
-| handlers | Bindings over host ports and chip models; start-up plans stage by stage; both thread models; health transitions | command sequences | yes | Integration matrix, TSan on both facades |
+| handlers | Bindings over host ports and chip models; start-up plans stage by stage; both thread models; health transitions | command sequences | yes | Integration matrix |
 | runtime | Channels, rings, safe line and worker, part table, start runner, presence hub; compile-fail tests for every table rule; review regression tests | - | yes | `std::thread` stress tests |
 | canopen | The CiA 402 tables: every controlword, every (state, trigger, option) pair, the statusword of every state, option codes, modes | - | yes | - |
 | components/ports/esp32 | Link-seam host tests of each boundary file | - | - | ESP-IDF v5.5 build of its examples |
 
 ## Coverage and mutation
 
-- **Coverage:** 100 % of lines and branches of the library code (`components/lib/<part>/inc`, the RTOS backends) is the
-  target and the current state. Tests pass their inputs through `kb_test::Rt()` (a volatile copy), so a
-  `constexpr` function runs at run time and is measured, instead of being folded by the compiler.
+- **Coverage:** gcovr with GCC 14 measures the library code (`components/lib/<part>/inc`, the RTOS backends). The
+  enforced floors are 85 % of lines and 75 % of branches (level `high`); MC/DC (GCC `-fcondition-coverage`) is
+  measured and reported but **not enforced**. At the release candidate `v0.1.0-rc.5` lines were 100.0 % and branches
+  95.6 %, so 100 % of branches is a goal that is not met. The measured values per part and the files below 100 % are
+  on the [test evidence](assurance/evidence.md) page, the one place for these numbers. Tests pass their inputs through
+  `kb_test::Rt()` (a volatile copy), so a `constexpr` function runs at run time and is measured, instead of being
+  folded by the compiler.
+- **Test counts:** a count depends on the build that ran it. The evidence page counts every part built and tested
+  alone (the five library parts, 294 tests at `v0.1.0-rc.5`); the `canopen` part is also built alone (69 tests in the
+  same run) and is not in that total. The coverage and sanitizer build compiles the whole
+  tree once and ran 132 CTest tests in run [50609211968][run-full]. The two counts are not additive and not a
+  mismatch.
 - **Mutation:** level `high`, enforced: every scored mutant is killed. A mutant that cannot change behaviour (an
   initial value every path overwrites, a comparison whose two forms agree at the only value where they differ, a
   compile-time margin) is listed in `docs/assurance/equivalent-mutants.yml` with its reason; never deleted.
-  The full set (about 2,070 mutants, 12 shards) runs on `main`, on `v*` tags and in the merge queue. A pull request
+  The full set (12 shards; the mutant counts of each release are on the
+  [test evidence](assurance/evidence.md) page) runs on `main`, on `v*` tags and in the merge queue. A pull request
   mutates only the code it changes: the generated mutants on the lines the pull request adds or modifies, and the
   catalogue mutants whose line or catalogue entry is in the diff (`ru-mutation`, `changed_only`). The 100 % gate
   applies to that subset. Add the label `full-ci` before the push to run the full set on a pull request; a pull request
@@ -95,7 +105,28 @@ The `Changed files` job decides, and the `CI gate` counts a job skipped by that 
 | Pull request with the label `full-ci` (add it before the push, then push) | run, mutation on every mutant | run | run |
 | Push to `main`, a `v*` tag, a merge queue entry | run, mutation on every mutant | run | run |
 
-"Run" and "skipped" apply to a pull request; every other job runs on every pull request and every push. A schedule
-or a manual `workflow_dispatch` run is not available: the trigger policy of ci-tools (docs/triggers.md there) allows
-only `push`, `pull_request`, `merge_group` and `workflow_call`. Mutation and MISRA therefore always run on `main`,
-which catches anything a filter let through after the merge.
+"Run" and "skipped" apply to a pull request; every other job runs on every pull request and every push. There is no
+scheduled run of the full checks: the trigger policy of ci-tools (docs/triggers.md there) allows `schedule` and
+`workflow_dispatch` only for the weekly vulnerability scan (`weekly-vulnerabilities.yml`), and otherwise `push`,
+`pull_request`, `merge_group` and `workflow_call`. Mutation and MISRA therefore run on `main` after the merge, which
+catches anything a filter let through. A push to `main` that a newer push cancels leaves its commit without a
+completed full run; the next completed run on `main` covers it.
+
+## Not covered yet
+
+What the checks above do not do, as of 2026-12-20 (checked against CI run
+[50609211968](https://github.com/kokeb-labs-platform/kb-core/actions/runs/50609211968) on `main`, whose result was
+success). None of these is a gate today.
+
+| Gap | State | First step |
+| --- | --- | --- |
+| ThreadSanitizer | Planned. No job builds with `-fsanitize=thread`; the thread tests run under ASan and UBSan only | A TSan configuration of the host threaded suites in `ci-quality.yml` |
+| MC/DC | Measured and reported, not enforced (`CONDITION: report`) | Set a floor in `ci-quality.yml` once the reported value is stable |
+| MISRA of handler bindings and the CANopenNode glue | Not scanned in CI (the scan does not check out submodules); scanned in the local pre-flight only | A `submodules` input on `ru-misra` in ci-tools |
+| MISRA compliance matrix, per-part traceability, review records | Not in the repository; the per-guideline report is a CI artifact | Commit the first matrix from the report |
+| Reproducible build | No job rebuilds the library or the release archive and compares them | Build twice in CI and compare checksums |
+| Stack and code-size limits | The ESP32 size report runs on pull requests only and has no limit; no stack analysis | Set a size limit; add a stack analysis |
+| Tests on target hardware | None in CI; Cortex-M and ESP32 targets are built and linked, and the ThreadX Linux port runs the host suites | A bench job; bench evidence goes to `docs/assurance/bench/` |
+| Driver content | Tests, fuzzing, mutation and MISRA of drivers are not re-run here ([ADR-0004](adr/ADR-0004-ci-strategy.md)) | Per-driver evidence from each driver's own CI |
+
+[run-full]: https://github.com/kokeb-labs-platform/kb-core/actions/runs/50609211968

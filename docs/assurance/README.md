@@ -17,7 +17,13 @@ need if it later qualifies a component, written as the parts land:
 | Bench evidence | `bench/` (one folder per dated run, fixed template) |
 | Problem reports and their resolution | GitHub issues labelled `problem-report`, summarised per release |
 
-Design: [Assurance](../design/assurance.md).
+Design: [Assurance](../design/assurance.md). What the checks do not cover yet is listed in
+[Testing and CI](../testing.md#not-covered-yet).
+
+The [test evidence](evidence.md) page records one release at the time of its tag. The known-vulnerability line of a
+release is as scanned then; the current state is the [vulnerabilities](vulnerabilities.md) page (checked 2026-12-20:
+5 open and 8 reviewed advisories, all of the open ones on `cjson`) and the open issue "Known vulnerabilities in pinned
+components" (#26).
 
 ## Per-driver evidence (planned)
 
