@@ -1418,7 +1418,12 @@ need if it later qualifies a component, written as the parts land:</p>
 </tr>
 </tbody>
 </table>
-<p>Design: <a href="../design/assurance/">Assurance</a>.</p>
+<p>Design: <a href="../design/assurance/">Assurance</a>. What the checks do not cover yet is listed in
+<a href="../testing/#not-covered-yet">Testing and CI</a>.</p>
+<p>The <a href="evidence/">test evidence</a> page records one release at the time of its tag. The known-vulnerability line of a
+release is as scanned then; the current state is the <a href="vulnerabilities/">vulnerabilities</a> page (checked 2026-12-20:
+5 open and 8 reviewed advisories, all of the open ones on <code>cjson</code>) and the open issue "Known vulnerabilities in pinned
+components" (#26).</p>
 <h2 id="per-driver-evidence-planned">Per-driver evidence (planned)<a class="headerlink" href="#per-driver-evidence-planned" title="Permanent link">&para;</a></h2>
 <p>The configurator's panel shows tests, coverage and MISRA chips per selected driver. Drivers publish no evidence of
 their own yet, so every row shows kb-core's (<code>kb-evidence/1</code>) and is labelled <em>kb-core evidence</em>; nothing is derived

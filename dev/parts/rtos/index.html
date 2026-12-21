@@ -1805,7 +1805,8 @@ live for the whole program still take static storage; never end an object while 
 host backend then leaves the object in place rather than destroy it under that thread).</p>
 <h2 id="misra-c2023-notes">MISRA C++:2023 notes<a class="headerlink" href="#misra-c2023-notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The API headers and the <code>none</code> backend: zero findings, zero deviations (level <code>high</code>).</li>
+<li>The API headers and the <code>none</code> backend: no recorded deviation (level <code>high</code>).
+  Results are on the <a href="../../assurance/evidence/">test evidence</a> page.</li>
 <li>The FreeRTOS backend is two boundary files (<code>deviations/boundary-files.yml</code>). FreeRTOS headers are SOUP, reached
   with <code>-isystem</code>; a finding at a FreeRTOS call site (a macro of the kernel API, a cast of the opaque storage to the
   static buffer type) is a recorded deviation in <code>deviations/deviations.yml</code>, cited at the line.</li>

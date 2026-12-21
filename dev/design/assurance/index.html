@@ -1251,6 +1251,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scan-scope-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scan scope today
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#phases" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1680,6 +1691,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scan-scope-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scan scope today
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#phases" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1750,6 +1772,13 @@
   purpose is obtained and a product intends to qualify the component.</li>
 </ul>
 <h2 id="claim">Claim<a class="headerlink" href="#claim" title="Permanent link">&para;</a></h2>
+<p><strong>Status.</strong> This is the claim kb-core works toward and the scan checks for the files it covers, not a statement that
+every file named below is scanned today: see <a href="#scan-scope-today">Scan scope today</a>. Measured results are on the
+<a href="../../assurance/evidence/">test evidence</a> page; at <code>v0.1.0-rc.5</code> the scan reported 47 findings in 7 advisory
+guidelines, 32 of them covered by recorded deviations, and none unrecorded at a required or mandatory guideline.
+Mandatory and required guidelines are not allowed to have an unrecorded finding at level <code>high</code>; the advisory ones
+only warn.</p>
+<p>The claim:</p>
 <blockquote>
 <p>kb-core's own code under <code>components/lib/</code> complies with MISRA C++:2023 with one recorded library deviation above the
 boundary files (DEV-KBC-004, the <code>*Ref</code> adapters' <code>ContextAs</code> in <code>kb/utils/type_erasure.hpp</code>, ADR-0011 amendment,
@@ -1774,7 +1803,17 @@ MISRA claim.</p>
 <p>Four zones, from strongest claim to none. kb-core's own code under components/lib/** is claimed compliant with zero repository deviations: kb::utils and kb::interfaces (the contracts and the host port) in phase 1, the kb::rtos public API in phase 2, and kb::handlers with the bindings in phase 4. Boundary files, the files that touch vendor code, are compliant with recorded deviations: the RTOS backends' (components/lib/rtos/backends/freertos/<em>_boundary.cpp, DEV-KBC-</em>) and the ports' (components/ports/esp32/src/<em>_boundary.cpp, DEV-KBP-</em>, in their own records); the claim for kb-core's own code includes them. Each driver-<chip> at its pinned tag is covered by its own evidence, its own ru-misra run at level high. SOUP (ESP-IDF, STM32 HAL, FreeRTOS, ThreadX, mbedTLS) is out of scope, listed with versions, included with -isystem and never reported.</p>
 <p>Drawn from: <a href="../../model/misra-scope.matrix.yml"><code>docs/model/misra-scope.matrix.yml</code></a>.</p>
 </details>
+<h2 id="scan-scope-today">Scan scope today<a class="headerlink" href="#scan-scope-today" title="Permanent link">&para;</a></h2>
+<p>The <code>ru-misra</code> job in <code>ci-misra.yml</code> scans the public headers of each part and the RTOS boundary files, on the host
+and for Cortex-M. It does not check out submodules, so it does <strong>not</strong> scan the handler bindings (they need the driver
+submodules) or the CANopenNode glue (<code>components/lib/canopen/boundary/co_driver_kb.cpp</code> and <code>device_node.cpp</code>, which
+need <code>third_party/canopennode</code>). Those are scanned only by the local pre-flight (<code>tools/preflight/misra.sh</code>) when the
+submodules are present. First step to close it: a <code>submodules</code> input on <code>ru-misra</code> in ci-tools (marked
+<code>TODO(ci-tools)</code> in <code>ci-misra.yml</code>). No commercial MISRA checker is used (ADR-0011), and the compliance matrix,
+per-part traceability files and review records named below are not in the repository yet.</p>
 <h2 id="phases">Phases<a class="headerlink" href="#phases" title="Permanent link">&para;</a></h2>
+<p>The Target column is the aim of each phase, not a measured result. Where a result exists it is on the
+<a href="../../assurance/evidence/">test evidence</a> page.</p>
 <table>
 <thead>
 <tr>
@@ -1807,7 +1846,7 @@ MISRA claim.</p>
 <td>P4 (M4, M5)</td>
 <td><code>components/lib/handlers</code> bindings and handlers</td>
 <td>Zero deviations (driver headers compiled, not reported)</td>
-<td>Same</td>
+<td>Same in intent; the bindings are not scanned in CI yet (see above)</td>
 </tr>
 <tr>
 <td>P5 (M5)</td>
@@ -1863,8 +1902,8 @@ MISRA claim.</p>
 </tr>
 <tr>
 <td>Concurrency (both thread models)</td>
-<td>ThreadSanitizer on the FreeRTOS POSIX port on the host</td>
-<td>Lock-order review; owner-task assertions</td>
+<td>Planned: ThreadSanitizer on the FreeRTOS POSIX port on the host (no CI job runs it yet)</td>
+<td>Lock-order review; owner-task assertions; the threaded suites run under ASan and UBSan</td>
 </tr>
 <tr>
 <td>Contract conformance</td>

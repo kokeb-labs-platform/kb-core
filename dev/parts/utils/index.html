@@ -1908,7 +1908,7 @@ that produces these values is <code>kb::runtime</code>, which applications never
 </ul>
 <h2 id="misra-c2023-notes">MISRA C++:2023 notes<a class="headerlink" href="#misra-c2023-notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Zero findings and zero deviations is the target for every header here (level <code>high</code>, ADR-0011).</li>
+<li>Zero findings and zero deviations is the target for every header here, not a measured result (level <code>high</code>, ADR-0011).</li>
 <li>Factories build a value-initialised object and set its fields (<code>Result r{}; r.error_ = e; return r;</code>), the form
   the scan accepts under Rule 0.2.2.</li>
 <li>Comparison operators are non-member functions (Rule 16.6.1); there are no user-defined literals (Rule 6.9.2) and

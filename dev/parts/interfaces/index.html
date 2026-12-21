@@ -1850,7 +1850,8 @@ per operation, flipped reads, decay; a gate that shuts mid-write; a ready four-k
 against its concept.</p>
 <h2 id="misra-c2023-notes">MISRA C++:2023 notes<a class="headerlink" href="#misra-c2023-notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The contract headers: zero findings and zero deviations (level <code>high</code>). The <code>*Ref</code> values live in <code>refs.hpp</code>,
+<li>The contract headers: no recorded deviation other than the one below (level <code>high</code>); results are on the
+  <a href="../../assurance/evidence/">test evidence</a> page. The <code>*Ref</code> values live in <code>refs.hpp</code>,
   kb-core's one library deviation, DEV-KBC-004 (Rule 8.2.6): one helper, <code>detail::ContextAs&lt;T&gt;</code>, turns the <code>void*</code>
   context back into the type its table was built for (ADR-0011 amendment).</li>
 <li>Concepts only, no virtual function (ADR-0006); the function tables are namespace-scope structs and variable

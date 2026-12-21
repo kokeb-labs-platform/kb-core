@@ -1181,6 +1181,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#not-covered-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not covered yet
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1478,6 +1489,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#not-covered-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not covered yet
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1521,14 +1543,14 @@
 <td>Every function, boundaries, <code>static_assert</code> tests, compile-fail tests</td>
 <td>containers, CRCs, curves</td>
 <td>yes</td>
-<td>Coverage goal 100 % branch</td>
+<td>Branch coverage is measured, not at 100 % (<a href="../assurance/evidence/">results</a>)</td>
 </tr>
 <tr>
 <td>rtos</td>
 <td><code>none</code> backend with the fake clock; FreeRTOS and ThreadX boundaries over fake kernels; the threaded suite on std::thread and on the ThreadX Linux port</td>
 <td>queue and flag sequences</td>
 <td>yes</td>
-<td>ThreadSanitizer, ESP32 builds, ThreadX backend and kernel for Cortex-M0+, M4F, M7F</td>
+<td>ESP32 builds, ThreadX backend and kernel for Cortex-M0+, M4F, M7F</td>
 </tr>
 <tr>
 <td>interfaces</td>
@@ -1542,7 +1564,7 @@
 <td>Bindings over host ports and chip models; start-up plans stage by stage; both thread models; health transitions</td>
 <td>command sequences</td>
 <td>yes</td>
-<td>Integration matrix, TSan on both facades</td>
+<td>Integration matrix</td>
 </tr>
 <tr>
 <td>runtime</td>
@@ -1569,13 +1591,23 @@
 </table>
 <h2 id="coverage-and-mutation">Coverage and mutation<a class="headerlink" href="#coverage-and-mutation" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Coverage:</strong> 100 % of lines and branches of the library code (<code>components/lib/&lt;part&gt;/inc</code>, the RTOS backends) is the
-  target and the current state. Tests pass their inputs through <code>kb_test::Rt()</code> (a volatile copy), so a
-  <code>constexpr</code> function runs at run time and is measured, instead of being folded by the compiler.</li>
+<li><strong>Coverage:</strong> gcovr with GCC 14 measures the library code (<code>components/lib/&lt;part&gt;/inc</code>, the RTOS backends). The
+  enforced floors are 85 % of lines and 75 % of branches (level <code>high</code>); MC/DC (GCC <code>-fcondition-coverage</code>) is
+  measured and reported but <strong>not enforced</strong>. At the release candidate <code>v0.1.0-rc.5</code> lines were 100.0 % and branches
+  95.6 %, so 100 % of branches is a goal that is not met. The measured values per part and the files below 100 % are
+  on the <a href="../assurance/evidence/">test evidence</a> page, the one place for these numbers. Tests pass their inputs through
+  <code>kb_test::Rt()</code> (a volatile copy), so a <code>constexpr</code> function runs at run time and is measured, instead of being
+  folded by the compiler.</li>
+<li><strong>Test counts:</strong> a count depends on the build that ran it. The evidence page counts every part built and tested
+  alone (the five library parts, 294 tests at <code>v0.1.0-rc.5</code>); the <code>canopen</code> part is also built alone (69 tests in the
+  same run) and is not in that total. The coverage and sanitizer build compiles the whole
+  tree once and ran 132 CTest tests in run <a href="https://github.com/kokeb-labs-platform/kb-core/actions/runs/50609211968">50609211968</a>. The two counts are not additive and not a
+  mismatch.</li>
 <li><strong>Mutation:</strong> level <code>high</code>, enforced: every scored mutant is killed. A mutant that cannot change behaviour (an
   initial value every path overwrites, a comparison whose two forms agree at the only value where they differ, a
   compile-time margin) is listed in <code>docs/assurance/equivalent-mutants.yml</code> with its reason; never deleted.
-  The full set (about 2,070 mutants, 12 shards) runs on <code>main</code>, on <code>v*</code> tags and in the merge queue. A pull request
+  The full set (12 shards; the mutant counts of each release are on the
+  <a href="../assurance/evidence/">test evidence</a> page) runs on <code>main</code>, on <code>v*</code> tags and in the merge queue. A pull request
   mutates only the code it changes: the generated mutants on the lines the pull request adds or modifies, and the
   catalogue mutants whose line or catalogue entry is in the diff (<code>ru-mutation</code>, <code>changed_only</code>). The 100 % gate
   applies to that subset. Add the label <code>full-ci</code> before the push to run the full set on a pull request; a pull request
@@ -1798,10 +1830,67 @@ The <code>Changed files</code> job decides, and the <code>CI gate</code> counts 
 </tr>
 </tbody>
 </table>
-<p>"Run" and "skipped" apply to a pull request; every other job runs on every pull request and every push. A schedule
-or a manual <code>workflow_dispatch</code> run is not available: the trigger policy of ci-tools (docs/triggers.md there) allows
-only <code>push</code>, <code>pull_request</code>, <code>merge_group</code> and <code>workflow_call</code>. Mutation and MISRA therefore always run on <code>main</code>,
-which catches anything a filter let through after the merge.</p>
+<p>"Run" and "skipped" apply to a pull request; every other job runs on every pull request and every push. There is no
+scheduled run of the full checks: the trigger policy of ci-tools (docs/triggers.md there) allows <code>schedule</code> and
+<code>workflow_dispatch</code> only for the weekly vulnerability scan (<code>weekly-vulnerabilities.yml</code>), and otherwise <code>push</code>,
+<code>pull_request</code>, <code>merge_group</code> and <code>workflow_call</code>. Mutation and MISRA therefore run on <code>main</code> after the merge, which
+catches anything a filter let through. A push to <code>main</code> that a newer push cancels leaves its commit without a
+completed full run; the next completed run on <code>main</code> covers it.</p>
+<h2 id="not-covered-yet">Not covered yet<a class="headerlink" href="#not-covered-yet" title="Permanent link">&para;</a></h2>
+<p>What the checks above do not do, as of 2026-12-20 (checked against CI run
+<a href="https://github.com/kokeb-labs-platform/kb-core/actions/runs/50609211968">50609211968</a> on <code>main</code>, whose result was
+success). None of these is a gate today.</p>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>State</th>
+<th>First step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ThreadSanitizer</td>
+<td>Planned. No job builds with <code>-fsanitize=thread</code>; the thread tests run under ASan and UBSan only</td>
+<td>A TSan configuration of the host threaded suites in <code>ci-quality.yml</code></td>
+</tr>
+<tr>
+<td>MC/DC</td>
+<td>Measured and reported, not enforced (<code>CONDITION: report</code>)</td>
+<td>Set a floor in <code>ci-quality.yml</code> once the reported value is stable</td>
+</tr>
+<tr>
+<td>MISRA of handler bindings and the CANopenNode glue</td>
+<td>Not scanned in CI (the scan does not check out submodules); scanned in the local pre-flight only</td>
+<td>A <code>submodules</code> input on <code>ru-misra</code> in ci-tools</td>
+</tr>
+<tr>
+<td>MISRA compliance matrix, per-part traceability, review records</td>
+<td>Not in the repository; the per-guideline report is a CI artifact</td>
+<td>Commit the first matrix from the report</td>
+</tr>
+<tr>
+<td>Reproducible build</td>
+<td>No job rebuilds the library or the release archive and compares them</td>
+<td>Build twice in CI and compare checksums</td>
+</tr>
+<tr>
+<td>Stack and code-size limits</td>
+<td>The ESP32 size report runs on pull requests only and has no limit; no stack analysis</td>
+<td>Set a size limit; add a stack analysis</td>
+</tr>
+<tr>
+<td>Tests on target hardware</td>
+<td>None in CI; Cortex-M and ESP32 targets are built and linked, and the ThreadX Linux port runs the host suites</td>
+<td>A bench job; bench evidence goes to <code>docs/assurance/bench/</code></td>
+</tr>
+<tr>
+<td>Driver content</td>
+<td>Tests, fuzzing, mutation and MISRA of drivers are not re-run here (<a href="../adr/ADR-0004-ci-strategy/">ADR-0004</a>)</td>
+<td>Per-driver evidence from each driver's own CI</td>
+</tr>
+</tbody>
+</table>
 
 
 
