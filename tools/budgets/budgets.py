@@ -11,6 +11,9 @@ objects and per core, the bytes of code and constants (text), the bytes of stati
 stack frame of one function. It fails on a value over its budget, on a frame whose size the compiler cannot bound, on a
 measured group without a budget and on a budget without a measured group.
 
+The budgets are the values measured with Arm GNU 14.3.rel1 on 2026-12-23 plus 10 %, rounded up to 64 bytes (text) and
+16 bytes (RAM, frame). Raise one only in the pull request that needs it, and say why there.
+
 Not measured: the header-only templates (a program sizes those, not this library), the stack of a call chain (only one
 function's own frame), the third-party stacks (ThreadX, CANopenNode) and any linked image.
 
