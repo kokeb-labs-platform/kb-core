@@ -15,6 +15,8 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 - **CI: reproducible-build check** (`tools/preflight/reproducible.sh`): two builds that differ in paths, file times,
   time zone, locale, umask and parallelism must give the same Cortex-M objects and libraries, port SDK, SBOMs and
   OpenVEX statements, byte for byte.
+- **CI: size and stack budgets** (`tools/budgets`): code and constant bytes, static RAM and the largest stack frame of
+  the Cortex-M0+, M4F and M7F objects kb-core compiles itself must stay within `budgets.json`.
 
 ## [0.1.0-rc.5] - 2026-12-20
 

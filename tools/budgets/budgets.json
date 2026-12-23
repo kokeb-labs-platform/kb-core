@@ -1,0 +1,20 @@
+{
+  "cortex-m0plus": {
+    "canopen-glue": {"text": 2368, "ram": 64, "frame": 192},
+    "headers": {"text": 0, "ram": 0, "frame": 0},
+    "rtos-none": {"text": 1216, "ram": 96, "frame": 48},
+    "rtos-threadx": {"text": 2048, "ram": 176, "frame": 112}
+  },
+  "cortex-m4": {
+    "canopen-glue": {"text": 2304, "ram": 64, "frame": 208},
+    "headers": {"text": 0, "ram": 0, "frame": 0},
+    "rtos-none": {"text": 1216, "ram": 96, "frame": 32},
+    "rtos-threadx": {"text": 1920, "ram": 176, "frame": 96}
+  },
+  "cortex-m7": {
+    "canopen-glue": {"text": 2304, "ram": 64, "frame": 208},
+    "headers": {"text": 0, "ram": 0, "frame": 0},
+    "rtos-none": {"text": 1216, "ram": 96, "frame": 32},
+    "rtos-threadx": {"text": 1920, "ram": 176, "frame": 96}
+  }
+}
