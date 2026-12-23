@@ -1592,8 +1592,9 @@
 <h2 id="coverage-and-mutation">Coverage and mutation<a class="headerlink" href="#coverage-and-mutation" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Coverage:</strong> gcovr with GCC 14 measures the library code (<code>components/lib/&lt;part&gt;/inc</code>, the RTOS backends). The
-  enforced floors are 85 % of lines and 75 % of branches (level <code>high</code>); MC/DC (GCC <code>-fcondition-coverage</code>) is
-  measured and reported but <strong>not enforced</strong>. At the release candidate <code>v0.1.0-rc.5</code> lines were 100.0 % and branches
+  enforced floors are 85 % of lines and 75 % of branches (level <code>high</code>) and 96 % of MC/DC (GCC
+  <code>-fcondition-coverage</code>; kb-core's own floor, just under the measured 96.1 %, so that it cannot regress. It is not
+  100 % MC/DC). At the release candidate <code>v0.1.0-rc.5</code> lines were 100.0 % and branches
   95.6 %, so 100 % of branches is a goal that is not met. The measured values per part and the files below 100 % are
   on the <a href="../assurance/evidence/">test evidence</a> page, the one place for these numbers. Tests pass their inputs through
   <code>kb_test::Rt()</code> (a volatile copy), so a <code>constexpr</code> function runs at run time and is measured, instead of being
@@ -1855,9 +1856,9 @@ success). None of these is a gate today.</p>
 <td>A TSan configuration of the host threaded suites in <code>ci-quality.yml</code></td>
 </tr>
 <tr>
-<td>MC/DC</td>
-<td>Measured and reported, not enforced (<code>CONDITION: report</code>)</td>
-<td>Set a floor in <code>ci-quality.yml</code> once the reported value is stable</td>
+<td>MC/DC above the floor</td>
+<td>96 % is enforced; the conditions above that floor are measured, not gated, and 100 % is not met</td>
+<td>Cover the uncovered conditions, then raise the floor</td>
 </tr>
 <tr>
 <td>MISRA of handler bindings and the CANopenNode glue</td>
