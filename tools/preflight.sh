@@ -6,7 +6,8 @@
 #   tools/preflight.sh --container     also the Linux gates in the CI images: coverage, sanitizers, libFuzzer
 #                                      (tools/preflight/gates.sh), the Cortex-M cross build (with the ThreadX
 #                                      backend on the pinned kernel's ports, tools/preflight/threadx_cross.sh),
-#                                      the ThreadX Linux-port tests, cppcheck, lizard, and
+#                                      the size and stack budgets (tools/budgets), the ThreadX Linux-port tests,
+#                                      cppcheck, lizard, and
 #                                      the MISRA scan (tools/preflight/misra.sh, CodeQL; slow)
 #   tools/preflight.sh --container --no-misra
 #
@@ -135,6 +136,7 @@ fi
 if [ "$container" = 1 ]; then
   step gates docker run --rm -v "$root:/src:ro" -e FUZZ_SECONDS="${FUZZ_SECONDS:-20}" -e JOBS="$JOBS" -e KOKEB_CI_CONTAINER=1 kokeb-ci:local bash -c \
     'cp -a /src /tmp/w && cd /tmp/w && tools/preflight/gates.sh /tmp/w'
+  step budgets docker run --rm -v "$root:/src:ro" kokeb-ci:local python3 -I /src/tools/budgets/budgets.py --root /src
   step cross docker run --rm -v "$root:/src:ro" kokeb-ci:local bash -c '
     cp -a /src /tmp/w && cd /tmp/w && for core in "cortex-m0plus -mthumb -mfloat-abi=soft" \
       "cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16" "cortex-m7 -mthumb -mfloat-abi=hard -mfpu=fpv5-d16"; do

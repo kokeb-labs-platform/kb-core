@@ -62,6 +62,7 @@
 | Coverage, sanitizers, fuzz, complexity (level `high`) | `ci-quality.yml` | `ru-host-quality` |
 | MISRA C++:2023 and KB-CPP20 (level `high`) | `ci-misra.yml` | `ru-misra` |
 | Cortex-M cross build | `ci-cross-build.yml` | `ru-cross-build` |
+| Code size, static RAM and stack-frame budgets on Cortex-M | `ci-cross-build.yml` | - (`tools/budgets`) |
 | ESP32 port and its examples | `ci-esp32.yml` | `ru-build` |
 | Docs | `ci-docs.yml` | `ru-mkdocs-publish` |
 | DCO, org standard, lint, handbook, drift | `ci-repo-checks.yml` | `ru-repo-checks` |
@@ -125,7 +126,7 @@ success). None of these is a gate today.
 | MISRA of handler bindings and the CANopenNode glue | Not scanned in CI (the scan does not check out submodules); scanned in the local pre-flight only | A `submodules` input on `ru-misra` in ci-tools |
 | MISRA compliance matrix, per-part traceability, review records | Not in the repository; the per-guideline report is a CI artifact | Commit the first matrix from the report |
 | Reproducible build | No job rebuilds the library or the release archive and compares them | Build twice in CI and compare checksums |
-| Stack and code-size limits | The ESP32 size report runs on pull requests only and has no limit; no stack analysis | Set a size limit; add a stack analysis |
+| Stack and code size beyond kb-core's own objects | Budgets cover the Cortex-M objects kb-core compiles (RTOS backends, CANopenNode glue, header checks): size, static RAM and each function's own frame (`tools/budgets`). Not covered: instantiated templates, the stack of a call chain, ThreadX and CANopenNode, linked images; the ESP32 size report has no limit | A call-graph stack analysis and budgets on a linked image in each HAL |
 | Tests on target hardware | None in CI; Cortex-M and ESP32 targets are built and linked, and the ThreadX Linux port runs the host suites | A bench job; bench evidence goes to `docs/assurance/bench/` |
 | Driver content | Tests, fuzzing, mutation and MISRA of drivers are not re-run here ([ADR-0004](adr/ADR-0004-ci-strategy.md)) | Per-driver evidence from each driver's own CI |
 
