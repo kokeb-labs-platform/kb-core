@@ -60,6 +60,7 @@
 | --- | --- | --- |
 | Host build, tests, clang-tidy, cppcheck | `ci-host.yml` | `ru-host-ci` |
 | Coverage, sanitizers, fuzz, complexity (level `high`) | `ci-quality.yml` | `ru-host-quality` |
+| ThreadSanitizer on the host tests and examples | `ci-tsan.yml` | - (`tools/preflight/tsan.sh`) |
 | MISRA C++:2023 and KB-CPP20 (level `high`) | `ci-misra.yml` | `ru-misra` |
 | Cortex-M cross build | `ci-cross-build.yml` | `ru-cross-build` |
 | ESP32 port and its examples | `ci-esp32.yml` | `ru-build` |
@@ -84,10 +85,10 @@ A push to a pull request branch starts one run (the `pull_request` event). Pushe
 `v*` tags, so the same commit is not built twice. The two long jobs, Mutation (shards of 48 to 86 minutes for the full
 set) and MISRA (about 30 minutes), are run on a pull request only when it changes something they read. Mutation then
 covers the changed code only (see "Coverage and mutation"; the table below says which paths force the full set).
-The `Changed files` job decides, and the `CI gate` counts a job skipped by that decision as passed. If the
+ThreadSanitizer (a few minutes) follows the same decision as those two. The `Changed files` job decides, and the `CI gate` counts a job skipped by that decision as passed. If the
 `Changed files` job itself fails or is cancelled, the gate fails.
 
-| Changed path in the pull request | Mutation and MISRA | Configurator exports | All other jobs |
+| Changed path in the pull request | Mutation, MISRA and ThreadSanitizer | Configurator exports | All other jobs |
 | --- | --- | --- | --- |
 | `docs/**` (except `docs/assurance/equivalent-mutants.yml`), `*.md`, `CHANGELOG.md`, `mkdocs.yml` | skipped | skipped | run |
 | `configurator/**` | skipped | run | run |
@@ -120,7 +121,7 @@ success). None of these is a gate today.
 
 | Gap | State | First step |
 | --- | --- | --- |
-| ThreadSanitizer | Planned. No job builds with `-fsanitize=thread`; the thread tests run under ASan and UBSan only | A TSan configuration of the host threaded suites in `ci-quality.yml` |
+| ThreadSanitizer on the RTOS kernels | CI runs the host tests under ThreadSanitizer over the `std::thread` backend (`ci-tsan.yml`); the FreeRTOS and ThreadX kernels and the targets are not run under it, and it sees only the interleavings the tests produce | Race evidence on a kernel or a bench |
 | MC/DC | Measured and reported, not enforced (`CONDITION: report`) | Set a floor in `ci-quality.yml` once the reported value is stable |
 | MISRA of handler bindings and the CANopenNode glue | Not scanned in CI (the scan does not check out submodules); scanned in the local pre-flight only | A `submodules` input on `ru-misra` in ci-tools |
 | MISRA compliance matrix, per-part traceability, review records | Not in the repository; the per-guideline report is a CI artifact | Commit the first matrix from the report |

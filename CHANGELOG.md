@@ -6,6 +6,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+### Added
+
+- **CI: ThreadSanitizer** on the host tests and examples (`ci-tsan.yml`, `tools/preflight/tsan.sh`), each test three
+  times, after a canary race that must be reported.
+
 ## [0.1.0-rc.5] - 2026-12-20
 
 The fifth release candidate: driver pf1550 pinned at v0.1.0-rc.4. The configurator supports STM32 through

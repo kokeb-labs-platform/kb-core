@@ -76,10 +76,11 @@ jobs:
               # scripts, drivers, the ESP32 port, Markdown) cannot change their result.
               case "$f" in
                 components/lib/*|components/ports/host/*|cmake/*|CMakeLists.txt|CMakePresets.json|kb.yml|\
-                third_party/*|deviations/*|tools/mutants/*|tools/layout/paths.yml|tools/lint/*|\
+                third_party/*|deviations/*|tools/mutants/*|tools/layout/paths.yml|tools/lint/*|tools/preflight/tsan.sh|\
                 docs/assurance/equivalent-mutants.yml|\
                 tests/fakes/*|tests/harness/*|tests/integration/*|tests/poison/*|tests/layering/*|tests/standalone/*|\
-                .github/workflows/ci.yml|.github/workflows/ci-mutation.yml|.github/workflows/ci-misra.yml) heavy=true ;;
+                .github/workflows/ci.yml|.github/workflows/ci-mutation.yml|.github/workflows/ci-misra.yml|\
+                .github/workflows/ci-tsan.yml) heavy=true ;;
               esac
               # A change that can alter the verdict of mutants on lines it did not touch (the build, the shared test
               # support, the equivalent-mutant record, the mutation workflows) mutates everything.
@@ -123,6 +124,12 @@ jobs:
     needs: changes
     if: needs.changes.outputs.heavy == 'true'
     uses: ./.github/workflows/ci-misra.yml
+
+  tsan:
+    name: ThreadSanitizer
+    needs: changes
+    if: needs.changes.outputs.heavy == 'true'
+    uses: ./.github/workflows/ci-tsan.yml
 
   cross:
     name: Cross-compile
@@ -210,7 +217,7 @@ jobs:
   ci-gate:
     name: CI gate
     needs:
-      [changes, host, quality, misra, cross, esp32, docs, configurator, exports, checks, standalone, integration,
+      [changes, host, quality, misra, tsan, cross, esp32, docs, configurator, exports, checks, standalone, integration,
        mutation, pins, layering, catalog, layout, vulnerabilities, port-sdk]
     if: always()
     uses: kokeb-labs/ci-tools/.github/workflows/ru-ci-gate.yml@v1
@@ -218,4 +225,4 @@ jobs:
       contents: read
     with:
       needs_json: ${{ toJSON(needs) }}
-      allow_skipped: misra, mutation, exports, port-sdk
+      allow_skipped: misra, mutation, tsan, exports, port-sdk
