@@ -6,6 +6,7 @@
 #   tools/preflight.sh --container     also the Linux gates in the CI images: coverage, sanitizers, libFuzzer
 #                                      (tools/preflight/gates.sh), the Cortex-M cross build (with the ThreadX
 #                                      backend on the pinned kernel's ports, tools/preflight/threadx_cross.sh),
+#                                      the reproducible build (tools/preflight/reproducible.sh),
 #                                      the ThreadX Linux-port tests, cppcheck, lizard, and
 #                                      the MISRA scan (tools/preflight/misra.sh, CodeQL; slow)
 #   tools/preflight.sh --container --no-misra
@@ -144,6 +145,8 @@ if [ "$container" = 1 ]; then
       rm -rf /tmp/x && cmake -S . -B /tmp/x -G Ninja -DCMAKE_TOOLCHAIN_FILE=/tmp/tc.cmake -DKB_BUILD_TESTS=ON >/dev/null &&
         cmake --build /tmp/x --target kb_parts_cross || exit 1
     done && tools/preflight/threadx_cross.sh /tmp/w'
+  step reproducible docker run --rm -v "$root:/src:ro" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory \
+    -e 'GIT_CONFIG_VALUE_0=*' kokeb-ci:local /src/tools/preflight/reproducible.sh /src
   step threadx-linux docker run --rm -v "$root:/src:ro" kokeb-ci:local bash -c 'cp -a /src /tmp/w && cd /tmp/w &&
     for hz in 1000 100; do rm -rf /tmp/t && cmake -S . -B /tmp/t -G Ninja -DCMAKE_CXX_COMPILER=g++-14 \
       -DCMAKE_C_COMPILER=gcc-14 -DKB_PARTS=rtos -DKB_BUILD_TESTS=ON -DKB_THREADX_HOST_TESTS=ON \
