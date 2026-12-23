@@ -15,8 +15,9 @@
 ## Coverage and mutation
 
 - **Coverage:** gcovr with GCC 14 measures the library code (`components/lib/<part>/inc`, the RTOS backends). The
-  enforced floors are 85 % of lines and 75 % of branches (level `high`); MC/DC (GCC `-fcondition-coverage`) is
-  measured and reported but **not enforced**. At the release candidate `v0.1.0-rc.5` lines were 100.0 % and branches
+  enforced floors are 85 % of lines and 75 % of branches (level `high`) and 96 % of MC/DC (GCC
+  `-fcondition-coverage`; kb-core's own floor, just under the measured 96.1 %, so that it cannot regress. It is not
+  100 % MC/DC). At the release candidate `v0.1.0-rc.5` lines were 100.0 % and branches
   95.6 %, so 100 % of branches is a goal that is not met. The measured values per part and the files below 100 % are
   on the [test evidence](assurance/evidence.md) page, the one place for these numbers. Tests pass their inputs through
   `kb_test::Rt()` (a volatile copy), so a `constexpr` function runs at run time and is measured, instead of being
@@ -121,7 +122,7 @@ success). None of these is a gate today.
 | Gap | State | First step |
 | --- | --- | --- |
 | ThreadSanitizer | Planned. No job builds with `-fsanitize=thread`; the thread tests run under ASan and UBSan only | A TSan configuration of the host threaded suites in `ci-quality.yml` |
-| MC/DC | Measured and reported, not enforced (`CONDITION: report`) | Set a floor in `ci-quality.yml` once the reported value is stable |
+| MC/DC above the floor | 96 % is enforced; the conditions above that floor are measured, not gated, and 100 % is not met | Cover the uncovered conditions, then raise the floor |
 | MISRA of handler bindings and the CANopenNode glue | Not scanned in CI (the scan does not check out submodules); scanned in the local pre-flight only | A `submodules` input on `ru-misra` in ci-tools |
 | MISRA compliance matrix, per-part traceability, review records | Not in the repository; the per-guideline report is a CI artifact | Commit the first matrix from the report |
 | Reproducible build | No job rebuilds the library or the release archive and compares them | Build twice in CI and compare checksums |
