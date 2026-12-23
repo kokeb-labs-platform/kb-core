@@ -17,6 +17,9 @@ jobs:
       contents: read
     with:
       level: high
+      # MC/DC (GCC condition coverage): level high only reports it; kb-core gates it at its measured value so it cannot
+      # regress (96.1 %, 1745 of 1816 conditions, on 2026-12-23). A whole number: ru-host-quality skips any other value.
+      min_condition: "96"
       cmake_args: "-DKB_BUILD_TESTS=ON"
       fuzz_cmake_args: "-DKB_BUILD_FUZZERS=ON"
       # One line: tools/preflight reads this value with sed.
