@@ -63,6 +63,7 @@
 | Coverage, sanitizers, fuzz, complexity (level `high`) | `ci-quality.yml` | `ru-host-quality` |
 | MISRA C++:2023 and KB-CPP20 (level `high`) | `ci-misra.yml` | `ru-misra` |
 | Cortex-M cross build | `ci-cross-build.yml` | `ru-cross-build` |
+| Reproducible build: two builds, byte for byte | `ci-cross-build.yml` | - (`tools/preflight/reproducible.sh`) |
 | ESP32 port and its examples | `ci-esp32.yml` | `ru-build` |
 | Docs | `ci-docs.yml` | `ru-mkdocs-publish` |
 | DCO, org standard, lint, handbook, drift | `ci-repo-checks.yml` | `ru-repo-checks` |
@@ -125,7 +126,7 @@ success). None of these is a gate today.
 | MC/DC above the floor | 96 % is enforced; the conditions above that floor are measured, not gated, and 100 % is not met | Cover the uncovered conditions, then raise the floor |
 | MISRA of handler bindings and the CANopenNode glue | Not scanned in CI (the scan does not check out submodules); scanned in the local pre-flight only | A `submodules` input on `ru-misra` in ci-tools |
 | MISRA compliance matrix, per-part traceability, review records | Not in the repository; the per-guideline report is a CI artifact | Commit the first matrix from the report |
-| Reproducible build | No job rebuilds the library or the release archive and compares them | Build twice in CI and compare checksums |
+| Reproducibility beyond one machine | CI builds twice on one runner with one toolchain (Cortex-M objects and libraries with `-ffile-prefix-map` and `ar D`, port SDK, SBOMs, OpenVEX). A build without those two settings is not reproducible. Another machine or compiler, host and ESP-IDF builds and the release source archive are not compared | Compare the release assets with a rebuild |
 | Stack and code-size limits | The ESP32 size report runs on pull requests only and has no limit; no stack analysis | Set a size limit; add a stack analysis |
 | Tests on target hardware | None in CI; Cortex-M and ESP32 targets are built and linked, and the ThreadX Linux port runs the host suites | A bench job; bench evidence goes to `docs/assurance/bench/` |
 | Driver content | Tests, fuzzing, mutation and MISRA of drivers are not re-run here ([ADR-0004](adr/ADR-0004-ci-strategy.md)) | Per-driver evidence from each driver's own CI |

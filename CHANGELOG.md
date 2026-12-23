@@ -10,6 +10,12 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 - **CI: MC/DC is enforced** with a floor of 96 % (`ci-quality.yml`; measured 96.1 %). It was report only.
 
+### Added
+
+- **CI: reproducible-build check** (`tools/preflight/reproducible.sh`): two builds that differ in paths, file times,
+  time zone, locale, umask and parallelism must give the same Cortex-M objects and libraries, port SDK, SBOMs and
+  OpenVEX statements, byte for byte.
+
 ## [0.1.0-rc.5] - 2026-12-20
 
 The fifth release candidate: driver pf1550 pinned at v0.1.0-rc.4. The configurator supports STM32 through
