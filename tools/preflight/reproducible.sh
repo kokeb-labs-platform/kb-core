@@ -6,7 +6,8 @@
 # glue, and the ThreadX backend and kernel), the port SDK archive and manifest, the SBOMs and the OpenVEX statements.
 # The second build differs from the first in the checkout path, the build path, the file times, the time zone, the
 # locale, the umask and the number of parallel jobs. Debug information is on, and -ffile-prefix-map takes the two
-# paths out of it: a consumer needs the same flag to get the same bytes.
+# paths out of it, and the archives are made with `ar D`: without it the static libraries differ by the member times.
+# A consumer needs both settings to get the same bytes.
 # Not covered: another machine, another compiler version, host libraries, ESP-IDF builds, the release's source
 # archive (made by ci-tools) and any linked image.
 #
@@ -52,6 +53,12 @@ build() {
         echo "set(CMAKE_C_FLAGS_INIT \"$flags -g -ffunction-sections -fdata-sections $map\")"
         echo "set(CMAKE_CXX_FLAGS_INIT \"$flags -g -ffunction-sections -fdata-sections $map\")"
         echo "set(CMAKE_ASM_FLAGS_INIT \"$flags -g -x assembler-with-cpp $map\")"
+        # Deterministic archives (ar D): without it the Arm toolchain's ar stores each member's time and mode.
+        for lang in C CXX ASM; do
+          echo "set(CMAKE_${lang}_ARCHIVE_CREATE \"<CMAKE_AR> qcD <TARGET> <LINK_FLAGS> <OBJECTS>\")"
+          echo "set(CMAKE_${lang}_ARCHIVE_APPEND \"<CMAKE_AR> qD <TARGET> <LINK_FLAGS> <OBJECTS>\")"
+          echo "set(CMAKE_${lang}_ARCHIVE_FINISH \"<CMAKE_RANLIB> -D <TARGET>\")"
+        done
       } >"$tc"
       args=(-DKB_MCU=HOST "-DKB_RTOS=$rtos"); targets=(kb_parts_cross)
       if [ "$rtos" = THREADX ]; then
