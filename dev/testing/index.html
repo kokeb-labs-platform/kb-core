@@ -1663,6 +1663,16 @@
 <td><code>ru-cross-build</code></td>
 </tr>
 <tr>
+<td>Code size, static RAM and stack-frame budgets on Cortex-M</td>
+<td><code>ci-cross-build.yml</code></td>
+<td>- (<code>tools/budgets</code>)</td>
+</tr>
+<tr>
+<td>Reproducible build: two builds, byte for byte</td>
+<td><code>ci-cross-build.yml</code></td>
+<td>- (<code>tools/preflight/reproducible.sh</code>)</td>
+</tr>
+<tr>
 <td>ESP32 port and its examples</td>
 <td><code>ci-esp32.yml</code></td>
 <td><code>ru-build</code></td>
@@ -1871,14 +1881,14 @@ success). None of these is a gate today.</p>
 <td>Commit the first matrix from the report</td>
 </tr>
 <tr>
-<td>Reproducible build</td>
-<td>No job rebuilds the library or the release archive and compares them</td>
-<td>Build twice in CI and compare checksums</td>
+<td>Reproducibility beyond one machine</td>
+<td>CI builds twice on one runner with one toolchain (Cortex-M objects and libraries with <code>-ffile-prefix-map</code> and <code>ar D</code>, port SDK, SBOMs, OpenVEX). A build without those two settings is not reproducible. Another machine or compiler, host and ESP-IDF builds and the release source archive are not compared</td>
+<td>Compare the release assets with a rebuild</td>
 </tr>
 <tr>
-<td>Stack and code-size limits</td>
-<td>The ESP32 size report runs on pull requests only and has no limit; no stack analysis</td>
-<td>Set a size limit; add a stack analysis</td>
+<td>Stack and code size beyond kb-core's own objects</td>
+<td>Budgets cover the Cortex-M objects kb-core compiles (RTOS backends, CANopenNode glue, header checks): size, static RAM and each function's own frame (<code>tools/budgets</code>). Not covered: instantiated templates, the stack of a call chain, ThreadX and CANopenNode, linked images; the ESP32 size report has no limit</td>
+<td>A call-graph stack analysis and budgets on a linked image in each HAL</td>
 </tr>
 <tr>
 <td>Tests on target hardware</td>
