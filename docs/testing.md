@@ -122,7 +122,7 @@ success). None of these is a gate today.
 | --- | --- | --- |
 | ThreadSanitizer | Planned. No job builds with `-fsanitize=thread`; the thread tests run under ASan and UBSan only | A TSan configuration of the host threaded suites in `ci-quality.yml` |
 | MC/DC | Measured and reported, not enforced (`CONDITION: report`) | Set a floor in `ci-quality.yml` once the reported value is stable |
-| MISRA of handler bindings and the CANopenNode glue | Not scanned in CI (the scan does not check out submodules); scanned in the local pre-flight only | A `submodules` input on `ru-misra` in ci-tools |
+| MISRA gate for handler bindings and the CANopenNode glue | Scanned in CI on the host configuration, report only (`misra-bindings` in `ci-misra.yml`): a finding does not fail CI; no Cortex-M scan of them | Fix or record the findings, then set `enforce: true` |
 | MISRA compliance matrix, per-part traceability, review records | Not in the repository; the per-guideline report is a CI artifact | Commit the first matrix from the report |
 | Reproducible build | No job rebuilds the library or the release archive and compares them | Build twice in CI and compare checksums |
 | Stack and code-size limits | The ESP32 size report runs on pull requests only and has no limit; no stack analysis | Set a size limit; add a stack analysis |
