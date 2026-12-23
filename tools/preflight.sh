@@ -4,7 +4,7 @@
 #
 #   tools/preflight.sh                 the local checks (below) with whatever is installed; skipped ones are named
 #   tools/preflight.sh --container     also the Linux gates in the CI images: coverage, sanitizers, libFuzzer
-#                                      (tools/preflight/gates.sh), the Cortex-M cross build (with the ThreadX
+#                                      (tools/preflight/gates.sh), ThreadSanitizer (tools/preflight/tsan.sh), the Cortex-M cross build (with the ThreadX
 #                                      backend on the pinned kernel's ports, tools/preflight/threadx_cross.sh),
 #                                      the size and stack budgets (tools/budgets), the reproducible build
 #                                      (tools/preflight/reproducible.sh), the ThreadX Linux-port tests,
@@ -137,6 +137,9 @@ fi
 if [ "$container" = 1 ]; then
   step gates docker run --rm -v "$root:/src:ro" -e FUZZ_SECONDS="${FUZZ_SECONDS:-20}" -e JOBS="$JOBS" -e KOKEB_CI_CONTAINER=1 kokeb-ci:local bash -c \
     'cp -a /src /tmp/w && cd /tmp/w && tools/preflight/gates.sh /tmp/w'
+  # ThreadSanitizer (ci-tsan.yml) sets its own address layout, which Docker's default seccomp profile refuses.
+  step tsan docker run --rm --security-opt seccomp=unconfined -v "$root:/src:ro" -e JOBS="$JOBS" kokeb-ci:local bash -c \
+    'cp -a /src /tmp/w && cd /tmp/w && tools/preflight/tsan.sh /tmp/w'
   step budgets docker run --rm -v "$root:/src:ro" kokeb-ci:local python3 -I /src/tools/budgets/budgets.py --root /src
   step cross docker run --rm -v "$root:/src:ro" kokeb-ci:local bash -c '
     cp -a /src /tmp/w && cd /tmp/w && for core in "cortex-m0plus -mthumb -mfloat-abi=soft" \
