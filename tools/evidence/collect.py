@@ -38,7 +38,7 @@ PARTS = ("utils", "rtos", "dma", "interfaces", "handlers")
 PART_PATHS = {p: f"components/lib/{p}/" for p in PARTS}
 LIGHTHOUSE_BUDGETS = {"performance": 0.8, "accessibility": 0.95, "best-practices": 0.9, "seo": 0.9}
 #: ru-host-quality's limits for level high (ci-tools, ADR-0020 of the handbook): fuzz seconds per target, floors.
-LEVEL_HIGH = {"fuzz_seconds": 120, "min_line": 85, "min_branch": 75, "min_condition": "report", "ccn": 15,
+LEVEL_HIGH = {"fuzz_seconds": 120, "min_line": 85, "min_branch": 75, "min_condition": 96, "ccn": 15,
               "length": 60, "params": 6}
 
 
@@ -286,9 +286,10 @@ def protocol(ev: dict, run: dict) -> list[dict]:
         ("unit-tests", "Unit tests", "every part built and tested alone, GCC", "CTest", "every test passes",
          f"{t['total']} tests, {t['failures']} failed", t["failures"] == 0),
         ("coverage", "Coverage", "library code, line, branch and MC/DC", "gcovr, GCC 14",
-         f"line {c['floors']['line']} %, branch {c['floors']['branch']} %, MC/DC reported",
+         f"line {c['floors']['line']} %, branch {c['floors']['branch']} %, MC/DC {c['floors']['condition']} %",
          f"line {c['line']['percent']} %, branch {c['branch']['percent']} %, MC/DC {c['condition']['percent']} %",
-         c["line"]["percent"] >= c["floors"]["line"] and c["branch"]["percent"] >= c["floors"]["branch"]),
+         c["line"]["percent"] >= c["floors"]["line"] and c["branch"]["percent"] >= c["floors"]["branch"]
+         and c["condition"]["percent"] >= c["floors"]["condition"]),
         ("mutation", "Mutation testing", "every mutant of the library code", "kb-core mutation tool",
          f"kill rate {m['threshold']:g} %" if m["threshold"] is not None else "kill rate",
          f"{m['score']} % ({m['killed']} killed, {m['survived']} survived, {m['equivalent']} equivalent)",
