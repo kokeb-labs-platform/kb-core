@@ -9,7 +9,7 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 ### Added
 
 - **CI: MISRA C++:2023 report for the handler bindings and the CANopenNode glue** (`misra-bindings` in
-  `ci-misra.yml`, host configuration, report only).
+  `ci-misra.yml`, host and Cortex-M, report only).
 
 ## [0.1.0-rc.5] - 2026-12-20
 

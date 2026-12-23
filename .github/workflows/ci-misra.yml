@@ -38,7 +38,9 @@ jobs:
   # The handler bindings (with the pinned drivers checked out and the integration tests, which instantiate them) and
   # kb-core's two CANopenNode boundary files. A job of its own, report only (enforce: false) until its findings are
   # recorded or fixed: the summary and the artifact `misra-bindings-report` list them, and it does not fail the gate on
-  # a finding. Host configuration only. The list of drivers is the driver submodules of .gitmodules.
+  # a finding. Host and Cortex-M, like the job above (the Cortex-M build compiles the binding headers on their own and
+  # the glue); it must keep both, because ru-misra's report cannot read a single configuration's artifact. The list of
+  # drivers is the driver submodules of .gitmodules.
   misra-bindings:
     name: MISRA C++:2023 (bindings and CANopen glue, report)
     uses: kokeb-labs/ci-tools/.github/workflows/ru-misra.yml@v1
@@ -76,7 +78,7 @@ jobs:
         components/lib/handlers/inc/kb/handlers/bindings components/lib/canopen/boundary/co_driver_kb.cpp
         components/lib/canopen/boundary/device_node.cpp
       cmake_args: "-DKB_BUILD_TESTS=ON -DKB_BUILD_INTEGRATION=ON"
-      cross: false
+      cross_build_target: kb_parts_cross
       repo_deviations: deviations/deviations.yml
       open_source_prerelease: true
       enforce: false

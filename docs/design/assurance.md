@@ -52,7 +52,7 @@ MISRA claim.
 `ci-misra.yml` has two scans. The gating one covers the public headers of each part and the RTOS boundary files, on
 the host and for Cortex-M. The second one, `misra-bindings`, checks out the pinned driver submodules and CANopenNode and
 covers the handler bindings and the CANopenNode glue (`components/lib/canopen/boundary/co_driver_kb.cpp` and
-`device_node.cpp`) on the host configuration. It is report only: its findings are listed and do not fail CI. No
+`device_node.cpp`), on the host and for Cortex-M. It is report only: its findings are listed and do not fail CI. No
 commercial MISRA checker is used (ADR-0011), and the compliance matrix, per-part traceability files and review records
 named below are not in the repository yet.
 
