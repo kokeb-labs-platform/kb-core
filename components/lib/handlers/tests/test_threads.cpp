@@ -1222,7 +1222,10 @@ KB_TEST("threads: an owner-bus hold taken from another task and the owner's pass
   KB_REQUIRE(oa.EnsureStarted(kLong).IsOk());
   uint32_t held_calls = 0U;
   uint32_t refused = 0U;
-  for (uint32_t i = 0U; i < 300U; ++i) {
+  // A hold with no wait fails while a pass runs. On a slow, loaded run (ThreadSanitizer) 300
+  // attempts can all meet a pass, so the loop goes on until one hold has succeeded, with an upper
+  // bound.
+  for (uint32_t i = 0U; (i < 300U) || ((held_calls == 0U) && (i < 100000U)); ++i) {
     h::BusHold<OwnerDomain> hold = domain.Hold(Milliseconds{0U});
     h::OwnerHeld<OA4> held = oa.Held(hold);
     if (held.OwnsLock()) {

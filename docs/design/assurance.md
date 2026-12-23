@@ -91,7 +91,7 @@ The Target column is the aim of each phase, not a measured result. Where a resul
 | KB-CPP20 profile and handbook source rules | `kokeb-cpp20` CodeQL pack, handbook source check | clang-tidy |
 | Undecidable rules (run-time behaviour, dead stores) | Sanitizers, coverage, fuzzing | Review checklist entry in the compliance matrix |
 | Recursion, unused code | CodeQL in CI | A call-graph check in preflight |
-| Concurrency (both thread models) | Planned: ThreadSanitizer on the FreeRTOS POSIX port on the host (no CI job runs it yet) | Lock-order review; owner-task assertions; the threaded suites run under ASan and UBSan |
+| Concurrency (both thread models) | ThreadSanitizer on the host tests over the `std::thread` backend (`ci-tsan.yml`); not run on the FreeRTOS POSIX port | Lock-order review; owner-task assertions; the threaded suites run under ASan and UBSan |
 | Contract conformance | `static_assert(Concept<T>)` per port, compile-fail tests | Integration matrix |
 | Test strength | Mutation testing with a kill-rate gate | Independent review |
 | Platform freedom | Poison build, include checker, symbol lint | CMake DAG check |

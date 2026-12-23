@@ -47,6 +47,14 @@ fuzz() {
 run coverage cov; [ -f "$out/summary.json" ] && python3 -c "
 import json; s=json.load(open('$out/summary.json'))
 print('coverage: lines %s%%, branches %s%%, conditions %s%%' % (s.get('line_percent'), s.get('branch_percent'), s.get('condition_percent', '-')))"
+# The MC/DC floor of ci-quality.yml (CI's gate; the other floors are the level's, far below the measured values).
+mcdc() {
+  local floor
+  floor="$(sed -n 's/^ *min_condition: *"\([0-9]*\)"/\1/p' .github/workflows/ci-quality.yml)"
+  python3 -c "import json,sys; v=json.load(open('$out/summary.json'))['condition_percent']
+print('MC/DC %.1f %%, floor %s %%' % (v, '$floor')); sys.exit(v < float('$floor'))"
+}
+[ -f "$out/summary.json" ] && run mcdc mcdc
 run sanitizers san
 run fuzz fuzz
 line="== ${#fails[@]} gate failure(s)${fails[*]:+: ${fails[*]}} (logs: $out)"

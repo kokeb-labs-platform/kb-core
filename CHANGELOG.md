@@ -6,8 +6,19 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+### Changed
+
+- **CI: MC/DC is enforced** with a floor of 96 % (`ci-quality.yml`; measured 96.1 %). It was report only.
+
 ### Added
 
+- **CI: reproducible-build check** (`tools/preflight/reproducible.sh`): two builds that differ in paths, file times,
+  time zone, locale, umask and parallelism must give the same Cortex-M objects and libraries, port SDK, SBOMs and
+  OpenVEX statements, byte for byte.
+- **CI: size and stack budgets** (`tools/budgets`): code and constant bytes, static RAM and the largest stack frame of
+  the Cortex-M0+, M4F and M7F objects kb-core compiles itself must stay within `budgets.json`.
+- **CI: ThreadSanitizer** on the host tests and examples (`ci-tsan.yml`, `tools/preflight/tsan.sh`), each test three
+  times, after a canary race that must be reported.
 - **CI: MISRA C++:2023 report for the handler bindings and the CANopenNode glue** (`misra-bindings` in
   `ci-misra.yml`, host and Cortex-M, report only).
 

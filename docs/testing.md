@@ -15,8 +15,9 @@
 ## Coverage and mutation
 
 - **Coverage:** gcovr with GCC 14 measures the library code (`components/lib/<part>/inc`, the RTOS backends). The
-  enforced floors are 85 % of lines and 75 % of branches (level `high`); MC/DC (GCC `-fcondition-coverage`) is
-  measured and reported but **not enforced**. At the release candidate `v0.1.0-rc.5` lines were 100.0 % and branches
+  enforced floors are 85 % of lines and 75 % of branches (level `high`) and 96 % of MC/DC (GCC
+  `-fcondition-coverage`; kb-core's own floor, just under the measured 96.1 %, so that it cannot regress. It is not
+  100 % MC/DC). At the release candidate `v0.1.0-rc.5` lines were 100.0 % and branches
   95.6 %, so 100 % of branches is a goal that is not met. The measured values per part and the files below 100 % are
   on the [test evidence](assurance/evidence.md) page, the one place for these numbers. Tests pass their inputs through
   `kb_test::Rt()` (a volatile copy), so a `constexpr` function runs at run time and is measured, instead of being
@@ -60,8 +61,11 @@
 | --- | --- | --- |
 | Host build, tests, clang-tidy, cppcheck | `ci-host.yml` | `ru-host-ci` |
 | Coverage, sanitizers, fuzz, complexity (level `high`) | `ci-quality.yml` | `ru-host-quality` |
+| ThreadSanitizer on the host tests and examples | `ci-tsan.yml` | - (`tools/preflight/tsan.sh`) |
 | MISRA C++:2023 and KB-CPP20 (level `high`) | `ci-misra.yml` | `ru-misra` |
 | Cortex-M cross build | `ci-cross-build.yml` | `ru-cross-build` |
+| Code size, static RAM and stack-frame budgets on Cortex-M | `ci-cross-build.yml` | - (`tools/budgets`) |
+| Reproducible build: two builds, byte for byte | `ci-cross-build.yml` | - (`tools/preflight/reproducible.sh`) |
 | ESP32 port and its examples | `ci-esp32.yml` | `ru-build` |
 | Docs | `ci-docs.yml` | `ru-mkdocs-publish` |
 | DCO, org standard, lint, handbook, drift | `ci-repo-checks.yml` | `ru-repo-checks` |
@@ -84,10 +88,10 @@ A push to a pull request branch starts one run (the `pull_request` event). Pushe
 `v*` tags, so the same commit is not built twice. The two long jobs, Mutation (shards of 48 to 86 minutes for the full
 set) and MISRA (about 30 minutes), are run on a pull request only when it changes something they read. Mutation then
 covers the changed code only (see "Coverage and mutation"; the table below says which paths force the full set).
-The `Changed files` job decides, and the `CI gate` counts a job skipped by that decision as passed. If the
+ThreadSanitizer (a few minutes) follows the same decision as those two. The `Changed files` job decides, and the `CI gate` counts a job skipped by that decision as passed. If the
 `Changed files` job itself fails or is cancelled, the gate fails.
 
-| Changed path in the pull request | Mutation and MISRA | Configurator exports | All other jobs |
+| Changed path in the pull request | Mutation, MISRA and ThreadSanitizer | Configurator exports | All other jobs |
 | --- | --- | --- | --- |
 | `docs/**` (except `docs/assurance/equivalent-mutants.yml`), `*.md`, `CHANGELOG.md`, `mkdocs.yml` | skipped | skipped | run |
 | `configurator/**` | skipped | run | run |
@@ -120,12 +124,12 @@ success). None of these is a gate today.
 
 | Gap | State | First step |
 | --- | --- | --- |
-| ThreadSanitizer | Planned. No job builds with `-fsanitize=thread`; the thread tests run under ASan and UBSan only | A TSan configuration of the host threaded suites in `ci-quality.yml` |
-| MC/DC | Measured and reported, not enforced (`CONDITION: report`) | Set a floor in `ci-quality.yml` once the reported value is stable |
+| ThreadSanitizer on the RTOS kernels | CI runs the host tests under ThreadSanitizer over the `std::thread` backend (`ci-tsan.yml`); the FreeRTOS and ThreadX kernels and the targets are not run under it, and it sees only the interleavings the tests produce | Race evidence on a kernel or a bench |
+| MC/DC above the floor | 96 % is enforced; the conditions above that floor are measured, not gated, and 100 % is not met | Cover the uncovered conditions, then raise the floor |
 | MISRA gate for handler bindings and the CANopenNode glue | Scanned in CI on the host and for Cortex-M, report only (`misra-bindings` in `ci-misra.yml`): a finding does not fail CI | Fix or record the findings, then set `enforce: true` |
 | MISRA compliance matrix, per-part traceability, review records | Not in the repository; the per-guideline report is a CI artifact | Commit the first matrix from the report |
-| Reproducible build | No job rebuilds the library or the release archive and compares them | Build twice in CI and compare checksums |
-| Stack and code-size limits | The ESP32 size report runs on pull requests only and has no limit; no stack analysis | Set a size limit; add a stack analysis |
+| Reproducibility beyond one machine | CI builds twice on one runner with one toolchain (Cortex-M objects and libraries with `-ffile-prefix-map` and `ar D`, port SDK, SBOMs, OpenVEX). A build without those two settings is not reproducible. Another machine or compiler, host and ESP-IDF builds and the release source archive are not compared | Compare the release assets with a rebuild |
+| Stack and code size beyond kb-core's own objects | Budgets cover the Cortex-M objects kb-core compiles (RTOS backends, CANopenNode glue, header checks): size, static RAM and each function's own frame (`tools/budgets`). Not covered: instantiated templates, the stack of a call chain, ThreadX and CANopenNode, linked images; the ESP32 size report has no limit | A call-graph stack analysis and budgets on a linked image in each HAL |
 | Tests on target hardware | None in CI; Cortex-M and ESP32 targets are built and linked, and the ThreadX Linux port runs the host suites | A bench job; bench evidence goes to `docs/assurance/bench/` |
 | Driver content | Tests, fuzzing, mutation and MISRA of drivers are not re-run here ([ADR-0004](adr/ADR-0004-ci-strategy.md)) | Per-driver evidence from each driver's own CI |
 
