@@ -1731,8 +1731,8 @@ edited, formatted or scanned. After the build, a gate lists the library's undefi
 <code>calloc</code>, <code>realloc</code>, <code>free</code> or the C++ allocation functions.</p>
 <p>The device node tests run CANopenNode, so they run in the build container and on the CI runners (the variable
 <code>KOKEB_CI_CONTAINER=1</code> or <code>GITHUB_ACTIONS=true</code> turns them on; <code>-DKB_RUN_CANOPEN_NODE_TESTS=ON</code> forces them) and are
-only built on a development host. Compile-fail tests prove that a binding without <code>Write</code>, a ring without <code>Pop</code> and a
-copy of the node do not compile.</p>
+only built on a development host. Compile-fail tests prove that a binding without <code>Write</code>, a temporary binding, a ring
+without <code>Pop</code> and a copy of the node do not compile.</p>
 
 
 

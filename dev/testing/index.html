@@ -1658,9 +1658,9 @@
 <td>- (<code>tools/preflight/tsan.sh</code>)</td>
 </tr>
 <tr>
-<td>MISRA C++:2023 and KB-CPP20 (level <code>high</code>)</td>
+<td>MISRA C++:2023 and KB-CPP20 (level <code>high</code>): the parts, and the handler bindings with the CANopenNode glue</td>
 <td><code>ci-misra.yml</code></td>
-<td><code>ru-misra</code></td>
+<td><code>ru-misra</code> (two jobs)</td>
 </tr>
 <tr>
 <td>Cortex-M cross build</td>
@@ -1876,9 +1876,9 @@ success). None of these is a gate today.</p>
 <td>Cover the uncovered conditions, then raise the floor</td>
 </tr>
 <tr>
-<td>MISRA gate for handler bindings and the CANopenNode glue</td>
-<td>Scanned in CI on the host and for Cortex-M, report only (<code>misra-bindings</code> in <code>ci-misra.yml</code>): a finding does not fail CI</td>
-<td>Fix or record the findings, then set <code>enforce: true</code></td>
+<td>Compiler-decided MISRA guidelines in the bindings scan</td>
+<td><code>misra-bindings</code> (<code>ci-misra.yml</code>) reports Dir 0.3.2 and Rules 5.13.7, 19.0.1 and 19.1.2 as "not enforced (build flags missing)": <code>ru-misra</code> also asks for the C++ warning set on the C files of CANopenNode, which build without it on purpose. Every C++ file has the flags, so the compiler does decide them for kb-core's code</td>
+<td><code>ru-misra</code> checks the flags of the C++ files under <code>paths</code> only</td>
 </tr>
 <tr>
 <td>MISRA compliance matrix, per-part traceability, review records</td>
