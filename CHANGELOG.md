@@ -19,8 +19,9 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
   reference while started. It now copies the controller reference, holds only an in-use flag, and drops every reference
   in one place.
 - **canopen: `Start` answers `Fault` when the object dictionary has no 0x2000**; the stack's answer was ignored.
-- **MISRA: the 37 open findings of the handler bindings and the CANopenNode glue** are resolved in the code, with no new
-  deviation record.
+- **MISRA: 35 of the 37 open findings of the handler bindings and the CANopenNode glue** are resolved in the code, with
+  no new deviation record. The two left are advisory (Rule 11.3.1): CANopenNode's own header declares the parameters of
+  `CO_CANmodule_init` as arrays.
 - **Evidence: no more "0 known vulnerabilities"** (`tools/evidence/collect.py`, the page and the data of every release
   candidate). The OSV-Scanner run it quotes does not identify ThreadX or CANopenNode, and the count was of files, not
   advisories. The row now says what was reported and for what, a missing scan is a failed row instead of no row, and the
