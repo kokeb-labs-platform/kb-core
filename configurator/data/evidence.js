@@ -387,12 +387,12 @@ globalThis.KB_EVIDENCE = {
    },
    {
     "check": "Known vulnerabilities",
-    "gate": "reported",
+    "gate": "no advisory reported",
     "id": "vulnerabilities",
-    "result": "0 known",
-    "scope": "kb-core and its pinned parts",
+    "result": "0 reported",
+    "scope": "only what OSV-Scanner identifies in the tree and the SBOM",
     "status": "pass",
-    "tool": "OSV scanner"
+    "tool": "OSV-Scanner"
    }
   ],
   "release": {
@@ -929,12 +929,12 @@ globalThis.KB_EVIDENCE = {
    },
    {
     "check": "Known vulnerabilities",
-    "gate": "reported",
+    "gate": "no advisory reported",
     "id": "vulnerabilities",
-    "result": "0 known",
-    "scope": "kb-core and its pinned parts",
+    "result": "0 reported",
+    "scope": "only what OSV-Scanner identifies in the tree and the SBOM",
     "status": "pass",
-    "tool": "OSV scanner"
+    "tool": "OSV-Scanner"
    }
   ],
   "release": {
@@ -1531,12 +1531,12 @@ globalThis.KB_EVIDENCE = {
    },
    {
     "check": "Known vulnerabilities",
-    "gate": "reported",
+    "gate": "no advisory reported",
     "id": "vulnerabilities",
-    "result": "0 known",
-    "scope": "kb-core and its pinned parts",
+    "result": "0 reported",
+    "scope": "only what OSV-Scanner identifies in the tree and the SBOM",
     "status": "pass",
-    "tool": "OSV scanner"
+    "tool": "OSV-Scanner"
    }
   ],
   "release": {
@@ -2137,12 +2137,12 @@ globalThis.KB_EVIDENCE = {
    },
    {
     "check": "Known vulnerabilities",
-    "gate": "reported",
+    "gate": "no advisory reported",
     "id": "vulnerabilities",
-    "result": "0 known",
-    "scope": "kb-core and its pinned parts",
+    "result": "0 reported",
+    "scope": "only what OSV-Scanner identifies in the tree and the SBOM",
     "status": "pass",
-    "tool": "OSV scanner"
+    "tool": "OSV-Scanner"
    }
   ],
   "release": {
@@ -2764,12 +2764,12 @@ globalThis.KB_EVIDENCE = {
    },
    {
     "check": "Known vulnerabilities",
-    "gate": "reported",
+    "gate": "no advisory reported",
     "id": "vulnerabilities",
-    "result": "0 known",
-    "scope": "kb-core and its pinned parts",
+    "result": "0 reported",
+    "scope": "only what OSV-Scanner identifies in the tree and the SBOM",
     "status": "pass",
-    "tool": "OSV scanner"
+    "tool": "OSV-Scanner"
    }
   ],
   "release": {

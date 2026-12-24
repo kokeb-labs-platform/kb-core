@@ -20,8 +20,8 @@ risks. Detail is on the design pages ([handlers](handlers.md), [MCU ports and re
    one of two access facades declared per bus: an owner task with snapshots (default for real-time buses) or a
    lock-guarded facade ([ADR-0009](../adr/ADR-0009-handler-thread-models.md)). Start-up is a plan of declared
    stages that also fits bno08x and se05x ([ADR-0010](../adr/ADR-0010-handler-startup-pipeline.md)).
-5. **Assurance.** Level `high`: CodeQL MISRA C++:2023 plus the compliance matrix; zero repository deviations above
-   the boundary files. Drivers and handlers are not the safety layer; `safety` is a later option
+5. **Assurance.** Level `high`: CodeQL MISRA C++:2023 plus the compliance matrix; one recorded library
+   deviation (DEV-KBC-004) above the boundary files. Drivers and handlers are not the safety layer; `safety` is a later option
    ([ADR-0011](../adr/ADR-0011-assurance-level-high.md)).
 6. **Releases.** Each release records its own SHA and every pin in a release lock, with SBOM, CVE scan and
    licence report ([ADR-0012](../adr/ADR-0012-pins-and-release-lock.md)).

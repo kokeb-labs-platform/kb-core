@@ -474,7 +474,7 @@ public:
   /// @name Binding hooks (called by HandlerCore)
   /// @{
   void EmplaceDriver(std::optional<Drv>& slot) noexcept {
-    slot.emplace(port_);
+    static_cast<void>(slot.emplace(port_));
     clearSession();
   }
   [[nodiscard]] kb::Result<StartProgress> RunStage(const StageCall& call, Drv& driver) noexcept {

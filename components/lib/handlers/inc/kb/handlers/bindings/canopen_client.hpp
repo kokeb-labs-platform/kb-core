@@ -287,7 +287,7 @@ public:
   void EmplaceDriver(std::optional<Driver<Can>>& slot) noexcept {
     emcy_count_ = 0U;
     last_emcy_ = ::canopen_client::EmcyEvent{};
-    slot.emplace(port_, config_.chip);
+    static_cast<void>(slot.emplace(port_, config_.chip));
   }
   [[nodiscard]] bool StageEnabled(std::size_t index) const noexcept {
     const bool tables = (nodeCount() != 0U) || (tpdoCount() != 0U);

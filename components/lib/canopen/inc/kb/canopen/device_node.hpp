@@ -110,6 +110,9 @@ public:
           return kb::detail::ContextAs<R>(self).Pop(out);
         }),
         od_(&od) {}
+  /** @brief Refused: the node keeps a reference to the binding, so a temporary one would dangle. */
+  template <CanRxRingLike R>
+  DeviceNode(const NodeConfig&, kb::iface::CanControllerRef, R&, const OdBinding&&) = delete;
   DeviceNode(const DeviceNode&) = delete;
   DeviceNode& operator=(const DeviceNode&) = delete;
   DeviceNode(DeviceNode&&) = delete;

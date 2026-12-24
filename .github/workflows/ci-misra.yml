@@ -36,13 +36,15 @@ jobs:
       open_source_prerelease: true
 
   # The handler bindings (with the pinned drivers checked out and the integration tests, which instantiate them) and
-  # kb-core's two CANopenNode boundary files. A job of its own, report only (enforce: false) until its findings are
-  # recorded or fixed: the summary and the artifact `misra-bindings-report` list them, and it does not fail the gate on
-  # a finding. Host and Cortex-M, like the job above (the Cortex-M build compiles the binding headers on their own and
+  # kb-core's two CANopenNode boundary files. A job of its own, because it needs the submodules; it fails like the job
+  # above, and its report is the artifact `misra-bindings`. "Flags complete: no" in its summary (and the four guidelines
+  # "not enforced (build flags missing)") is the C code of CANopenNode and its generated object dictionary: they build
+  # without kb-core's warning set on purpose (SOUP), and two of the flags ru-misra looks for are C++ only. Every C++ unit
+  # has the flags. Host and Cortex-M, like the job above (the Cortex-M build compiles the binding headers on their own and
   # the glue); it must keep both, because ru-misra's report cannot read a single configuration's artifact. The list of
   # drivers is the driver submodules of .gitmodules.
   misra-bindings:
-    name: MISRA C++:2023 (bindings and CANopen glue, report)
+    name: MISRA C++:2023 (bindings and CANopen glue)
     uses: kokeb-labs/ci-tools/.github/workflows/ru-misra.yml@v1
     permissions:
       contents: read
@@ -81,5 +83,4 @@ jobs:
       cross_build_target: kb_parts_cross
       repo_deviations: deviations/deviations.yml
       open_source_prerelease: true
-      enforce: false
       artifact_name: misra-bindings

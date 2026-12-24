@@ -25,7 +25,7 @@ struct Glue {
         {{.id = 0x000U, .mask = 0x000U, .extended = false}}}; // takes all
     started = (controller.Configure(config, filters, sink) == kb::Status::Ok) &&
               (controller.Start() == kb::Status::Ok);
-    port.can = &ref;
+    port.can = ref;
     port.owner_active =
         true; // the lock macros of debug builds check that the owner is in its scope
     static_cast<void>(CO_CANmodule_init(&module, &port, rx.data(), static_cast<uint16_t>(rx.size()),
@@ -126,9 +126,11 @@ KB_TEST(
 KB_TEST("glue: the receive objects match identifier, mask and the remote bit") {
   Glue g;
   GLUE_REQUIRE_STARTED(g);
+  // The module keeps this address, so the object outlives it, like the stack's own (all static).
   struct Sink {
     uint32_t hits{0U};
-  } sink;
+  };
+  static Sink sink{};
   KB_REQUIRE(
       CO_CANrxBufferInit(&g.module, 0U, 0x605U, 0x7FFU, false, &sink, [](void* object, void*) {
         static_cast<Sink*>(object)->hits += 1U;

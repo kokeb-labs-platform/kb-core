@@ -140,7 +140,7 @@ public:
   }
 
 private:
-  uint32_t drain_ms_;
+  uint32_t drain_ms_{0U};
 };
 
 /** @brief The driver type a handler over `Uart` owns. */
@@ -216,7 +216,7 @@ public:
   /// @{
   void EmplaceDriver(std::optional<Driver<Uart>>& slot) noexcept {
     line_.SetDeviceCount(config_.devices_on_line);
-    slot.emplace(line_, config_.chip);
+    static_cast<void>(slot.emplace(line_, config_.chip));
   }
   [[nodiscard]] kb::Result<StartProgress> RunStage(const StageCall& call,
                                                    Driver<Uart>& driver) noexcept {

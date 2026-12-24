@@ -28,6 +28,9 @@
  * kb::Instant) noexcept` | The periodic read | | optional `kb::Result<ReplyT> Run(Driver&, const
  * CommandT&, kb::Instant) noexcept` | A command |
  *
+ * `EmplaceDriver` casts the result of `slot.emplace(...)` to void: it is a reference to the new
+ * driver, not a status, and construction does no I/O, so there is no failure to look at.
+ *
  * Rules kept here: `EnsureInitialized()` (or `StartStep()`) is the only start; `Execute()` and
  * `Sample()` never start or recover the chip, and before a successful start they return
  * `NotReady` with no driver call; `Recover()` runs only through a facade (owner task or guarded

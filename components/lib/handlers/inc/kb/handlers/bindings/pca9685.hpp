@@ -250,7 +250,7 @@ public:
   /// @name Binding hooks (called by HandlerCore)
   /// @{
   void EmplaceDriver(std::optional<Drv>& slot) noexcept {
-    slot.emplace(port_, config_.address, config_.chip);
+    static_cast<void>(slot.emplace(port_, config_.address, config_.chip));
   }
   [[nodiscard]] kb::Result<StartProgress> RunStage(const StageCall& call, Drv& driver) noexcept {
     static_cast<void>(call);

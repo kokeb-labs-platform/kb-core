@@ -453,6 +453,24 @@ KB_TEST("device node: one node owns the stack at a time") {
   KB_CHECK(first.Start() == Status::Busy);
 }
 
+KB_TEST("device node: a node destroyed while started gives the stack to the next one") {
+  {
+    Rig<> gone;
+    gone.manufacturer.value = 0x11U;
+    KB_REQUIRE(gone.Start() == Status::Ok);
+    KB_REQUIRE(gone.Pump() == Status::Ok);
+  } // no Stop: the destructor leaves the bus, and the stack must not refer to `gone` any more
+  Rig<> next;
+  next.manufacturer.value = 0x22U;
+  KB_REQUIRE(next.Start() == Status::Ok);
+  KB_REQUIRE(next.Pump() == Status::Ok);
+  next.Upload(0x2000U, 0U);
+  KB_REQUIRE(next.Pump(1000U) == Status::Ok);
+  i::CanFrame reply{};
+  KB_REQUIRE(next.LastWithId(kSdoResponse, reply));
+  KB_CHECK_EQ(Le32(reply, 4U), 0x22U);
+}
+
 KB_TEST("device node: a stopped and restarted node boots again") {
   Rig<> rig;
   KB_REQUIRE(rig.Start() == Status::Ok);

@@ -294,9 +294,9 @@ Drawn from:
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="misra-scope.dark.svg">
   <img src="misra-scope.svg"
-    alt="Table of four zones from strongest claim to none, with kb-core's own code claimed compliant with
-    zero deviations, boundary files compliant with recorded deviations, drivers covered by their own
-    evidence and SOUP out of scope.">
+    alt="Table of four zones from strongest claim to none, with kb-core's own code claimed compliant with one
+    recorded library deviation, boundary files compliant with recorded deviations, drivers covered by
+    their own evidence and SOUP out of scope.">
 </picture>
 <!-- /figure -->
 

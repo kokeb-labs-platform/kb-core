@@ -36,11 +36,11 @@ constexpr uint16_t kSdoTimeoutMs = 1000U;
 // Master heartbeat lost or bus-off: leave Operational (CiA 301 default behaviour).
 constexpr uint16_t kNmtControl = CO_NMT_ERR_ON_BUSOFF_HB;
 
-// Everything the one node of an image owns: the boundary port, the owner and the manufacturer
-// object.
+// Everything the one node of an image owns: the boundary port, whether a node is started and the
+// manufacturer object. It holds no address of the node itself.
 struct Stack {
   boundary::CanPort port{};
-  DeviceNode* owner{nullptr};
+  bool in_use{false}; ///< A node is started.
   CO_t* co{nullptr};
   OD_extension_t manufacturer_extension{};
   std::optional<OdU32Ref> manufacturer{};
@@ -90,11 +90,11 @@ ODR_t ToOdr(OdAccess access) noexcept {
 
 constexpr OD_size_t kU32Bytes = 4U;
 
-// 0x2000 read: the bound object's value, little endian.
-ODR_t KbOd2000Read(OD_stream_t* stream, void* buf, OD_size_t count, OD_size_t* countRead) {
+// 0x2000 read: the bound object's value, little endian. The object has one sub-index, so the stream
+// (whose type the stack fixes) is not needed here or in the write.
+ODR_t KbOd2000Read(OD_stream_t* /*stream*/, void* buf, OD_size_t count, OD_size_t* countRead) {
   Stack& stack = TheStack();
-  if ((stream == nullptr) || (buf == nullptr) || (countRead == nullptr) ||
-      !stack.manufacturer.has_value()) {
+  if ((buf == nullptr) || (countRead == nullptr) || !stack.manufacturer.has_value()) {
     return ODR_DEV_INCOMPAT;
   }
   if (count < kU32Bytes) {
@@ -110,11 +110,10 @@ ODR_t KbOd2000Read(OD_stream_t* stream, void* buf, OD_size_t count, OD_size_t* c
 }
 
 // 0x2000 write: one whole 32-bit value to the bound object.
-ODR_t KbOd2000Write(OD_stream_t* stream, const void* buf, OD_size_t count,
+ODR_t KbOd2000Write(OD_stream_t* /*stream*/, const void* buf, OD_size_t count,
                     OD_size_t* countWritten) {
   Stack& stack = TheStack();
-  if ((stream == nullptr) || (buf == nullptr) || (countWritten == nullptr) ||
-      !stack.manufacturer.has_value()) {
+  if ((buf == nullptr) || (countWritten == nullptr) || !stack.manufacturer.has_value()) {
     return ODR_DEV_INCOMPAT;
   }
   if (count < kU32Bytes) {
@@ -130,8 +129,9 @@ ODR_t KbOd2000Write(OD_stream_t* stream, const void* buf, OD_size_t count,
   return result;
 }
 
-// The values of the binding go into the object dictionary's storage.
-void LoadBinding(const OdBinding& od) noexcept {
+// The values of the binding go into the object dictionary's storage. False when the dictionary has
+// no 0x2000 to bind the manufacturer object to.
+[[nodiscard]] bool LoadBinding(const OdBinding& od) noexcept {
   OD_PERSIST_COMM.x1000_deviceType = od.identity.device_type;
   OD_PERSIST_COMM.x1018_identity.vendor_ID = od.identity.vendor_id;
   OD_PERSIST_COMM.x1018_identity.productCode = od.identity.product_code;
@@ -140,23 +140,35 @@ void LoadBinding(const OdBinding& od) noexcept {
   OD_PERSIST_COMM.x1017_producerHeartbeatTime = od.heartbeat_ms;
   OD_RAM.x1001_errorRegister = 0U;
   Stack& stack = TheStack();
-  stack.manufacturer.emplace(od.manufacturer);
+  stack.manufacturer = od.manufacturer;
   stack.manufacturer_extension.object = &stack;
   stack.manufacturer_extension.read = &KbOd2000Read;
   stack.manufacturer_extension.write = &KbOd2000Write;
-  static_cast<void>(OD_extension_init(OD_ENTRY_H2000, &stack.manufacturer_extension));
+  return OD_extension_init(OD_ENTRY_H2000, &stack.manufacturer_extension) == ODR_OK;
+}
+
+// Gives the stack back: it keeps no reference to anything the node or its binding refers to.
+void ReleaseStack() noexcept {
+  Stack& stack = TheStack();
+  CO_delete(stack.co);
+  stack.co = nullptr;
+  stack.port.can.reset();
+  stack.manufacturer.reset();
+  stack.in_use = false;
 }
 
 // The stack's objects, built from the binding (a start, or a reset of communication).
 kb::Status BuildStack(const NodeConfig& config, const OdBinding& od) noexcept {
   Stack& stack = TheStack();
-  LoadBinding(od);
+  const bool bound = LoadBinding(od);
   CO_t* const co = CO_new(nullptr, nullptr);
   stack.co = co;
   uint32_t err_info = 0U;
   const uint32_t kbit = config.bit_rate / 1000U;
-  CO_ReturnError_t err =
-      CO_CANinit(co, &stack.port, static_cast<uint16_t>((kbit > 0xFFFFU) ? 0xFFFFU : kbit));
+  CO_ReturnError_t err = bound ? CO_ERROR_NO : CO_ERROR_OD_PARAMETERS;
+  if (err == CO_ERROR_NO) {
+    err = CO_CANinit(co, &stack.port, static_cast<uint16_t>((kbit > 0xFFFFU) ? 0xFFFFU : kbit));
+  }
   if (err == CO_ERROR_NO) {
     err = CO_CANopenInit(co, nullptr, nullptr, OD, nullptr, kNmtControl, kFirstHeartbeatMs,
                          kSdoTimeoutMs, 0U, false, config.node_id, &err_info);
@@ -223,7 +235,7 @@ kb::Status DeviceNode::Start(kb::Instant now) noexcept {
   if (started_) {
     return kb::Status::AlreadyStarted;
   }
-  if (stack.owner != nullptr) {
+  if (stack.in_use) {
     return kb::Status::Busy;
   }
   if ((config_.node_id < 1U) || (config_.node_id > 127U)) {
@@ -247,20 +259,18 @@ kb::Status DeviceNode::Start(kb::Instant now) noexcept {
     status = can_.Start();
   }
   if (status == kb::Status::Ok) {
-    stack.port.can = &can_;
+    stack.port.can = can_;
     stack.port.tx_refused = 0U;
     stack.port.owner_violations = 0U;
     const OwnerScope scope(stack.port);
     status = BuildStack(config_, *od_);
     if (status != kb::Status::Ok) {
-      CO_delete(stack.co);
-      stack.co = nullptr;
-      stack.port.can = nullptr;
+      ReleaseStack();
       static_cast<void>(can_.Stop());
     }
   }
   if (status == kb::Status::Ok) {
-    stack.owner = this;
+    stack.in_use = true;
     started_ = true;
     application_reset_ = false;
     last_ = now;
@@ -338,12 +348,8 @@ kb::Status DeviceNode::Step(kb::Instant now) noexcept {
 kb::Status DeviceNode::Stop() noexcept {
   kb::Status status = kb::Status::Ok;
   if (started_) {
-    Stack& stack = TheStack();
-    CO_delete(stack.co);
-    stack.co = nullptr;
+    ReleaseStack();
     status = can_.Stop();
-    stack.port.can = nullptr;
-    stack.owner = nullptr;
     started_ = false;
     status_.nmt = NmtState::Initializing;
     status_.bus = kb::iface::CanBusState::Stopped;
