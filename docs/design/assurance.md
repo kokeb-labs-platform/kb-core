@@ -49,13 +49,12 @@ MISRA claim.
 
 ## Scan scope today
 
-The `ru-misra` job in `ci-misra.yml` scans the public headers of each part and the RTOS boundary files, on the host
-and for Cortex-M. It does not check out submodules, so it does **not** scan the handler bindings (they need the driver
-submodules) or the CANopenNode glue (`components/lib/canopen/boundary/co_driver_kb.cpp` and `device_node.cpp`, which
-need `third_party/canopennode`). Those are scanned only by the local pre-flight (`tools/preflight/misra.sh`) when the
-submodules are present. First step to close it: a `submodules` input on `ru-misra` in ci-tools (marked
-`TODO(ci-tools)` in `ci-misra.yml`). No commercial MISRA checker is used (ADR-0011), and the compliance matrix,
-per-part traceability files and review records named below are not in the repository yet.
+`ci-misra.yml` has two scans. The gating one covers the public headers of each part and the RTOS boundary files, on
+the host and for Cortex-M. The second one, `misra-bindings`, checks out the pinned driver submodules and CANopenNode and
+covers the handler bindings and the CANopenNode glue (`components/lib/canopen/boundary/co_driver_kb.cpp` and
+`device_node.cpp`), on the host and for Cortex-M. It is report only: its findings are listed and do not fail CI. No
+commercial MISRA checker is used (ADR-0011), and the compliance matrix, per-part traceability files and review records
+named below are not in the repository yet.
 
 ## Phases
 
@@ -67,7 +66,7 @@ The Target column is the aim of each phase, not a measured result. Where a resul
 | P1 (M1, M3) | `components/lib/utils`, `components/lib/interfaces` contracts, the host port | Zero findings, zero repository deviations | `ru-misra` at `high`, host and Cortex-M, from the first commit of each part |
 | P2 (M2) | `components/lib/rtos` public API, `none` backend | Zero deviations | Same |
 | P3 (M2, M4) | `components/lib/rtos/backends/freertos/*_boundary.cpp`, `components/ports/esp32/src/*_boundary.cpp` | Findings only at SDK call sites, each a recorded deviation | Same, plus a second review of every boundary diff |
-| P4 (M4, M5) | `components/lib/handlers` bindings and handlers | Zero deviations (driver headers compiled, not reported) | Same in intent; the bindings are not scanned in CI yet (see above) |
+| P4 (M4, M5) | `components/lib/handlers` bindings and handlers | Zero deviations (driver headers compiled, not reported) | Same in intent; the bindings are scanned in CI report only (see above) |
 | P5 (M5) | Compliance matrix for every guideline | Complete per release | Handbook `misra_matrix.py` |
 
 ## The boundary-file method

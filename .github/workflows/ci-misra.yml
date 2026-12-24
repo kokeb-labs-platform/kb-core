@@ -18,14 +18,8 @@ jobs:
     uses: kokeb-labs/ci-tools/.github/workflows/ru-misra.yml@v1
     permissions:
       contents: read
-    # This scan does not check out submodules (ru-misra has no such input), so it covers only what builds without
-    # them: the public headers of the parts and the RTOS boundary files listed in `paths`. Not covered here: the
-    # handler bindings (they need the driver submodules) and the CANopenNode glue
-    # (components/lib/canopen/boundary/co_driver_kb.cpp and device_node.cpp, which need third_party/canopennode).
-    # The local pre-flight scans the glue when that submodule is checked out and takes more paths and configure
-    # arguments from KB_MISRA_EXTRA_PATHS and KB_MISRA_EXTRA_CMAKE_ARGS (tools/preflight/misra.sh; the bindings need
-    # KB_MISRA_EXTRA_CMAKE_ARGS=-DKB_CHECK_BINDINGS=ON and their paths).
-    # TODO(ci-tools): a `submodules` input on ru-misra would bring both into CI.
+    # This job checks out no submodule: it covers the public headers of the parts and the RTOS boundary files listed
+    # in `paths`. The handler bindings and the CANopenNode glue, which need submodules, are the job below.
     with:
       level: high
       scan_timeout_minutes: 120  # the host scan took 52 to 61 minutes once the dma part and the M5 handlers joined
@@ -40,3 +34,52 @@ jobs:
       cross_build_target: kb_parts_cross
       repo_deviations: deviations/deviations.yml
       open_source_prerelease: true
+
+  # The handler bindings (with the pinned drivers checked out and the integration tests, which instantiate them) and
+  # kb-core's two CANopenNode boundary files. A job of its own, report only (enforce: false) until its findings are
+  # recorded or fixed: the summary and the artifact `misra-bindings-report` list them, and it does not fail the gate on
+  # a finding. Host and Cortex-M, like the job above (the Cortex-M build compiles the binding headers on their own and
+  # the glue); it must keep both, because ru-misra's report cannot read a single configuration's artifact. The list of
+  # drivers is the driver submodules of .gitmodules.
+  misra-bindings:
+    name: MISRA C++:2023 (bindings and CANopen glue, report)
+    uses: kokeb-labs/ci-tools/.github/workflows/ru-misra.yml@v1
+    permissions:
+      contents: read
+    with:
+      level: high
+      scan_timeout_minutes: 150
+      submodule_paths: >-
+        third_party/canopennode
+        components/drivers/driver-mcp9700
+        components/drivers/driver-ntc-thermistor
+        components/drivers/driver-at25040b
+        components/drivers/driver-pca9685
+        components/drivers/driver-pcal9555
+        components/drivers/driver-ads7952
+        components/drivers/driver-as5047u
+        components/drivers/driver-bmp581
+        components/drivers/driver-ads9324
+        components/drivers/driver-max22200
+        components/drivers/driver-tle92466ed
+        components/drivers/driver-sfm-flow-meter
+        components/drivers/driver-pf1550
+        components/drivers/driver-ws2812-rmt
+        components/drivers/driver-fdo2
+        components/drivers/driver-alicat-basis2
+        components/drivers/driver-dynamixel
+        components/drivers/driver-canopen-client
+        components/drivers/driver-isf15acp4
+        components/drivers/driver-tmc5160
+        components/drivers/driver-bno08x
+        components/drivers/driver-tmc9660
+        components/drivers/driver-se05x
+      paths: >-
+        components/lib/handlers/inc/kb/handlers/bindings components/lib/canopen/boundary/co_driver_kb.cpp
+        components/lib/canopen/boundary/device_node.cpp
+      cmake_args: "-DKB_BUILD_TESTS=ON -DKB_BUILD_INTEGRATION=ON"
+      cross_build_target: kb_parts_cross
+      repo_deviations: deviations/deviations.yml
+      open_source_prerelease: true
+      enforce: false
+      artifact_name: misra-bindings
