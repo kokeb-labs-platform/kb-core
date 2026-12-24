@@ -1653,6 +1653,11 @@
 <td><code>ru-host-quality</code></td>
 </tr>
 <tr>
+<td>ThreadSanitizer on the host tests and examples</td>
+<td><code>ci-tsan.yml</code></td>
+<td>- (<code>tools/preflight/tsan.sh</code>)</td>
+</tr>
+<tr>
 <td>MISRA C++:2023 and KB-CPP20 (level <code>high</code>)</td>
 <td><code>ci-misra.yml</code></td>
 <td><code>ru-misra</code></td>
@@ -1737,13 +1742,13 @@ pin hygiene proves the pin is that tag (<a href="../adr/ADR-0004-ci-strategy/">A
 <code>v*</code> tags, so the same commit is not built twice. The two long jobs, Mutation (shards of 48 to 86 minutes for the full
 set) and MISRA (about 30 minutes), are run on a pull request only when it changes something they read. Mutation then
 covers the changed code only (see "Coverage and mutation"; the table below says which paths force the full set).
-The <code>Changed files</code> job decides, and the <code>CI gate</code> counts a job skipped by that decision as passed. If the
+ThreadSanitizer (a few minutes) follows the same decision as those two. The <code>Changed files</code> job decides, and the <code>CI gate</code> counts a job skipped by that decision as passed. If the
 <code>Changed files</code> job itself fails or is cancelled, the gate fails.</p>
 <table>
 <thead>
 <tr>
 <th>Changed path in the pull request</th>
-<th>Mutation and MISRA</th>
+<th>Mutation, MISRA and ThreadSanitizer</th>
 <th>Configurator exports</th>
 <th>All other jobs</th>
 </tr>
@@ -1861,9 +1866,9 @@ success). None of these is a gate today.</p>
 </thead>
 <tbody>
 <tr>
-<td>ThreadSanitizer</td>
-<td>Planned. No job builds with <code>-fsanitize=thread</code>; the thread tests run under ASan and UBSan only</td>
-<td>A TSan configuration of the host threaded suites in <code>ci-quality.yml</code></td>
+<td>ThreadSanitizer on the RTOS kernels</td>
+<td>CI runs the host tests under ThreadSanitizer over the <code>std::thread</code> backend (<code>ci-tsan.yml</code>); the FreeRTOS and ThreadX kernels and the targets are not run under it, and it sees only the interleavings the tests produce</td>
+<td>Race evidence on a kernel or a bench</td>
 </tr>
 <tr>
 <td>MC/DC above the floor</td>
@@ -1871,9 +1876,9 @@ success). None of these is a gate today.</p>
 <td>Cover the uncovered conditions, then raise the floor</td>
 </tr>
 <tr>
-<td>MISRA of handler bindings and the CANopenNode glue</td>
-<td>Not scanned in CI (the scan does not check out submodules); scanned in the local pre-flight only</td>
-<td>A <code>submodules</code> input on <code>ru-misra</code> in ci-tools</td>
+<td>MISRA gate for handler bindings and the CANopenNode glue</td>
+<td>Scanned in CI on the host and for Cortex-M, report only (<code>misra-bindings</code> in <code>ci-misra.yml</code>): a finding does not fail CI</td>
+<td>Fix or record the findings, then set <code>enforce: true</code></td>
 </tr>
 <tr>
 <td>MISRA compliance matrix, per-part traceability, review records</td>

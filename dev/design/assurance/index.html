@@ -1804,13 +1804,12 @@ MISRA claim.</p>
 <p>Drawn from: <a href="../../model/misra-scope.matrix.yml"><code>docs/model/misra-scope.matrix.yml</code></a>.</p>
 </details>
 <h2 id="scan-scope-today">Scan scope today<a class="headerlink" href="#scan-scope-today" title="Permanent link">&para;</a></h2>
-<p>The <code>ru-misra</code> job in <code>ci-misra.yml</code> scans the public headers of each part and the RTOS boundary files, on the host
-and for Cortex-M. It does not check out submodules, so it does <strong>not</strong> scan the handler bindings (they need the driver
-submodules) or the CANopenNode glue (<code>components/lib/canopen/boundary/co_driver_kb.cpp</code> and <code>device_node.cpp</code>, which
-need <code>third_party/canopennode</code>). Those are scanned only by the local pre-flight (<code>tools/preflight/misra.sh</code>) when the
-submodules are present. First step to close it: a <code>submodules</code> input on <code>ru-misra</code> in ci-tools (marked
-<code>TODO(ci-tools)</code> in <code>ci-misra.yml</code>). No commercial MISRA checker is used (ADR-0011), and the compliance matrix,
-per-part traceability files and review records named below are not in the repository yet.</p>
+<p><code>ci-misra.yml</code> has two scans. The gating one covers the public headers of each part and the RTOS boundary files, on
+the host and for Cortex-M. The second one, <code>misra-bindings</code>, checks out the pinned driver submodules and CANopenNode and
+covers the handler bindings and the CANopenNode glue (<code>components/lib/canopen/boundary/co_driver_kb.cpp</code> and
+<code>device_node.cpp</code>), on the host and for Cortex-M. It is report only: its findings are listed and do not fail CI. No
+commercial MISRA checker is used (ADR-0011), and the compliance matrix, per-part traceability files and review records
+named below are not in the repository yet.</p>
 <h2 id="phases">Phases<a class="headerlink" href="#phases" title="Permanent link">&para;</a></h2>
 <p>The Target column is the aim of each phase, not a measured result. Where a result exists it is on the
 <a href="../../assurance/evidence/">test evidence</a> page.</p>
@@ -1846,7 +1845,7 @@ per-part traceability files and review records named below are not in the reposi
 <td>P4 (M4, M5)</td>
 <td><code>components/lib/handlers</code> bindings and handlers</td>
 <td>Zero deviations (driver headers compiled, not reported)</td>
-<td>Same in intent; the bindings are not scanned in CI yet (see above)</td>
+<td>Same in intent; the bindings are scanned in CI report only (see above)</td>
 </tr>
 <tr>
 <td>P5 (M5)</td>
@@ -1902,7 +1901,7 @@ per-part traceability files and review records named below are not in the reposi
 </tr>
 <tr>
 <td>Concurrency (both thread models)</td>
-<td>Planned: ThreadSanitizer on the FreeRTOS POSIX port on the host (no CI job runs it yet)</td>
+<td>ThreadSanitizer on the host tests over the <code>std::thread</code> backend (<code>ci-tsan.yml</code>); not run on the FreeRTOS POSIX port</td>
 <td>Lock-order review; owner-task assertions; the threaded suites run under ASan and UBSan</td>
 </tr>
 <tr>
