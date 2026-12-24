@@ -11,6 +11,7 @@
 #define KB_CANOPEN_BOUNDARY_CO_DRIVER_KB_HPP
 
 #include <cstdint>
+#include <optional>
 
 #include "kb/interfaces/can_controller.hpp"
 #include "kb/interfaces/refs.hpp"
@@ -22,8 +23,7 @@ namespace kb::canopen::boundary {
 /** @brief What the stack's CAN module (CANptr) refers to: the controller and the counters of the
  * glue. */
 struct CanPort {
-  kb::iface::CanControllerRef* can{
-      nullptr};                  ///< The node's controller; null while no node is started.
+  std::optional<kb::iface::CanControllerRef> can{}; ///< The controller; empty with no node started.
   uint32_t tx_refused{0U};       ///< Sends the controller refused (each stays queued in the stack).
   uint32_t owner_violations{0U}; ///< Stack calls outside the owner scope (debug builds).
   bool owner_active{false};      ///< True inside the node's Start and Step.

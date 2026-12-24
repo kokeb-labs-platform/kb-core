@@ -198,7 +198,7 @@ protected:
   }
 
 private:
-  bool faultn_active_low_;
+  bool faultn_active_low_{false};
 };
 
 /**
@@ -658,7 +658,7 @@ public:
   /// @name Binding hooks (called by HandlerCore)
   /// @{
   void EmplaceDriver(std::optional<Drv>& slot) noexcept {
-    slot.emplace(port_, config_.chip);
+    static_cast<void>(slot.emplace(port_, config_.chip));
   }
   [[nodiscard]] kb::Result<StartProgress> RunStage(const StageCall& call, Drv& driver) noexcept {
     static_cast<void>(call);

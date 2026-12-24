@@ -9,6 +9,25 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 ### Changed
 
 - **CI: MC/DC is enforced** with a floor of 96 % (`ci-quality.yml`; measured 96.1 %). It was report only.
+- **canopen: `DeviceNode` refuses a temporary `OdBinding`** at compile time. The node keeps a reference to the binding
+  and reads it at every start, so a temporary one dangled.
+
+### Fixed
+
+- **canopen: a stopped, destroyed or failed node leaves nothing behind in the stack.** The boundary state kept the
+  reference to the product's 0x2000 object after `Stop()`; it also held the address of the node and of its controller
+  reference while started. It now copies the controller reference, holds only an in-use flag, and drops every reference
+  in one place.
+- **canopen: `Start` answers `Fault` when the object dictionary has no 0x2000**; the stack's answer was ignored.
+- **MISRA: 35 of the 37 open findings of the handler bindings and the CANopenNode glue** are resolved in the code, with
+  no new deviation record. The two left are advisory (Rule 11.3.1): CANopenNode's own header declares the parameters of
+  `CO_CANmodule_init` as arrays.
+- **Evidence: no more "0 known vulnerabilities"** (`tools/evidence/collect.py`, the page and the data of every release
+  candidate). The OSV-Scanner run it quotes does not identify ThreadX or CANopenNode, and the count was of files, not
+  advisories. The row now says what was reported and for what, a missing scan is a failed row instead of no row, and the
+  page links the scan by pinned commit.
+- **Docs: the MISRA scope figure** said "0 deviations" for `kb::utils`, which has one (DEV-KBC-004), and left out the
+  CANopenNode glue's two.
 
 ### Added
 
@@ -19,8 +38,8 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
   the Cortex-M0+, M4F and M7F objects kb-core compiles itself must stay within `budgets.json`.
 - **CI: ThreadSanitizer** on the host tests and examples (`ci-tsan.yml`, `tools/preflight/tsan.sh`), each test three
   times, after a canary race that must be reported.
-- **CI: MISRA C++:2023 report for the handler bindings and the CANopenNode glue** (`misra-bindings` in
-  `ci-misra.yml`, host and Cortex-M, report only).
+- **CI: MISRA C++:2023 gate for the handler bindings and the CANopenNode glue** (`misra-bindings` in
+  `ci-misra.yml`, host and Cortex-M, level `high`).
 
 ## [0.1.0-rc.5] - 2026-12-20
 

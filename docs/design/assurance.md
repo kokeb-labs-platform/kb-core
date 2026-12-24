@@ -16,8 +16,9 @@ What kb-core claims, at which level, how each claim is verified, and what kb-cor
 
 **Status.** This is the claim kb-core works toward and the scan checks for the files it covers, not a statement that
 every file named below is scanned today: see [Scan scope today](#scan-scope-today). Measured results are on the
-[test evidence](../assurance/evidence.md) page; at `v0.1.0-rc.5` the scan reported 47 findings in 7 advisory
-guidelines, 32 of them covered by recorded deviations, and none unrecorded at a required or mandatory guideline.
+[test evidence](../assurance/evidence.md) page; at `v0.1.0-rc.5` the scan reported 32 findings covered by
+recorded deviations and 47 more, all in 7 advisory guidelines, that no record covers; none of those is at a required or
+mandatory guideline.
 Mandatory and required guidelines are not allowed to have an unrecorded finding at level `high`; the advisory ones
 only warn.
 
@@ -41,20 +42,20 @@ MISRA claim.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagrams/misra-scope.dark.svg">
   <img src="../diagrams/misra-scope.svg"
-    alt="Table of four zones from strongest claim to none, with kb-core's own code claimed compliant with
-    zero deviations, boundary files compliant with recorded deviations, drivers covered by their own
-    evidence and SOUP out of scope.">
+    alt="Table of four zones from strongest claim to none, with kb-core's own code claimed compliant with one
+    recorded library deviation, boundary files compliant with recorded deviations, drivers covered by
+    their own evidence and SOUP out of scope.">
 </picture>
 <!-- /figure -->
 
 ## Scan scope today
 
-`ci-misra.yml` has two scans. The gating one covers the public headers of each part and the RTOS boundary files, on
-the host and for Cortex-M. The second one, `misra-bindings`, checks out the pinned driver submodules and CANopenNode and
-covers the handler bindings and the CANopenNode glue (`components/lib/canopen/boundary/co_driver_kb.cpp` and
-`device_node.cpp`), on the host and for Cortex-M. It is report only: its findings are listed and do not fail CI. No
-commercial MISRA checker is used (ADR-0011), and the compliance matrix, per-part traceability files and review records
-named below are not in the repository yet.
+`ci-misra.yml` has two scans, each on the host and for Cortex-M, and both gate at level `high`. The first covers the
+public headers of each part and the RTOS boundary files. The second, `misra-bindings`, checks out the pinned driver
+submodules and CANopenNode and covers the handler bindings and the CANopenNode glue
+(`components/lib/canopen/boundary/co_driver_kb.cpp` and `device_node.cpp`). No commercial MISRA checker is used
+(ADR-0011), and the compliance matrix, per-part traceability files and review records named below are not in the
+repository yet.
 
 ## Phases
 
@@ -63,10 +64,10 @@ The Target column is the aim of each phase, not a measured result. Where a resul
 
 | Phase | Scope | Target | Gate |
 | --- | --- | --- | --- |
-| P1 (M1, M3) | `components/lib/utils`, `components/lib/interfaces` contracts, the host port | Zero findings, zero repository deviations | `ru-misra` at `high`, host and Cortex-M, from the first commit of each part |
+| P1 (M1, M3) | `components/lib/utils`, `components/lib/interfaces` contracts, the host port | Zero findings; one recorded library deviation (DEV-KBC-004) | `ru-misra` at `high`, host and Cortex-M, from the first commit of each part |
 | P2 (M2) | `components/lib/rtos` public API, `none` backend | Zero deviations | Same |
 | P3 (M2, M4) | `components/lib/rtos/backends/freertos/*_boundary.cpp`, `components/ports/esp32/src/*_boundary.cpp` | Findings only at SDK call sites, each a recorded deviation | Same, plus a second review of every boundary diff |
-| P4 (M4, M5) | `components/lib/handlers` bindings and handlers | Zero deviations (driver headers compiled, not reported) | Same in intent; the bindings are scanned in CI report only (see above) |
+| P4 (M4, M5) | `components/lib/handlers` bindings and handlers | Zero deviations (driver headers compiled, not reported) | Same (`misra-bindings`) |
 | P5 (M5) | Compliance matrix for every guideline | Complete per release | Handbook `misra_matrix.py` |
 
 ## The boundary-file method

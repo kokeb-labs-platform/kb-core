@@ -144,7 +144,7 @@ public:
   }
 
 private:
-  uint32_t drain_ms_;
+  uint32_t drain_ms_{0U};
 };
 
 /** @brief The driver type a handler over `Uart` owns. */
@@ -221,7 +221,7 @@ public:
   /// @name Binding hooks (called by HandlerCore)
   /// @{
   void EmplaceDriver(std::optional<Driver<Uart>>& slot) noexcept {
-    slot.emplace(port_, config_.chip);
+    static_cast<void>(slot.emplace(port_, config_.chip));
   }
   [[nodiscard]] bool StageEnabled(std::size_t index) const noexcept {
     return (index == 0U) || (servoCount() != 0U);

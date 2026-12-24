@@ -39,5 +39,5 @@ if(KB_CANOPEN_STACK)
 endif()
 
 kb_add_compile_fail_tests(canopen "${CMAKE_CURRENT_SOURCE_DIR}/compile_fail"
-  SOURCES binding_without_write.cpp ring_without_pop.cpp node_copy.cpp
+  SOURCES binding_temporary.cpp binding_without_write.cpp ring_without_pop.cpp node_copy.cpp
   LIBS kb_canopen_api kb_interfaces_host)

@@ -55,7 +55,7 @@ kb::iface::CanFrame FrameOf(const CO_CANtx_t& buffer) noexcept {
 // One send attempt through the controller; false when it took no frame (the caller keeps it
 // queued).
 bool TrySend(CanPort& port, const CO_CANtx_t& buffer) noexcept {
-  const bool sent = (port.can != nullptr) && (port.can->TrySend(FrameOf(buffer)) == kb::Status::Ok);
+  const bool sent = port.can.has_value() && (port.can->TrySend(FrameOf(buffer)) == kb::Status::Ok);
   if (!sent) {
     ++port.tx_refused;
   }
@@ -138,8 +138,8 @@ void CO_CANsetNormalMode(CO_CANmodule_t* CANmodule) {
   CANmodule->CANnormal = true;
 }
 
-CO_ReturnError_t CO_CANmodule_init(CO_CANmodule_t* CANmodule, void* CANptr, CO_CANrx_t rxArray[],
-                                   uint16_t rxSize, CO_CANtx_t txArray[], uint16_t txSize,
+CO_ReturnError_t CO_CANmodule_init(CO_CANmodule_t* CANmodule, void* CANptr, CO_CANrx_t* rxArray,
+                                   uint16_t rxSize, CO_CANtx_t* txArray, uint16_t txSize,
                                    uint16_t CANbitRate) {
   static_cast<void>(
       CANbitRate); // the controller runs at the node's bit rate (kb::iface::CanControllerConfig)
@@ -161,7 +161,7 @@ CO_ReturnError_t CO_CANmodule_init(CO_CANmodule_t* CANmodule, void* CANptr, CO_C
   CANmodule->CANtxCount = 0U;
   CANmodule->errOld = 0U;
   const kbb::CanPort& port = kbb::PortOf(CANmodule);
-  CANmodule->rxLostSeen = (port.can != nullptr) ? port.can->BusStatus().rx_lost : 0U;
+  CANmodule->rxLostSeen = port.can.has_value() ? port.can->BusStatus().rx_lost : 0U;
   for (uint16_t i = 0U; i < rxSize; ++i) {
     rxArray[i].ident = 0U;
     rxArray[i].mask = 0xFFFFU;
@@ -281,7 +281,7 @@ void CO_CANmodule_process(CO_CANmodule_t* CANmodule) {
     }
     CO_UNLOCK_CAN_SEND(CANmodule);
   }
-  if (port.can != nullptr) {
+  if (port.can.has_value()) {
     const kb::iface::CanControllerStatus bus = port.can->BusStatus();
     uint16_t status = kbb::ErrorStatusOf(*CANmodule, bus);
     if (bus.rx_lost != CANmodule->rxLostSeen) {

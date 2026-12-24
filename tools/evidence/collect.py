@@ -253,6 +253,11 @@ def statics(art: pathlib.Path) -> dict:
     return out
 
 
+def advisories(osv: dict) -> int:
+    """The advisories in OSV-Scanner's report (one result is a file, with packages, with advisories)."""
+    return sum(len(p.get("vulnerabilities") or []) for r in osv.get("results") or [] for p in r.get("packages") or [])
+
+
 def supply(art: pathlib.Path, assets: pathlib.Path | None) -> dict:
     out: dict = {}
     pins = one(art, "pin-hygiene-report/pins.json")
@@ -262,7 +267,7 @@ def supply(art: pathlib.Path, assets: pathlib.Path | None) -> dict:
                        "kinds": dict(sorted({k: sum(1 for x in p if x.get("kind") == k) for k in {x.get("kind") for x in p}}.items()))}
     osv = one(art, "catalog/osv.json")
     if osv is not None:
-        out["vulnerabilities"] = {"scanner": "osv-scanner (Catalogue job)", "findings": len(load(osv).get("results", []))}
+        out["vulnerabilities"] = {"scanner": "osv-scanner (Catalogue job)", "findings": advisories(load(osv))}
     if assets is not None and assets.is_dir():
         sums = assets / "SHA256SUMS"
         files = []
@@ -314,10 +319,11 @@ def protocol(ev: dict, run: dict) -> list[dict]:
         p = ev["supply"]["pins"]
         rows.append(("pins", "Driver pins", "every submodule", "ru-pin-hygiene", "release or rc tags only, CI passed",
                      f"{p['ok']} of {p['drivers']} pins valid", p["ok"] == p["drivers"]))
-    if "vulnerabilities" in ev["supply"]:
-        v = ev["supply"]["vulnerabilities"]
-        rows.append(("vulnerabilities", "Known vulnerabilities", "kb-core and its pinned parts", "OSV scanner",
-                     "reported", f"{v['findings']} known", v["findings"] == 0))
+    # Never "none known": the scanner says nothing about a component it cannot identify (ThreadX, CANopenNode).
+    v = ev["supply"].get("vulnerabilities")
+    rows.append(("vulnerabilities", "Known vulnerabilities", "only what OSV-Scanner identifies in the tree and the SBOM",
+                 "OSV-Scanner", "no advisory reported", f"{v['findings']} reported" if v else "not run",
+                 v is not None and v["findings"] == 0))
     return [{"id": i, "check": n, "scope": s, "tool": tool, "gate": g, "result": r, "status": "pass" if ok else "fail"}
             for i, n, s, tool, g, r, ok in rows]
 
@@ -458,7 +464,10 @@ def render_docs(data: pathlib.Path) -> str:
         if "pins" in sup:
             items.append(f"- Driver pins: {sup['pins']['ok']} of {sup['pins']['drivers']} valid (release or rc tags whose CI passed).")
         if "vulnerabilities" in sup:
-            items.append(f"- Known vulnerabilities: {sup['vulnerabilities']['findings']} ({sup['vulnerabilities']['scanner']}).")
+            items += textwrap.wrap(f"- Known vulnerabilities: {sup['vulnerabilities']['findings']} reported by "
+                                   f"{sup['vulnerabilities']['scanner']}, for the packages it can identify. It does not "
+                                   "identify ThreadX or CANopenNode; the [scan by pinned commit](vulnerabilities.md) does.",
+                                   120, subsequent_indent="  ", break_long_words=False, break_on_hyphens=False)
         if "sbom" in sup:
             items.append(f"- SBOM: {sup['sbom']['format']}, `{sup['sbom']['file']}`, {sup['sbom']['packages']} packages.")
         for a in sup.get("release_assets", []):

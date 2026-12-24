@@ -102,5 +102,5 @@ edited, formatted or scanned. After the build, a gate lists the library's undefi
 
 The device node tests run CANopenNode, so they run in the build container and on the CI runners (the variable
 `KOKEB_CI_CONTAINER=1` or `GITHUB_ACTIONS=true` turns them on; `-DKB_RUN_CANOPEN_NODE_TESTS=ON` forces them) and are
-only built on a development host. Compile-fail tests prove that a binding without `Write`, a ring without `Pop` and a
-copy of the node do not compile.
+only built on a development host. Compile-fail tests prove that a binding without `Write`, a temporary binding, a ring
+without `Pop` and a copy of the node do not compile.

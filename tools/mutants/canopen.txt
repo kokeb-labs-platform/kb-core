@@ -126,8 +126,8 @@ CO-30 | components/lib/canopen/boundary/device_node.cpp | frames lost by the con
 +   status_.rx_lost = 0U;
 
 CO-31 | components/lib/canopen/boundary/device_node.cpp | a second node may start while another owns the stack
--   if (stack.owner != nullptr) {
-+   if (stack.owner == this) {
+-   if (stack.in_use) {
++   if (stack.in_use && started_) {
 
 CO-32 | components/lib/canopen/boundary/device_node.cpp | a refusal of the bound object is reported as invalid value
 -     result = ODR_DATA_DEV_STATE;

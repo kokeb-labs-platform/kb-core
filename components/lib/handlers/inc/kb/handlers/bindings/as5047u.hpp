@@ -196,7 +196,7 @@ public:
   /// @name Binding hooks (called by HandlerCore)
   /// @{
   void EmplaceDriver(std::optional<Driver<Dev>>& slot) noexcept {
-    slot.emplace(port_, config_.chip);
+    static_cast<void>(slot.emplace(port_, config_.chip));
   }
   [[nodiscard]] kb::Result<StartProgress> RunStage(const StageCall& call,
                                                    Driver<Dev>& driver) noexcept {
@@ -226,9 +226,9 @@ public:
     }
     if (r.IsOk() && config_.sample_field) {
       r = readInto(Lift(driver.ReadAgc(), &ToStatus), s.agc);
-    }
-    if (r.IsOk() && config_.sample_field) {
-      r = readInto(Lift(driver.ReadMagnitude(), &ToStatus), s.magnitude);
+      if (r.IsOk()) {
+        r = readInto(Lift(driver.ReadMagnitude(), &ToStatus), s.magnitude);
+      }
     }
     const ::as5047u::ErrorFlags latched = driver.GetLatchedErrorFlags();
     s.latched_errfl = latched.raw;

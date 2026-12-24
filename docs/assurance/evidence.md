@@ -35,7 +35,7 @@ check passed.**
 | Docs: Lighthouse | 3 pages, mobile | Lighthouse CI | performance 0.8, accessibility 0.95, best practices 0.9, SEO 0.9 | / 0.90/1.00, /architecture/ 0.91/1.00, /parts/utils/ 0.96/1.00 | pass |
 | Docs: links | the built site, offline | lychee | no broken link | pass | pass |
 | Driver pins | every submodule | ru-pin-hygiene | release or rc tags only, CI passed | 23 of 23 pins valid | pass |
-| Known vulnerabilities | kb-core and its pinned parts | OSV scanner | reported | 0 known | pass |
+| Known vulnerabilities | only what OSV-Scanner identifies in the tree and the SBOM | OSV-Scanner | no advisory reported | 0 reported | pass |
 
 ### By part
 
@@ -109,7 +109,8 @@ offline, pass.
 ### Supply chain and static analysis
 
 - Driver pins: 23 of 23 valid (release or rc tags whose CI passed).
-- Known vulnerabilities: 0 (osv-scanner (Catalogue job)).
+- Known vulnerabilities: 0 reported by osv-scanner (Catalogue job), for the packages it can identify. It does not
+  identify ThreadX or CANopenNode; the [scan by pinned commit](vulnerabilities.md) does.
 - SBOM: SPDX 2.3, `kb-core-0.1.0-rc.5.sbom.spdx.json`, 39 packages.
 - Release asset `kb-core-0.1.0-rc.5.openvex.json`, SHA-256 `bf15cd855aee470219c0f15b237eed22ec8bdb48dc77a01208852fa1467166e1`.
 - Release asset `kb-core-0.1.0-rc.5.sbom.cdx.json`, SHA-256 `d5280b940f13fa02d1f6f36f817f002f5668996ff47bb5d1a2fa6866812735b9`.
@@ -140,7 +141,7 @@ passed.**
 | Docs: Lighthouse | 3 pages, mobile | Lighthouse CI | performance 0.8, accessibility 0.95, best practices 0.9, SEO 0.9 | / 0.92/1.00, /architecture/ 0.92/1.00, /parts/utils/ 0.92/1.00 | pass |
 | Docs: links | the built site, offline | lychee | no broken link | pass | pass |
 | Driver pins | every submodule | ru-pin-hygiene | release or rc tags only, CI passed | 23 of 23 pins valid | pass |
-| Known vulnerabilities | kb-core and its pinned parts | OSV scanner | reported | 0 known | pass |
+| Known vulnerabilities | only what OSV-Scanner identifies in the tree and the SBOM | OSV-Scanner | no advisory reported | 0 reported | pass |
 
 ### By part
 
@@ -214,7 +215,8 @@ offline, pass.
 ### Supply chain and static analysis
 
 - Driver pins: 23 of 23 valid (release or rc tags whose CI passed).
-- Known vulnerabilities: 0 (osv-scanner (Catalogue job)).
+- Known vulnerabilities: 0 reported by osv-scanner (Catalogue job), for the packages it can identify. It does not
+  identify ThreadX or CANopenNode; the [scan by pinned commit](vulnerabilities.md) does.
 - SBOM: SPDX 2.3, `kb-core-0.1.0-rc.4.sbom.spdx.json`, 38 packages.
 - Release asset `kb-core-0.1.0-rc.4.openvex.json`, SHA-256 `af461e7a8556fd230c1dff47f6bf1c6bca528fc2e498a534f92a1be190b0ddda`.
 - Release asset `kb-core-0.1.0-rc.4.sbom.cdx.json`, SHA-256 `d0d0f8c0436c9b4826e58f1110b9013f7d530f59d9eba181f21f4bd607d2696f`.
@@ -245,7 +247,7 @@ passed.**
 | Docs: Lighthouse | 3 pages, mobile | Lighthouse CI | performance 0.8, accessibility 0.95, best practices 0.9, SEO 0.9 | / 0.92/1.00, /architecture/ 0.93/1.00, /parts/utils/ 0.92/1.00 | pass |
 | Docs: links | the built site, offline | lychee | no broken link | pass | pass |
 | Driver pins | every submodule | ru-pin-hygiene | release or rc tags only, CI passed | 23 of 23 pins valid | pass |
-| Known vulnerabilities | kb-core and its pinned parts | OSV scanner | reported | 0 known | pass |
+| Known vulnerabilities | only what OSV-Scanner identifies in the tree and the SBOM | OSV-Scanner | no advisory reported | 0 reported | pass |
 
 ### By part
 
@@ -318,7 +320,8 @@ offline, pass.
 ### Supply chain and static analysis
 
 - Driver pins: 23 of 23 valid (release or rc tags whose CI passed).
-- Known vulnerabilities: 0 (osv-scanner (Catalogue job)).
+- Known vulnerabilities: 0 reported by osv-scanner (Catalogue job), for the packages it can identify. It does not
+  identify ThreadX or CANopenNode; the [scan by pinned commit](vulnerabilities.md) does.
 - SBOM: SPDX 2.3, `kb-core-0.1.0-rc.3.sbom.spdx.json`, 38 packages.
 - Release asset `kb-core-0.1.0-rc.3.openvex.json`, SHA-256 `2df8bc16910becbbc7510ad5c35f96b8ef098288ef716a519e2f3b6c7da34bee`.
 - Release asset `kb-core-0.1.0-rc.3.sbom.cdx.json`, SHA-256 `ac119798199f42099244c64e9d172450167d7b38f34a5efc60295b12d9b93aad`.
@@ -349,7 +352,7 @@ passed.**
 | Docs: Lighthouse | 3 pages, mobile | Lighthouse CI | performance 0.8, accessibility 0.95, best practices 0.9, SEO 0.9 | / 0.94/1.00, /architecture/ 0.93/1.00, /parts/utils/ 1.00/1.00 | pass |
 | Docs: links | the built site, offline | lychee | no broken link | pass | pass |
 | Driver pins | every submodule | ru-pin-hygiene | release or rc tags only, CI passed | 23 of 23 pins valid | pass |
-| Known vulnerabilities | kb-core and its pinned parts | OSV scanner | reported | 0 known | pass |
+| Known vulnerabilities | only what OSV-Scanner identifies in the tree and the SBOM | OSV-Scanner | no advisory reported | 0 reported | pass |
 
 ### By part
 
@@ -415,7 +418,8 @@ offline, pass.
 ### Supply chain and static analysis
 
 - Driver pins: 23 of 23 valid (release or rc tags whose CI passed).
-- Known vulnerabilities: 0 (osv-scanner (Catalogue job)).
+- Known vulnerabilities: 0 reported by osv-scanner (Catalogue job), for the packages it can identify. It does not
+  identify ThreadX or CANopenNode; the [scan by pinned commit](vulnerabilities.md) does.
 - SBOM: SPDX 2.3, `kb-core-0.1.0-rc.2.spdx.json`, 25 packages.
 - Release asset `kb-core-0.1.0-rc.2.spdx.json`, SHA-256 `899308629afea3632ef2137dc6e50b0ec6e53d9278f3ea45b021a8b95a164060`.
 - Release asset `kb-core-0.1.0-rc.2.tar.gz`, SHA-256 `f7572249442c82f946e62997075036ce2f5e0e80e4970754d1621701e6775f1f`.
@@ -444,7 +448,7 @@ passed.**
 | Docs: Lighthouse | 3 pages, mobile | Lighthouse CI | performance 0.8, accessibility 0.95, best practices 0.9, SEO 0.9 | / 0.98/1.00, /architecture/ 0.99/1.00, /parts/utils/ 0.98/1.00 | pass |
 | Docs: links | the built site, offline | lychee | no broken link | pass | pass |
 | Driver pins | every submodule | ru-pin-hygiene | release or rc tags only, CI passed | 23 of 23 pins valid | pass |
-| Known vulnerabilities | kb-core and its pinned parts | OSV scanner | reported | 0 known | pass |
+| Known vulnerabilities | only what OSV-Scanner identifies in the tree and the SBOM | OSV-Scanner | no advisory reported | 0 reported | pass |
 
 ### By part
 
@@ -509,7 +513,8 @@ offline, pass.
 ### Supply chain and static analysis
 
 - Driver pins: 23 of 23 valid (release or rc tags whose CI passed).
-- Known vulnerabilities: 0 (osv-scanner (Catalogue job)).
+- Known vulnerabilities: 0 reported by osv-scanner (Catalogue job), for the packages it can identify. It does not
+  identify ThreadX or CANopenNode; the [scan by pinned commit](vulnerabilities.md) does.
 - SBOM: SPDX 2.3, `kb-core-0.1.0-rc.1.spdx.json`, 25 packages.
 - Release asset `kb-core-0.1.0-rc.1.spdx.json`, SHA-256 `26aeb3a3e88bd038eee5eaf2cb678affe73b365c0a176f9fbb0d264eaefcf1a9`.
 - Release asset `kb-core-0.1.0-rc.1.tar.gz`, SHA-256 `9f5ecf72d296c3ed7ff74bc6a6b8694244580832a061452937a5b7316b36fc4a`.
