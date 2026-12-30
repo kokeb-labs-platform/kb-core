@@ -53,6 +53,18 @@ jobs:
         third_party/canopennode components/drivers/driver-tmc5160 components/drivers/driver-bno08x
         components/drivers/driver-pcal9555
       equivalents_file: docs/assurance/equivalent-mutants.yml
+      # A mutant runs the tests of its own part first, and everything only when those do not kill it.
+      first_tests: >-
+        components/lib/utils/=kb_utils_tests
+        components/lib/interfaces/=kb_interfaces_tests
+        components/lib/dma/=kb_dma_tests
+        components/lib/canopen/inc/kb/canopen/cia402.hpp=kb_canopen_cia402_tests
+        components/lib/runtime/inc/kb/runtime/start_runner.hpp=kb_runtime_start_tests
+        components/lib/runtime/inc/kb/runtime/presence_hub.hpp=kb_runtime_start_tests
+        components/lib/runtime/inc/kb/runtime/safe_worker.hpp=kb_runtime_safe_tests
+        components/lib/runtime/inc/kb/runtime/command_cell.hpp=kb_runtime_channels_tests
+        components/lib/rtos/backends/threadx/=kb_rtos_tests_threadx
+        components/lib/rtos/backends/freertos/=kb_rtos_tests_freertos
       # About 1,550 mutants: one shard overran the 120-minute job limit once the dma part joined, so they were split
       # in four; the runtime's 430 make it six. Shards that mutate widely included headers rebuild most tests per
       # mutant and ran past two hours at eight, so twelve (about an hour each for the slow ones).
