@@ -76,7 +76,7 @@
 
 
     
-  <link rel="stylesheet" href="../assets/kokeb/kokeb.css">
+  <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
 
     
       
@@ -1621,7 +1621,7 @@ a check fails when one still names a retired location.</p>
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>Read from the folders of the repository, so the figure cannot drift. The folder components/lib holds the parts: kb::utils at the bottom, kb::rtos on it, kb::interfaces on that, and kb::handlers on top; kb::dma, the chip-neutral DMA vocabulary, also rests on kb::utils. The folder components/ports holds the MCU ports, which satisfy the interface contracts (the host port is for tests only). The folder components/drivers holds the pinned drivers, each a submodule at a release tag, listed by name; kb::handlers binds them and nothing else may use them.</p>
-<p>Drawn from: <a href="https://github.com/kokeb-labs-platform/kb-core/tree/2cddb118d313eba32ebef0b6c2f9262ee3a3aeae/components/lib"><code>components/lib</code></a>; <a href="https://github.com/kokeb-labs-platform/kb-core/tree/2cddb118d313eba32ebef0b6c2f9262ee3a3aeae/components/ports"><code>components/ports</code></a>; <a href="https://github.com/kokeb-labs-platform/kb-core/tree/2cddb118d313eba32ebef0b6c2f9262ee3a3aeae/components/drivers"><code>components/drivers</code></a>; figure module <a href="https://github.com/kokeb-labs-platform/kb-core/blob/2cddb118d313eba32ebef0b6c2f9262ee3a3aeae/docs/diagrams/figures/components-map.py"><code>docs/diagrams/figures/components-map.py</code></a>.</p>
+<p>Drawn from: <a href="https://github.com/kokeb-labs-platform/kb-core/tree/1bf8b1115dffd5964ff3eab7a4ca6a4e753ef190/components/lib"><code>components/lib</code></a>; <a href="https://github.com/kokeb-labs-platform/kb-core/tree/1bf8b1115dffd5964ff3eab7a4ca6a4e753ef190/components/ports"><code>components/ports</code></a>; <a href="https://github.com/kokeb-labs-platform/kb-core/tree/1bf8b1115dffd5964ff3eab7a4ca6a4e753ef190/components/drivers"><code>components/drivers</code></a>; figure module <a href="https://github.com/kokeb-labs-platform/kb-core/blob/1bf8b1115dffd5964ff3eab7a4ca6a4e753ef190/docs/diagrams/figures/components-map.py"><code>docs/diagrams/figures/components-map.py</code></a>.</p>
 </details>
 <table>
 <thead>
@@ -1943,7 +1943,7 @@ initialise again:</p>
   
       <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
       
-    <script>
+    <script defer src="../assets/kokeb/kb-learn.js"></script><script>
     (function () {
       function fix() {
         var buttons = document.querySelectorAll(".md-version__current");

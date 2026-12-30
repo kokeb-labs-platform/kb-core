@@ -76,7 +76,7 @@
 
 
     
-  <link rel="stylesheet" href="../../assets/kokeb/kokeb.css">
+  <link rel="stylesheet" href="../../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../../assets/kokeb/kb-learn.css">
 
     
       
@@ -1830,6 +1830,34 @@ visible in its type. What each port adds for a native form is listed in ADR-0016
 <p>The Owner task starts the transfer in one service pass and collects the result in a later one; no pass waits. In pass n the Owner task calls StartWriteRead on the AsyncPoller, which owns the buffers and asks the Port (I2cAsync or SpiAsync) to start with a deadline; the port answers Ok at once. A Step(now) in the same pass makes the poller call Poll(now), which reports Pending. The peripheral ISR then finishes the transfer and sets the owner's event flag. In pass n+1 the poll reports Done, Ok with the count, and Completion() is Ok with the bytes held. Past the deadline the result is Done with Timeout, late data included; Cancel() makes the poller Idle and releases the buffers.</p>
 <p>Drawn from: <a href="../../model/async-poll.seq.yml"><code>docs/model/async-poll.seq.yml</code></a>.</p>
 </details>
+<details class="kb-figure-steps">
+<summary>Step through this figure</summary>
+<div class="kb-walk">
+<ol class="kb-stack" id="kb-seq-async-poll-1" aria-label="Participants of the figure">
+<li data-layer="owner"><span><b>Owner task</b></span></li>
+<li data-layer="poller"><span><b>AsyncPoller</b></span></li>
+<li data-layer="port"><span><b>Port</b></span></li>
+<li data-layer="isr"><span><b>ISR</b></span></li>
+</ol>
+<div class="kb-tour" data-stack="kb-seq-async-poll-1">
+<div class="kb-tour__step" data-layer="owner"><p><strong>Owner task</strong>: pass n</p></div>
+<div class="kb-tour__step" data-layer="owner poller"><p><strong>Owner task</strong> calls <strong>AsyncPoller</strong>: <code>StartWriteRead</code></p></div>
+<div class="kb-tour__step" data-layer="poller port"><p><strong>AsyncPoller</strong> calls <strong>Port</strong>: <code>Start(deadline)</code></p></div>
+<div class="kb-tour__step" data-layer="port poller"><p><strong>Port</strong> answers <strong>AsyncPoller</strong> with <code>Ok at once</code></p></div>
+<div class="kb-tour__step" data-layer="owner poller"><p><strong>Owner task</strong> calls <strong>AsyncPoller</strong>: <code>Step(now)</code></p></div>
+<div class="kb-tour__step" data-layer="poller port"><p><strong>AsyncPoller</strong> calls <strong>Port</strong>: <code>Poll(now)</code></p></div>
+<div class="kb-tour__step" data-layer="port poller"><p><strong>Port</strong> answers <strong>AsyncPoller</strong> with <code>Pending</code></p></div>
+<div class="kb-tour__step" data-layer="isr port"><p><strong>ISR</strong> calls <strong>Port</strong>: <code>done, flag set</code></p></div>
+<div class="kb-tour__step" data-layer="owner"><p><strong>Owner task</strong>: pass n+1</p></div>
+<div class="kb-tour__step" data-layer="owner poller"><p><strong>Owner task</strong> calls <strong>AsyncPoller</strong>: <code>Step(now)</code></p></div>
+<div class="kb-tour__step" data-layer="poller port"><p><strong>AsyncPoller</strong> calls <strong>Port</strong>: <code>Poll(now)</code></p></div>
+<div class="kb-tour__step" data-layer="port poller"><p><strong>Port</strong> answers <strong>AsyncPoller</strong> with <code>Done, Ok, count</code></p></div>
+<div class="kb-tour__step" data-layer="poller owner"><p><strong>AsyncPoller</strong> answers <strong>Owner task</strong> with <code>Completion Ok</code></p></div>
+<div class="kb-tour__step" data-layer="poller port"><p><strong>AsyncPoller</strong> and <strong>Port</strong>: past the deadline: Timeout; Cancel: Idle</p></div>
+</div>
+</div>
+</details>
+
 <h3 id="in-an-owner-task-access">In an owner-task access<a class="headerlink" href="#in-an-owner-task-access" title="Permanent link">&para;</a></h3>
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">struct</span><span class="w"> </span><span class="nc">PressureSampler</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="n">kb</span><span class="o">::</span><span class="n">handlers</span><span class="o">::</span><span class="n">AsyncPoller</span><span class="o">&lt;</span><span class="n">Bus</span><span class="p">,</span><span class="w"> </span><span class="mi">4U</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">poller</span><span class="p">;</span>
@@ -2049,7 +2077,7 @@ ads7952 mode programming followed by its frames, se05x T=1 block chains.</p>
   
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
-    <script>
+    <script defer src="../../assets/kokeb/kb-learn.js"></script><script>
     (function () {
       function fix() {
         var buttons = document.querySelectorAll(".md-version__current");
