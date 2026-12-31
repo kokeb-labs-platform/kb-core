@@ -103,7 +103,7 @@ globalThis.KB_CATALOG = {
    "name": "ads7952",
    "optional_pins": 0,
    "package": "TSSOP-38",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-ads7952",
    "requires": {
     "bus": [
@@ -259,7 +259,7 @@ globalThis.KB_CATALOG = {
    "name": "ads9324",
    "optional_pins": 3,
    "package": "VQFN-64",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-ads9324",
    "requires": {
     "bus": [
@@ -415,7 +415,7 @@ globalThis.KB_CATALOG = {
    "name": "alicat_basis2",
    "optional_pins": 0,
    "package": "JST GH 6-pin connector",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-alicat-basis2",
    "requires": {
     "bus": [
@@ -575,7 +575,7 @@ globalThis.KB_CATALOG = {
    "name": "as5047u",
    "optional_pins": 0,
    "package": "TSSOP-14",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-as5047u",
    "requires": {
     "bus": [
@@ -725,7 +725,7 @@ globalThis.KB_CATALOG = {
    "name": "at25040b",
    "optional_pins": 1,
    "package": "SOIC-8",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-at25040b",
    "requires": {
     "bus": [
@@ -875,7 +875,7 @@ globalThis.KB_CATALOG = {
    "name": "bmp581",
    "optional_pins": 0,
    "package": "LGA-10",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-bmp581",
    "requires": {
     "bus": [
@@ -1035,7 +1035,7 @@ globalThis.KB_CATALOG = {
    "name": "bno08x",
    "optional_pins": 4,
    "package": "LGA-28",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-bno08x",
    "requires": {
     "bus": [
@@ -1199,7 +1199,7 @@ globalThis.KB_CATALOG = {
    "name": "canopen_client",
    "optional_pins": 0,
    "package": "SOIC-8",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-canopen-client",
    "requires": {
     "bus": [
@@ -1355,7 +1355,7 @@ globalThis.KB_CATALOG = {
    "name": "dynamixel",
    "optional_pins": 0,
    "package": "TTL servo",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-dynamixel",
    "requires": {
     "bus": [
@@ -1511,7 +1511,7 @@ globalThis.KB_CATALOG = {
    "name": "fdo2",
    "optional_pins": 1,
    "package": "Module, 4-pin",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-fdo2",
    "requires": {
     "bus": [
@@ -1667,7 +1667,7 @@ globalThis.KB_CATALOG = {
    "name": "isf15acp4",
    "optional_pins": 4,
    "package": "Module",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-isf15acp4",
    "requires": {
     "bus": [
@@ -1817,7 +1817,7 @@ globalThis.KB_CATALOG = {
    "name": "max22200",
    "optional_pins": 3,
    "package": "TQFN-32",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.2",
    "repo": "kokeb-labs-drivers/driver-max22200",
    "requires": {
     "bus": [
@@ -1943,7 +1943,7 @@ globalThis.KB_CATALOG = {
    "name": "mcp9700",
    "optional_pins": 1,
    "package": "SOT-23-3",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-mcp9700",
    "requires": {
     "bus": [
@@ -2100,7 +2100,7 @@ globalThis.KB_CATALOG = {
    "name": "ntc_thermistor",
    "optional_pins": 1,
    "package": "0603",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-ntc-thermistor",
    "requires": {
     "bus": [
@@ -2251,7 +2251,7 @@ globalThis.KB_CATALOG = {
    "name": "pca9685",
    "optional_pins": 1,
    "package": "TSSOP-28",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.2",
    "repo": "kokeb-labs-drivers/driver-pca9685",
    "requires": {
     "bus": [
@@ -2371,7 +2371,7 @@ globalThis.KB_CATALOG = {
    "name": "pcal9555",
    "optional_pins": 0,
    "package": "TSSOP-24",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.2",
    "repo": "kokeb-labs-drivers/driver-pcal9555",
    "requires": {
     "bus": [
@@ -2497,7 +2497,7 @@ globalThis.KB_CATALOG = {
    "name": "pf1550",
    "optional_pins": 2,
    "package": "HVQFN-40",
-   "pinned": "0.1.0-rc.4",
+   "pinned": "0.1.0-rc.5",
    "repo": "kokeb-labs-drivers/driver-pf1550",
    "requires": {
     "bus": [
@@ -2840,7 +2840,7 @@ globalThis.KB_CATALOG = {
    "name": "sfm_flow_meter",
    "optional_pins": 0,
    "package": "JST NSH 6-pin connector",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-sfm-flow-meter",
    "requires": {
     "bus": [
@@ -2990,7 +2990,7 @@ globalThis.KB_CATALOG = {
    "name": "tle92466ed",
    "optional_pins": 5,
    "package": "PG-DSO-36",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-tle92466ed",
    "requires": {
     "bus": [
@@ -3146,7 +3146,7 @@ globalThis.KB_CATALOG = {
    "name": "tmc5160",
    "optional_pins": 2,
    "package": "TQFP-48",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-tmc5160",
    "requires": {
     "bus": [
@@ -3308,7 +3308,7 @@ globalThis.KB_CATALOG = {
    "name": "tmc9660",
    "optional_pins": 3,
    "package": "TQFN-64",
-   "pinned": "0.1.0-rc.3",
+   "pinned": "0.1.0-rc.4",
    "repo": "kokeb-labs-drivers/driver-tmc9660",
    "requires": {
     "bus": [
@@ -3339,6 +3339,37 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-tmc9660.git",
    "versions": [
+    {
+     "bus": [
+      "spi",
+      "uart"
+     ],
+     "commit": "b5b86ef71b184b922f5cc28b351fade8d4dbf539",
+     "date": "2026-12-31T22:41:39Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.5",
+     "version": "0.1.0-rc.5"
+    },
     {
      "bus": [
       "spi",
@@ -3624,7 +3655,7 @@ globalThis.KB_CATALOG = {
    "name": "ws2812_rmt",
    "optional_pins": 1,
    "package": "5050 (WS2812B)",
-   "pinned": "0.1.0-rc.1",
+   "pinned": "0.1.0-rc.3",
    "repo": "kokeb-labs-drivers/driver-ws2812-rmt",
    "requires": {
     "bus": [
@@ -4528,7 +4559,7 @@ globalThis.KB_CATALOG = {
   }
  ],
  "schema": 1,
- "source_date": "2026-12-31T12:42:02Z",
+ "source_date": "2026-12-31T22:41:39Z",
  "tag_index": {
   "categories": {
    "io": 4,
