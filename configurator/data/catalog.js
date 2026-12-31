@@ -97,7 +97,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-ads7952",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-ads7952 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "ads7952",
@@ -131,6 +131,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-ads7952.git",
    "versions": [
+    {
+     "bus": [
+      "spi"
+     ],
+     "commit": "9d28a241ec003017a4e4017a66c7df99b584cefd",
+     "date": "2026-12-31T02:28:33Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "spi"
@@ -223,7 +253,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-ads9324",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-ads9324 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "ads9324",
@@ -257,6 +287,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-ads9324.git",
    "versions": [
+    {
+     "bus": [
+      "spi"
+     ],
+     "commit": "021ac502c9b1673221c57252f99cb94be8836aae",
+     "date": "2026-12-31T12:41:43Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "spi"
@@ -349,7 +409,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-alicat-basis2",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-alicat-basis2 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "alicat_basis2",
@@ -384,6 +444,37 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-alicat-basis2.git",
    "versions": [
+    {
+     "bus": [
+      "uart",
+      "modbus"
+     ],
+     "commit": "dce84b489154fbbba90e270258e299a534cf51cf",
+     "date": "2026-12-31T02:28:51Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "uart",
@@ -478,7 +569,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-as5047u",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-as5047u authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "as5047u",
@@ -512,6 +603,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-as5047u.git",
    "versions": [
+    {
+     "bus": [
+      "spi"
+     ],
+     "commit": "85bbef2c34f0766f919d3b864ae060696dae1807",
+     "date": "2026-12-31T12:41:30Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "spi"
@@ -598,7 +719,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-at25040b",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-at25040b authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "at25040b",
@@ -632,6 +753,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-at25040b.git",
    "versions": [
+    {
+     "bus": [
+      "spi"
+     ],
+     "commit": "8c8b12764c05fc26d96206f58ad37613b120f801",
+     "date": "2026-12-31T12:41:17Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "spi"
@@ -718,7 +869,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-bmp581",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-bmp581 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "bmp581",
@@ -753,6 +904,37 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-bmp581.git",
    "versions": [
+    {
+     "bus": [
+      "i2c",
+      "spi"
+     ],
+     "commit": "ac2da89c32a4a020319433881c307fd31c3d3a23",
+     "date": "2026-12-31T02:29:16Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "i2c",
@@ -847,7 +1029,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-bno08x",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-bno08x authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "bno08x",
@@ -883,6 +1065,38 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-bno08x.git",
    "versions": [
+    {
+     "bus": [
+      "i2c",
+      "spi",
+      "uart"
+     ],
+     "commit": "f30e250afa673204ff1ff800ce6dcff89ac7635f",
+     "date": "2026-12-31T02:29:24Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": true,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "i2c",
@@ -979,7 +1193,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-canopen-client",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-canopen-client authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "canopen_client",
@@ -1013,6 +1227,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-canopen-client.git",
    "versions": [
+    {
+     "bus": [
+      "canopen"
+     ],
+     "commit": "cb833fc848d19f3e253a3a64ce812e02d5ae5958",
+     "date": "2026-12-31T12:41:56Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": true,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "canopen"
@@ -1105,7 +1349,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-dynamixel",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-dynamixel authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "dynamixel",
@@ -1139,6 +1383,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-dynamixel.git",
    "versions": [
+    {
+     "bus": [
+      "uart"
+     ],
+     "commit": "b47122878bcdf1526e60f7414e401229aeb64bc0",
+     "date": "2026-12-31T12:41:50Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "uart"
@@ -1231,7 +1505,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-fdo2",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-fdo2 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "fdo2",
@@ -1265,6 +1539,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-fdo2.git",
    "versions": [
+    {
+     "bus": [
+      "uart"
+     ],
+     "commit": "17db3416a4026ca6b0d275cf27a238e9be575425",
+     "date": "2026-12-31T02:29:50Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "uart"
@@ -1357,7 +1661,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-isf15acp4",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-isf15acp4 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "isf15acp4",
@@ -1391,6 +1695,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-isf15acp4.git",
    "versions": [
+    {
+     "bus": [
+      "spi"
+     ],
+     "commit": "f34881b197695c3ebc83e48a5b013deb5b5ede81",
+     "date": "2026-12-31T12:41:37Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "spi"
@@ -1603,7 +1937,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-mcp9700",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-mcp9700 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "mcp9700",
@@ -1638,6 +1972,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-mcp9700.git",
    "versions": [
+    {
+     "bus": [
+      "adc"
+     ],
+     "commit": "11dc652ed343c80b69d4fee4e2e7ea926584c815",
+     "date": "2026-12-31T02:01:36Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "adc"
@@ -1730,7 +2094,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-ntc-thermistor",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-ntc-thermistor authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "ntc_thermistor",
@@ -1765,6 +2129,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-ntc-thermistor.git",
    "versions": [
+    {
+     "bus": [
+      "adc"
+     ],
+     "commit": "66a8bc92b3caaacbf14e2a2ed684483868e9d717",
+     "date": "2026-12-31T12:42:02Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "adc"
@@ -2136,6 +2530,36 @@ globalThis.KB_CATALOG = {
      "bus": [
       "i2c"
      ],
+     "commit": "d5d156f17676cb9bf2fd40f0e38ab9b10093651f",
+     "date": "2026-12-31T02:30:16Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.5",
+     "version": "0.1.0-rc.5"
+    },
+    {
+     "bus": [
+      "i2c"
+     ],
      "commit": "788f208317618a545100adf6ef6190be9dbd6145",
      "date": "2026-12-20T01:47:55Z",
      "kb_core_min": null,
@@ -2410,7 +2834,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-sfm-flow-meter",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-sfm-flow-meter authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "sfm_flow_meter",
@@ -2444,6 +2868,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-sfm-flow-meter.git",
    "versions": [
+    {
+     "bus": [
+      "i2c"
+     ],
+     "commit": "3c7fcf279ebef839f527dbe310a6894137efe84e",
+     "date": "2026-12-31T02:30:25Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "i2c"
@@ -2530,7 +2984,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-tle92466ed",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-tle92466ed authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "tle92466ed",
@@ -2564,6 +3018,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-tle92466ed.git",
    "versions": [
+    {
+     "bus": [
+      "spi"
+     ],
+     "commit": "a52d5adf451b2e5b96b48ca48abeb8a3988a0cbd",
+     "date": "2026-12-31T02:30:33Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "spi"
@@ -2656,7 +3140,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-tmc5160",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-tmc5160 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "tmc5160",
@@ -2693,6 +3177,37 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-tmc5160.git",
    "versions": [
+    {
+     "bus": [
+      "spi",
+      "uart"
+     ],
+     "commit": "2d4c41089f62456ba9c19b4e03a9ef21cf34ab3f",
+     "date": "2026-12-31T02:30:42Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "spi",
@@ -2787,7 +3302,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-tmc9660",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-tmc9660 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "tmc9660",
@@ -2824,6 +3339,37 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-tmc9660.git",
    "versions": [
+    {
+     "bus": [
+      "spi",
+      "uart"
+     ],
+     "commit": "1e40642a1a9defc22d1f8c1c2c87ad318ccbe40b",
+     "date": "2026-12-31T02:30:50Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.4",
+     "version": "0.1.0-rc.4"
+    },
     {
      "bus": [
       "spi",
@@ -2949,7 +3495,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-tmp117",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-tmp117 authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "tmp117",
@@ -2983,6 +3529,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-tmp117.git",
    "versions": [
+    {
+     "bus": [
+      "i2c"
+     ],
+     "commit": "6f7231398f25cd363e47bc1091e94eb2b18197c5",
+     "date": "2026-12-31T12:41:24Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.2",
+     "version": "0.1.0-rc.2"
+    },
     {
      "bus": [
       "i2c"
@@ -3042,7 +3618,7 @@ globalThis.KB_CATALOG = {
    "folder": "driver-ws2812-rmt",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-ws2812-rmt authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "ws2812_rmt",
@@ -3076,6 +3652,36 @@ globalThis.KB_CATALOG = {
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-ws2812-rmt.git",
    "versions": [
+    {
+     "bus": [
+      "pio"
+     ],
+     "commit": "8627e1c3c0612a8d062b45f738743783891e781a",
+     "date": "2026-12-31T02:31:09Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "esp32"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": "rmt",
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "pio"
@@ -3922,7 +4528,7 @@ globalThis.KB_CATALOG = {
   }
  ],
  "schema": 1,
- "source_date": "2026-12-20T07:34:55Z",
+ "source_date": "2026-12-31T12:42:02Z",
  "tag_index": {
   "categories": {
    "io": 4,
