@@ -6,6 +6,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+### Changed
+
+- **python-devicetree and the SoC devicetree sources are pinned to Zephyr v4.5.1** (were v4.5.0). The vendored files are
+  the same in both tags. OSV listed 13 advisories for v4.5.0, all in Zephyr files kb-core does not hold; none for v4.5.1.
+
 ### Fixed
 
 - **Docs: a normal build from main no longer shows the older vulnerability snapshot.** It scans again before the build

@@ -2,8 +2,8 @@
 # recomputes every hash below. Change a file only by re-vendoring a new upstream commit.
 name: python-devicetree
 repository: https://github.com/zephyrproject-rtos/zephyr
-tag: v4.5.0
-commit: 41d10b59730406bbab4ca9f1fbbe9e96aafb4966
+tag: v4.5.1
+commit: 4e66dbffab0d56bca34990519c5d1cdcc98dcf36
 upstream_paths:
   - scripts/dts/python-devicetree/src/devicetree
   - LICENSE
