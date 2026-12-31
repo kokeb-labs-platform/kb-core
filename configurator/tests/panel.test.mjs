@@ -80,8 +80,10 @@ test('a pin at another version than the scan is not scanned; the SDK matches by 
   assert.equal(other.items[0].state, 'not scanned');
   const sdk = other.items[1];
   assert.deepEqual(plain(sdk.advisories.map((a) => a.url)), ['https://osv.dev/vulnerability/GHSA-aaaa', null]);
-  const real = M.cve(ctx.KB_VULNERABILITIES, M.components(run(['bmp581']).output), day(ctx.KB_VULNERABILITIES.checked_at));
-  assert.equal(real.items.find((i) => i.name === 'driver-bmp581').state, 'none known');
+  // The committed scan covers this revision's pins, which can be newer than those of the newest release.
+  const pin = ctx.KB_VULNERABILITIES.components.find((c) => c.name === 'driver-bmp581').version.slice(1);
+  const real = M.cve(ctx.KB_VULNERABILITIES, [{ name: 'driver-bmp581', label: 'BMP581', version: pin }], day(ctx.KB_VULNERABILITIES.checked_at));
+  assert.equal(real.items[0].state, 'none known');
 });
 
 test('licence summary: all MIT, or the sorted list', () => {
