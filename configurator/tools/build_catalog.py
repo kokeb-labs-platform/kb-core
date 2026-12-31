@@ -14,6 +14,10 @@ Inputs:
     contributes no online tags. Without --online the topics are not fetched (nothing is reused from an earlier
     build): the build says so, and each driver's tags come from the driver.yml fallback only.
 
+The chip figures are copied from the tag while the site of kb-core uses brand 1 of the documentation theme. With another
+brand (`brand:` in _config/mkdocs.yml) they are drawn from the models at the tag in that brand, with the theme's
+kokeb-docs, so a rebuild keeps the look of the page. That needs kokeb-docs on the PATH and the tag in the clone.
+
 Every value is read at the commit of a tag, never from a working tree, so the catalogue describes releases only
 (ADR-0012). A tag whose commit differs between the clone and GitHub is an error (a moved tag). Output is
 deterministic: sorted, no wall-clock time; source_date is the newest commit date of any component.
@@ -30,11 +34,15 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -279,6 +287,29 @@ def svg_alt(svg: str) -> str:
     return parts[0] if parts else "Chip figure"
 
 
+def site_brand() -> str:
+    """The brand of kb-core's own site: `brand:` of the kokeb plugin in _config/mkdocs.yml, else 1."""
+    text = (CONF.parent / "_config" / "mkdocs.yml").read_text(encoding="utf-8")
+    m = re.search(r"^\s*- kokeb:\s*(?:\{\s*|\n\s+)brand:\s*(\d+)", text, re.M)
+    return m.group(1) if m else "1"
+
+
+def draw_figures(src: Source, brand: str, names: list[str]) -> dict[str, bytes]:
+    """The named chip figures, drawn from the models at the tag in this brand (LF line ends)."""
+    if not src.local:
+        raise BuildError(f"{src.repo}: {src.tag} is not in the clone, so its figures cannot be drawn; run git fetch --tags")
+    archive = subprocess.run(["git", "-c", "core.autocrlf=false", "archive", "--format=tar", src.commit],
+                             cwd=src.clone, capture_output=True, check=True).stdout
+    with tempfile.TemporaryDirectory() as tmp:
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(tmp, filter="data")
+        env = dict(os.environ, KOKEB_DOCS_BRAND=brand, KOKEB_DOCS_CONFIG=str(Path(tmp, "_config", "mkdocs.yml")))
+        out = subprocess.run([shutil.which("kokeb-docs"), "figures"], cwd=tmp, env=env, capture_output=True, text=True)
+        if out.returncode != 0:
+            raise BuildError(f"{src.repo}@{src.tag}: kokeb-docs figures failed: {out.stderr.strip()[-400:]}")
+        return {n: Path(tmp, "docs", "diagrams", n).read_bytes().replace(b"\r\n", b"\n") for n in names}
+
+
 def driver_requires(versions: list[dict], meta: dict, binding: dict) -> dict:
     """What the newest version needs from a build, as data the page filters on (availability() in resolver.mjs)."""
     if versions:
@@ -348,12 +379,14 @@ def build_driver(clone: Path, online: bool, figures: bool, platforms: dict, rule
         # The entries are always listed; the files are written only when figures is true (not with --check).
         listing = latest_source.listdir("docs/diagrams")
         out_dir = CONF / "assets" / "figures" / name
+        brand, present = site_brand(), []
         for kind in FIGURE_KINDS:
             light, dark = f"chip-{kind}.svg", f"chip-{kind}.dark.svg"
             if light not in listing or dark not in listing:
                 continue
             light_svg = latest_source.read(f"docs/diagrams/{light}")
-            if figures:
+            present += [light, dark]
+            if figures and brand == "1":
                 out_dir.mkdir(parents=True, exist_ok=True)
                 (out_dir / light).write_bytes(light_svg)
                 (out_dir / dark).write_bytes(latest_source.read(f"docs/diagrams/{dark}"))
@@ -363,6 +396,10 @@ def build_driver(clone: Path, online: bool, figures: bool, platforms: dict, rule
                 "dark": f"assets/figures/{name}/{dark}",
                 "alt": svg_alt(light_svg.decode("utf-8")),
             })
+        if figures and brand != "1" and present:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            for file, svg in draw_figures(latest_source, brand, present).items():
+                (out_dir / file).write_bytes(svg)
     topics = online_topics(repo) if online else None
     classified = kb_tags.driver_tags(topics, worktree, summary, list(versions[0]["bus"] if versions else worktree.get("bus") or []), rules)
     driver = {
@@ -468,6 +505,9 @@ def build(drivers_root: Path, online: bool, figures: bool, include_head: bool = 
     if not clones:
         raise BuildError(f"no driver clones under {drivers_root}")
     if figures:
+        if site_brand() != "1" and not shutil.which("kokeb-docs"):
+            raise BuildError("the chip figures are drawn in the brand of the site: install the documentation theme "
+                             "(kokeb-docs, see docs/figures.md) or build with --no-figures")
         shutil.rmtree(CONF / "assets" / "figures", ignore_errors=True)
     drivers, dates = [], []
     for clone in clones:
@@ -571,7 +611,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--online", action="store_true", help="also read tags and files from GitHub with gh")
     ap.add_argument("--include-head", action="store_true", help="add kb-core's HEAD as a development revision")
     ap.add_argument("--check", action="store_true", help="fail when the committed catalogue differs")
-    ap.add_argument("--no-figures", action="store_true", help="do not copy figures (with --check)")
+    ap.add_argument("--no-figures", action="store_true", help="do not write the chip figures")
     args = ap.parse_args(argv)
     try:
         catalog = build(args.drivers_root, args.online, figures=not (args.no_figures or args.check),

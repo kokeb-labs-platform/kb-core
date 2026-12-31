@@ -8,6 +8,8 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Changed
 
+- **Documentation and configurator use the new brand**: black, gold and ivory. `configurator/tools/build_catalog.py`
+  draws the chip figures in the brand of the site instead of copying them.
 - **CI: MC/DC is enforced** with a floor of 96 % (`ci-quality.yml`; measured 96.1 %). It was report only.
 - **canopen: `DeviceNode` refuses a temporary `OdBinding`** at compile time. The node keeps a reference to the binding
   and reads it at every start, so a temporary one dangled.
