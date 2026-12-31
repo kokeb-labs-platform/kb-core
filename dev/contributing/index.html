@@ -2306,7 +2306,7 @@
 
 
 <h1 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h1>
-<p>The organisation's rules apply (<a href="https://github.com/kokeb-labs-platform/kb-core/blob/1bf8b1115dffd5964ff3eab7a4ca6a4e753ef190/.github/CONTRIBUTING.md">.github/CONTRIBUTING.md</a>). What is particular to
+<p>The organisation's rules apply (<a href="https://github.com/kokeb-labs-platform/kb-core/blob/c6855b480c7a5b23db1def3eb72758a773deb1b1/.github/CONTRIBUTING.md">.github/CONTRIBUTING.md</a>). What is particular to
 kb-core:</p>
 <ul>
 <li><strong>Fresh code under the pipeline.</strong> Each unit goes through design, build, self-review, the local gate,
@@ -2482,6 +2482,11 @@ kb-core:</p>
         }
         return (text ? text + ": table" : "Table") + ", scrolls sideways";
       }
+      function more(w) {
+        var rest = w.scrollWidth - w.clientWidth, left = Math.abs(w.scrollLeft);
+        w.classList.toggle("kb-more-left", rest > 1 && left > 1);
+        w.classList.toggle("kb-more-right", rest > 1 && left < rest - 1);
+      }
       function scrollable() {
         var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
         for (var i = 0; i < wraps.length; i++) {
@@ -2495,6 +2500,7 @@ kb-core:</p>
             w.removeAttribute("role");
             w.removeAttribute("aria-label");
           }
+          more(w);
         }
       }
       var timer = 0;
@@ -2502,6 +2508,10 @@ kb-core:</p>
       scrollable();
       window.addEventListener("resize", later);
       window.addEventListener("load", later);
+      document.addEventListener("scroll", function (e) {
+        var w = e.target;
+        if (w.classList && w.classList.contains("md-typeset__scrollwrap")) { more(w); }
+      }, {capture: true, passive: true});
       if (window.MutationObserver) {
         new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
       }
