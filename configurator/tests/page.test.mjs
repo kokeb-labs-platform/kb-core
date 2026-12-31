@@ -19,6 +19,7 @@ test('a strict Content Security Policy', () => {
   assert.deepEqual(d['default-src'], ["'none'"]);
   assert.deepEqual(d['script-src'], ["'self'"]);
   assert.deepEqual(d['style-src'], ["'self'"]);
+  assert.deepEqual(d['font-src'], ["'self'"]);
   assert.deepEqual(d['connect-src'], ["'none'"]);
   assert.deepEqual(d['base-uri'], ["'none'"]);
   assert.deepEqual(d['form-action'], ["'none'"]);
@@ -37,6 +38,18 @@ test('every script and the stylesheet carry a current sha384 integrity hash', ()
   assert.equal(r.status, 0, r.stderr + r.stdout);
 });
 
+test('every font is a local file with its licence', () => {
+  const css = readFileSync(join(root, 'css', 'fonts.css'), 'utf8');
+  assert.ok(!/url\(/.test(readFileSync(join(root, 'css', 'app.css'), 'utf8')));
+  const urls = [...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
+  assert.equal(urls.length, (css.match(/url\(/g) || []).length);
+  for (const u of urls) {
+    assert.match(u, /^\.\.\/vendor\/ibm-plex-subset\/[a-z0-9-]+\.woff2$/);
+    assert.equal(readFileSync(join(root, 'css', u)).subarray(0, 4).toString(), 'wOF2', u);
+  }
+  assert.match(readFileSync(join(root, 'vendor', 'ibm-plex-subset', 'OFL-LICENSE.txt'), 'utf8'), /SIL OPEN FONT LICENSE Version 1\.1/);
+});
+
 test('offline.html is the same page, inlined, and up to date', () => {
   const r = py(['tools/bundle_offline.py', '--check']);
   assert.equal(r.status, 0, r.stdout);
@@ -46,6 +59,10 @@ test('offline.html is the same page, inlined, and up to date', () => {
   const blocks = (off.match(/<script>/gi) || []).length + (off.match(/<style>/gi) || []).length;
   assert.equal((csp.match(/'sha384-/g) || []).length, blocks);
   assert.ok(!/<script[^>]*\bsrc=|type="module"|modulepreload/i.test(off), 'nothing loaded from a file');
+  assert.match(csp, /font-src data:(;|$)/);
+  const urls = [...off.slice(0, off.lastIndexOf('</style>')).matchAll(/url\(([^)]{0,40})/g)].map((m) => m[1]);
+  assert.equal(urls.length, 4, 'the four fonts');
+  for (const u of urls) assert.ok(u.startsWith('"data:font/woff2;base64,'), u);
 });
 
 function walk(dir, out = []) {
