@@ -7,6 +7,7 @@ ThreadX kernel, the ESP-IDF release, and what `scope.json` adds (below). Each is
 
 ```bash
 python3 tools/vuln/scan.py                          # scan (network) and write configurator/data/vulnerabilities.json
+python3 tools/vuln/scan.py --keep-if-unreachable    # the same; keeps the stored file when a service does not answer
 python3 tools/vuln/scan.py --check                  # validate the committed file: schema, sums, order (no network)
 python3 tools/vuln/scan.py --offline-fixture F --out OUT --date 2026-01-01    # answers from a fixture (tests)
 python3 tools/vuln/collect.py --site configurator/data --docs docs/assurance/vulnerabilities.md
@@ -16,6 +17,8 @@ python3 tools/vuln/tests/run.py                     # the tests (ctest: kb_vuln_
 
 Exit status of `scan.py`: 0 done (advisories found are reported, not an error), 1 `--check` found a problem, 2 the
 scan itself failed (network, an answer it cannot read, a component it cannot resolve); a failed scan writes nothing.
+With `--keep-if-unreachable` (the docs build from main) a service that does not answer is a warning and status 0, as
+long as the stored file is valid; every other failure is still status 2.
 `collect.py` writes `vulnerabilities.js` (the file as a script for the page) and the Markdown page; its `--check`
 judges the page as of the scan's own date, so it never depends on the clock and never rescans.
 

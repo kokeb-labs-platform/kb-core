@@ -16,6 +16,8 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Fixed
 
+- **Docs: a normal build from main no longer shows the older vulnerability snapshot.** It scans again before the build
+  (`scan.py --keep-if-unreachable`); if the scan service does not answer, it keeps the stored data and publishes.
 - **canopen: a stopped, destroyed or failed node leaves nothing behind in the stack.** The boundary state kept the
   reference to the product's 0x2000 object after `Stop()`; it also held the address of the node and of its controller
   reference while started. It now copies the controller reference, holds only an in-use flag, and drops every reference

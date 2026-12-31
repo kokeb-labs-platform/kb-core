@@ -1,7 +1,9 @@
 ---
 # Documentation: strict MkDocs build, figure and generated-region checks, Doxygen per part under /api/, link check,
 # publish on main and tags. Calls kokeb-labs/ci-tools ru-mkdocs-publish. The vulnerability data is rendered into the
-# build (collect.py, with the build date, so the page can say it is stale); the scan run rescans first.
+# build (collect.py, with the build date, so the page can say it is stale). A push to main rescans first and keeps the
+# stored data when the scan service cannot be reached; the scan run rescans and fails instead. Pull requests and tags
+# use the stored data. Nothing is committed.
 name: Docs
 
 on:
@@ -9,8 +11,8 @@ on:
     inputs:
       refresh_vulnerabilities:
         description: >-
-          Rescan the pinned components (tools/vuln/scan.py, network) before the build, so the site embeds today's
-          data; set by the scan workflow ci-vulnerabilities.yml, never committed.
+          Rescan the pinned components (tools/vuln/scan.py, network) before the build and fail when that is not
+          possible; set by the scan workflow ci-vulnerabilities.yml. A push to main rescans without it.
         type: boolean
         default: false
       cache:
@@ -33,7 +35,11 @@ jobs:
       cache: ${{ inputs.cache }}
       deploy: true  # publishes to gh-pages on main and tags; pull requests never publish
       check_commands: |
-        ${{ inputs.refresh_vulnerabilities && 'python3 tools/vuln/scan.py' || 'true' }}
+        if [ "${{ inputs.refresh_vulnerabilities }}" = true ]; then
+          python3 tools/vuln/scan.py
+        elif [ "$GITHUB_EVENT_NAME $GITHUB_REF" = "push refs/heads/main" ]; then
+          python3 tools/vuln/scan.py --keep-if-unreachable
+        fi
         python3 tools/vuln/collect.py --site configurator/data --docs docs/assurance/vulnerabilities.md
         kokeb-docs check
         python3 tools/docs/check_figures.py

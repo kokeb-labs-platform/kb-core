@@ -9,6 +9,8 @@ import pathlib
 import sys
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 VULN = HERE.parent
@@ -85,6 +87,48 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn("FAILED", text)
         self.assertFalse(out.exists())
+
+    def unreachable(self, *flags, stored=None, exc=None):
+        """main() against a network that raises `exc`; returns the status, the text and the file."""
+        out = self.tmp / "v.json"
+        out.unlink(missing_ok=True)
+        if stored is not None:
+            out.write_text(stored, encoding="utf-8")
+        with mock.patch.object(scan, "remote_tag_commit", lambda repo, tag: "1" * 40), \
+             mock.patch.object(scan, "remote_latest_tag", lambda repo: "v0.1.0"), \
+             mock.patch.object(scan.time, "sleep"), \
+             mock.patch.object(scan.urllib.request, "urlopen", side_effect=exc or urllib.error.URLError("no route")), \
+             mock.patch.dict(scan.os.environ, {"GITHUB_ACTIONS": "true"}):
+            rc, text = run(scan, "--root", ROOT, "--out", out, *flags)
+        return rc, text, out
+
+    def test_unreachable_service_keeps_the_stored_data_when_asked(self):
+        stored = (ROOT / scan.DEFAULT_OUT).read_text(encoding="utf-8")
+        busy = urllib.error.HTTPError("https://x", 503, "busy", None, None)
+        for exc in (None, TimeoutError("slow"), busy):
+            rc, text, out = self.unreachable("--keep-if-unreachable", stored=stored, exc=exc)
+            self.assertEqual(rc, 0, text)
+            self.assertEqual(out.read_text(encoding="utf-8"), stored)
+            self.assertIn("::warning", text)
+            self.assertIn(json.loads(stored)["checked_at"], text)
+
+    def test_unreachable_service_fails_without_the_flag_or_without_valid_stored_data(self):
+        stored = (ROOT / scan.DEFAULT_OUT).read_text(encoding="utf-8")
+        for flags, data in (((), stored), (("--keep-if-unreachable",), None), (("--keep-if-unreachable",), "{}")):
+            rc, text, _ = self.unreachable(*flags, stored=data)
+            self.assertEqual(rc, 2, text)
+            self.assertIn("FAILED", text)
+
+    def test_a_refused_question_is_never_hidden(self):
+        stored = (ROOT / scan.DEFAULT_OUT).read_text(encoding="utf-8")
+        bad = urllib.error.HTTPError("https://x", 400, "bad request", None, None)
+        rc, text, _ = self.unreachable("--keep-if-unreachable", stored=stored, exc=bad)
+        self.assertEqual(rc, 2, text)
+
+    def test_unreachable_git_host(self):
+        with mock.patch.object(scan.subprocess, "run", side_effect=scan.subprocess.TimeoutExpired("git", 1)):
+            self.assertRaises(scan.Unreachable, scan.remote_tag_commit, "a/b", "v1.0.0")
+            self.assertRaises(scan.Unreachable, scan.remote_latest_tag, "a/b")
 
     def test_unknown_advisory_in_fixture_fails(self):
         fx = json.loads((FIX / "osv.json").read_text())
