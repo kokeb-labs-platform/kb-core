@@ -53,6 +53,9 @@ namespace kb::handlers::mcp9700 {
   case ::mcp9700::Error::NotInitialized:
     s = kb::Status::NotReady;
     break;
+  case ::mcp9700::Error::NoDevice:
+    s = kb::Status::NoDevice;
+    break;
   case ::mcp9700::Error::InvalidArgument:
     s = kb::Status::InvalidArgument;
     break;

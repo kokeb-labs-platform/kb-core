@@ -5,7 +5,7 @@
       "bus": [
         "spi"
       ],
-      "commit": "a1b977597782bde428df5cce1eaf763a6ef25dbb",
+      "commit": "9d28a241ec003017a4e4017a66c7df99b584cefd",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -14,7 +14,7 @@
       "name": "ads7952",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-ads7952",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -22,7 +22,7 @@
       "bus": [
         "spi"
       ],
-      "commit": "8ade1b1e83c496e743517bcd055407f6f2d48d0c",
+      "commit": "021ac502c9b1673221c57252f99cb94be8836aae",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -31,7 +31,7 @@
       "name": "ads9324",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-ads9324",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -40,7 +40,7 @@
         "uart",
         "modbus"
       ],
-      "commit": "51b9d0c9550598f48d555cef74ea02a8f2eebf93",
+      "commit": "dce84b489154fbbba90e270258e299a534cf51cf",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -49,7 +49,7 @@
       "name": "alicat_basis2",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-alicat-basis2",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -57,7 +57,7 @@
       "bus": [
         "spi"
       ],
-      "commit": "714970c08c73bbf80a37a7f821419b59edec4a7d",
+      "commit": "85bbef2c34f0766f919d3b864ae060696dae1807",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -66,7 +66,7 @@
       "name": "as5047u",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-as5047u",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -74,7 +74,7 @@
       "bus": [
         "spi"
       ],
-      "commit": "a9a2e61dd984fcdb2e78580eb15331a913ae0bda",
+      "commit": "8c8b12764c05fc26d96206f58ad37613b120f801",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -83,7 +83,7 @@
       "name": "at25040b",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-at25040b",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -92,7 +92,7 @@
         "i2c",
         "spi"
       ],
-      "commit": "eda3237c8fc72a745411282acf46b387c0205430",
+      "commit": "ac2da89c32a4a020319433881c307fd31c3d3a23",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -101,7 +101,7 @@
       "name": "bmp581",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-bmp581",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -111,7 +111,7 @@
         "spi",
         "uart"
       ],
-      "commit": "0d032fc8feb545b8f3959f803a625877406c7bea",
+      "commit": "f30e250afa673204ff1ff800ce6dcff89ac7635f",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -120,7 +120,7 @@
       "name": "bno08x",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-bno08x",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -128,7 +128,7 @@
       "bus": [
         "canopen"
       ],
-      "commit": "88c344eda4ee37162cd78edb36444fb44c727656",
+      "commit": "cb833fc848d19f3e253a3a64ce812e02d5ae5958",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -137,7 +137,7 @@
       "name": "canopen_client",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-canopen-client",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -145,7 +145,7 @@
       "bus": [
         "uart"
       ],
-      "commit": "137d802cf1a47d5a37c0dc9553f32b7390825498",
+      "commit": "b47122878bcdf1526e60f7414e401229aeb64bc0",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -154,7 +154,7 @@
       "name": "dynamixel",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-dynamixel",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -162,7 +162,7 @@
       "bus": [
         "uart"
       ],
-      "commit": "61218e3ebcb94066860a27b429b6928ed4524ac7",
+      "commit": "17db3416a4026ca6b0d275cf27a238e9be575425",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -171,7 +171,7 @@
       "name": "fdo2",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-fdo2",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -179,7 +179,7 @@
       "bus": [
         "spi"
       ],
-      "commit": "62260440dc5c53ccc6fd8b762cd76540ccaf7823",
+      "commit": "f34881b197695c3ebc83e48a5b013deb5b5ede81",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -188,7 +188,7 @@
       "name": "isf15acp4",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-isf15acp4",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -196,7 +196,7 @@
       "bus": [
         "spi"
       ],
-      "commit": "31a0c217dca108073e3a5369dcb6c8e3c00a7fb4",
+      "commit": "97ac973b62730d44d1b55571c93d3b863a0153c0",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -205,7 +205,7 @@
       "name": "max22200",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-max22200",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.2",
       "version": "0.1.0"
     },
     {
@@ -213,7 +213,7 @@
       "bus": [
         "adc"
       ],
-      "commit": "f435359e4ca126d5cf0f1ba97f84ec7d0b41e571",
+      "commit": "11dc652ed343c80b69d4fee4e2e7ea926584c815",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -222,7 +222,7 @@
       "name": "mcp9700",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-mcp9700",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -230,7 +230,7 @@
       "bus": [
         "adc"
       ],
-      "commit": "731831ed59bff27a755db3a0df48b882ac43caa0",
+      "commit": "66a8bc92b3caaacbf14e2a2ed684483868e9d717",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -239,7 +239,7 @@
       "name": "ntc_thermistor",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-ntc-thermistor",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -247,7 +247,7 @@
       "bus": [
         "i2c"
       ],
-      "commit": "ba554fcf9bfff462ea3e2d05e38f4e91753f1f97",
+      "commit": "a07dff59ed6d0c392c3cf3b3c8828c0e605d127c",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -256,7 +256,7 @@
       "name": "pca9685",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-pca9685",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.2",
       "version": "0.1.0"
     },
     {
@@ -264,7 +264,7 @@
       "bus": [
         "i2c"
       ],
-      "commit": "b9dabab24897cc5392c35e024e63fbc970fe7f19",
+      "commit": "9439852f611ffdfa7ea2d2228ca4b1d31a946626",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -273,7 +273,7 @@
       "name": "pcal9555",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-pcal9555",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.2",
       "version": "0.1.0"
     },
     {
@@ -281,7 +281,7 @@
       "bus": [
         "i2c"
       ],
-      "commit": "788f208317618a545100adf6ef6190be9dbd6145",
+      "commit": "d5d156f17676cb9bf2fd40f0e38ab9b10093651f",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -290,7 +290,7 @@
       "name": "pf1550",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-pf1550",
-      "tag": "v0.1.0-rc.4",
+      "tag": "v0.1.0-rc.5",
       "version": "0.1.0"
     },
     {
@@ -315,7 +315,7 @@
       "bus": [
         "i2c"
       ],
-      "commit": "d7b75124f4e722b089f26d87acad611cb19e6e73",
+      "commit": "3c7fcf279ebef839f527dbe310a6894137efe84e",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -324,7 +324,7 @@
       "name": "sfm_flow_meter",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-sfm-flow-meter",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -332,7 +332,7 @@
       "bus": [
         "spi"
       ],
-      "commit": "4a33db170d1059e0a321819bdebf82777f77eb7f",
+      "commit": "a52d5adf451b2e5b96b48ca48abeb8a3988a0cbd",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -341,7 +341,7 @@
       "name": "tle92466ed",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-tle92466ed",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -350,7 +350,7 @@
         "spi",
         "uart"
       ],
-      "commit": "9ef0483e64ffe1bb1d6744a063c7577b992a4e51",
+      "commit": "2d4c41089f62456ba9c19b4e03a9ef21cf34ab3f",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -359,7 +359,7 @@
       "name": "tmc5160",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-tmc5160",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     },
     {
@@ -368,7 +368,7 @@
         "spi",
         "uart"
       ],
-      "commit": "2ab090b6532f9aaf370fe0dffd8958097e25c34b",
+      "commit": "1e40642a1a9defc22d1f8c1c2c87ad318ccbe40b",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -377,7 +377,7 @@
       "name": "tmc9660",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-tmc9660",
-      "tag": "v0.1.0-rc.3",
+      "tag": "v0.1.0-rc.4",
       "version": "0.1.0"
     },
     {
@@ -385,7 +385,7 @@
       "bus": [
         "pio"
       ],
-      "commit": "2790be043fce5c620281aafa5b2bc2e0880af829",
+      "commit": "8627e1c3c0612a8d062b45f738743783891e781a",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -394,7 +394,7 @@
       "name": "ws2812_rmt",
       "peripheral": "rmt",
       "repo": "kokeb-labs-drivers/driver-ws2812-rmt",
-      "tag": "v0.1.0-rc.1",
+      "tag": "v0.1.0-rc.3",
       "version": "0.1.0"
     }
   ],
