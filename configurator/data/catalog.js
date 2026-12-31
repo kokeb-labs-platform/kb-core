@@ -1792,43 +1792,6 @@ globalThis.KB_CATALOG = {
   },
   {
    "capabilities": [],
-   "category": "other",
-   "chip": "MAX17262",
-   "figures": [],
-   "folder": "driver-max17262",
-   "i2c_addresses": null,
-   "licence": {
-    "copyright": "NOASSERTION",
-    "spdx": "NOASSERTION"
-   },
-   "name": "max17262",
-   "optional_pins": 0,
-   "package": null,
-   "pinned": null,
-   "repo": "kokeb-labs-drivers/driver-max17262",
-   "requires": {
-    "bus": [
-     "i2c"
-    ],
-    "kb_core_min": null,
-    "language": {
-     "standard": 20
-    },
-    "mcus": [
-     "any"
-    ],
-    "peripheral": null,
-    "rtos": []
-   },
-   "requires_owner": false,
-   "status": "unpublished",
-   "summary": "",
-   "tags": [],
-   "url": "https://github.com/kokeb-labs-drivers/driver-max17262.git",
-   "versions": []
-  },
-  {
-   "capabilities": [],
    "category": "motor",
    "chip": "MAX22200",
    "figures": [
@@ -4571,7 +4534,7 @@ globalThis.KB_CATALOG = {
    "io": 4,
    "memory": 1,
    "motor": 6,
-   "other": 2,
+   "other": 1,
    "radio": 0,
    "secure-element": 1,
    "sensor": 11
