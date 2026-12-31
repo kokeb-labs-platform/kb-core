@@ -10,15 +10,19 @@ toolchains of that ESP-IDF release, the compilers of the gates, the newest kb-co
 asked about by the commit of its pinned tag, so a release candidate and a moved tag are judged by the code that is
 actually pinned. What is not scanned is listed in the output (`not_scanned`), not left out silently.
 
+OSV holds only a part of the advisories of Mbed TLS, so a component of scope.json can name an upstream list to read as
+well (`advisory_list`; mbedtls_list.py). Its advisories are added to those of OSV, each once.
+
 A reviewed list (tools/vuln/reviewed.json, kb-vex/1) records advisories that were checked against their primary source
 and found fixed in the pinned version. An entry applies only while the scanned version of the component equals the
 entry's component_version; when the pin moves, the advisory is open again. Reviewed advisories stay in the output,
 with a `review`, and are counted apart from the open ones.
 
 Usage:
-  scan.py --out configurator/data/vulnerabilities.json     scan (network: api.osv.dev, git ls-remote) and write
-  scan.py --keep-if-unreachable                            the same, but keep the stored file and exit 0 when OSV or
-                                                           github.com cannot be reached (the docs build from main)
+  scan.py --out configurator/data/vulnerabilities.json     scan (network: api.osv.dev, github.com) and write
+  scan.py --keep-if-unreachable                            the same, but keep the stored file and exit 0 when OSV,
+                                                           github.com or an upstream list cannot be read (the
+                                                           docs build from main)
   scan.py --offline-fixture FILE --out FILE --date D       no network: answers come from the fixture (tests)
   scan.py --check [FILE]                                   only validate FILE against the schema and its own sums,
                                                            and that every pinned driver and ThreadX is in it
@@ -47,8 +51,9 @@ import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 
+import mbedtls_list  # noqa: E402  (this folder)
 from kb import sbom, semver  # noqa: E402  (tools/kb: the SOUP versions are written once, there)
 from kb.tests import minischema  # noqa: E402  (pure standard library; the same validator the tests use)
 
@@ -74,7 +79,7 @@ class ScanError(Exception):
 
 
 class Unreachable(ScanError):
-    """A service the scan asks (OSV, github.com) did not answer; nothing is known to be wrong with the pins."""
+    """A source of the scan (OSV, github.com, an upstream list) cannot be read; nothing is known to be wrong with the pins."""
 
 
 # --- components -------------------------------------------------------------------------------------------------
@@ -155,8 +160,7 @@ def scoped(root: pathlib.Path, idf_version: str, resolve, latest) -> list[dict]:
         version = ref if e["version"] == "latest release tag" else e["version"]
         c = {"name": e["name"], "kind": e["kind"], "version": version, "commit": commit,
              "purl": f"pkg:github/{e['repo']}@{urllib.parse.quote(ref, safe='')}"}
-        if "note" in e:
-            c["note"] = e["note"]
+        c.update({k: e[k] for k in ("note", "advisory_list") if k in e})
         out.append(c)
     return out
 
@@ -237,8 +241,17 @@ class Osv:
         return self._call(f"{self.base}/vulns/{vid}")
 
 
+def read_mbedtls() -> tuple[str, dict[str, str]]:
+    """(commit, file name -> text) of the advisory list of the Mbed TLS project."""
+    try:
+        return mbedtls_list.fetch()
+    except (mbedtls_list.Unreachable, mbedtls_list.ListError) as exc:
+        raise Unreachable(f"the {mbedtls_list.NAME} cannot be read: {exc}") from exc
+
+
 class Fixture:
-    """Answers from a file, for tests: {"resolve": {"owner/repo@tag": sha}, "pins": {path: sha}, "commits": {sha: [id]}, "vulns": {id: doc}}."""
+    """Answers from a file, for tests: {"resolve": {"owner/repo@tag": sha}, "pins": {path: sha}, "commits": {sha: [id]}, "vulns": {id: doc},
+    "mbedtls": {"commit": sha, "files": {name: text}}}."""
 
     def __init__(self, path: pathlib.Path):
         self.data = json.loads(path.read_text(encoding="utf-8"))
@@ -269,6 +282,12 @@ class Fixture:
             return self.data["vulns"][vid]
         except KeyError as exc:
             raise ScanError(f"fixture has no advisory {vid}") from exc
+
+    def mbedtls(self) -> tuple[str, dict[str, str]]:
+        try:
+            return self.data["mbedtls"]["commit"], self.data["mbedtls"]["files"]
+        except KeyError as exc:
+            raise ScanError("fixture has no Mbed TLS list") from exc
 
 
 # --- advisories -------------------------------------------------------------------------------------------------
@@ -329,6 +348,21 @@ def advisory(doc: dict) -> dict:
     return out
 
 
+RANK = ("unrated", "none", "low", "medium", "high", "critical")
+
+
+def merged(known: list[dict], upstream: list[dict], aliases: dict[str, set[str]]) -> list[dict]:
+    """OSV's advisories plus the upstream ones OSV does not have; for one in both, the higher severity stays."""
+    out = [dict(a) for a in known]
+    for u in upstream:
+        same = [a for a in out if u["id"] == a["id"] or u["id"] in aliases.get(a["id"], ())]
+        for a in same:
+            a["severity"] = max(a["severity"], u["severity"], key=RANK.index)
+        if not same:
+            out.append(dict(u))
+    return out
+
+
 # --- reviewed list ----------------------------------------------------------------------------------------------
 
 def load_reviewed(root: pathlib.Path) -> list[dict]:
@@ -367,22 +401,31 @@ def status_of(advs: list[dict]) -> str:
 # --- scan -------------------------------------------------------------------------------------------------------
 
 def scan(root: pathlib.Path, today: str, backend, resolve, pin=gitlink, reviewed: list[dict] | None = None,
-         latest=remote_latest_tag) -> dict:
+         latest=remote_latest_tag, *, mbedtls) -> dict:
     entries = load_reviewed(root) if reviewed is None else reviewed
     kb_version, comps = components(root, resolve=resolve, pin=pin, latest=latest)
     by_commit = backend.query_commits(sorted({c["commit"] for c in comps}))
     seen: dict[str, dict] = {}
+    aliases: dict[str, set[str]] = {}
     out = []
     for c in comps:
         advs = []
         for vid in by_commit.get(c["commit"], []):
             if vid not in seen:
-                seen[vid] = advisory(backend.vuln(vid))
-            a = dict(seen[vid])
+                doc = backend.vuln(vid)
+                seen[vid], aliases[vid] = advisory(doc), set(doc.get("aliases", []))
+            advs.append(dict(seen[vid]))
+        if c.pop("advisory_list", None):  # the schema allows one name: mbedtls
+            commit, files = mbedtls()
+            try:
+                advs = merged(advs, mbedtls_list.advisories(files, c["version"]), aliases)
+            except mbedtls_list.ListError as exc:
+                raise Unreachable(f"the {mbedtls_list.NAME} cannot be read: {exc}") from exc
+            c["upstream_list"] = {"name": mbedtls_list.NAME, "url": mbedtls_list.PAGE, "commit": commit, "read": len(files)}
+        for a in advs:
             rv = review_of(entries, c, a)
             if rv:
                 a["review"] = rv
-            advs.append(a)
         advs.sort(key=lambda a: a["id"])
         n_rev = sum(1 for a in advs if "review" in a)
         out.append({**c, "status": status_of(advs), "count": len(advs), "open": len(advs) - n_rev,
@@ -492,7 +535,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=pathlib.Path)
     ap.add_argument("--offline-fixture", type=pathlib.Path, help="answer from this file instead of the network")
     ap.add_argument("--keep-if-unreachable", action="store_true",
-                    help="when a service does not answer, keep the valid stored file, warn and exit 0")
+                    help="when a source cannot be read, keep the valid stored file, warn and exit 0")
     ap.add_argument("--date", help="UTC date to record (default: today)")
     ap.add_argument("--check", nargs="?", const=DEFAULT_OUT, metavar="FILE",
                     help="only validate FILE (default %(const)s): schema, sums, ordering")
@@ -512,10 +555,10 @@ def main(argv: list[str] | None = None) -> int:
         today = args.date or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
         if args.offline_fixture:
             backend = Fixture(args.offline_fixture)
-            resolve, pin, latest = backend.resolve, backend.pin, backend.latest
+            resolve, pin, latest, mbedtls = backend.resolve, backend.pin, backend.latest, backend.mbedtls
         else:
-            backend, resolve, pin, latest = Osv(), remote_tag_commit, gitlink, remote_latest_tag
-        doc = scan(args.root, today, backend, resolve, pin, latest=latest)
+            backend, resolve, pin, latest, mbedtls = Osv(), remote_tag_commit, gitlink, remote_latest_tag, read_mbedtls
+        doc = scan(args.root, today, backend, resolve, pin, latest=latest, mbedtls=mbedtls)
         errs = problems(doc, args.root)
         if errs:
             raise ScanError("the result is not valid: " + "; ".join(errs))

@@ -11,13 +11,13 @@ This is the review of the 18 advisories of issue #26 (scan of 2026-12-31), read 
 | --- | --- | --- | --- | --- |
 | python-devicetree | 13 | No: the affected files are not in this repository | Pin moved from Zephyr v4.5.0 to v4.5.1 | Closed |
 | cJSON (in ESP-IDF) | 5 | No call found. A product can be exposed through its own code | None: no release has the fixes | **Open** |
-| Mbed TLS (in ESP-IDF) | 2 in OSV, more upstream | Not reviewed one by one | None yet: ESP-IDF v5.5.7 has the newer version | **Open** |
+| Mbed TLS (in ESP-IDF) | 23, 2 of them in OSV | Not reviewed one by one | None yet: ESP-IDF v5.5.7 has the newer version | **Open** |
 
 The scan and the SBOMs now name ESP-IDF **v5.5.6**, the release of the container in `ci-exports.yml`. They said v5.5.
 `tools/vuln/idf_pin.py` fails when the two differ again. The change has two effects on the list of open advisories:
 
 - **The five cJSON advisories leave it, but they are not fixed.** This page keeps them as open.
-- **Two Mbed TLS advisories enter it.** They are not in issue #26.
+- **The Mbed TLS advisories enter it.** They are not in issue #26.
 
 No entry was added to `tools/vuln/reviewed.json`: no advisory here is patched in the version that is pinned, which is
 what the review rule asks for.
@@ -64,14 +64,26 @@ ESP-IDF v5.5.6 holds Mbed TLS 3.6.7. OSV lists two advisories for it, both fixed
 
 **The database shows only a part.** The [upstream list](https://mbed-tls.readthedocs.io/en/latest/security-advisories/)
 has 22 advisories of November 2026. 21 of them name 3.6.7 as affected; several are rated high and concern TLS. The scan
-also listed nothing for 3.6.3, the version in v5.5, which upstream names as affected too. So *none known* is not reliable
-for this component.
+also listed nothing for 3.6.3, the version in v5.5, which upstream names as affected too. **The scan therefore reads the
+upstream list as well since this review**, and finds 23 advisories that name 3.6.7: these 21 and two older ones.
 
-- **Fix:** ESP-IDF v5.5.7 (2026-12-16) holds Mbed TLS 3.6.8, which fixes 19 of the 21. For CVE-2026-115492 and
-  CVE-2026-116462 upstream gives only workarounds, in the configuration or the application.
+- **Fix:** ESP-IDF v5.5.7 (2026-12-16) holds Mbed TLS 3.6.8, which fixes 19 of the 23. The other four have
+  no fixed release and stay open; the next table has their workarounds.
 - **Use:** kb-core, port-esp32 and port-stm32 do not name Mbed TLS in their source. driver-se05x has an optional crypto
   port over its PSA interface, in the examples. A product that uses TLS or certificates of ESP-IDF is exposed as upstream
   describes.
+
+| Advisory without a fixed release | Affected part | Severity (upstream) | Workaround, as upstream says | State |
+| --- | --- | --- | --- | --- |
+| [CVE-2026-115492](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-aes-rom-tables/) | Software AES with its tables in flash: the time of the reads can leak the key | Medium | Keep `MBEDTLS_AES_ROM_TABLES` off, or use a hardware AES that is protected against this, or ChaCha20-Poly1305 | Open |
+| [CVE-2026-116462](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-crl-name-matching/) | A certificate revocation list is ignored when it spells the name of the CA differently | Medium | The CA name in the revocation list must have the same encoding as in the certificates | Open |
+| [CVE-2025-66442](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-03-compiler-induced-constant-time-violations/) | Padding checks that Clang with `select-optimize` makes depend on the data | Low | Build with the usual optimisation options only | Open |
+| [2020-09-3](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2020-09-3/) (no CVE) | TLS cipher suites with DHE-PSK can show the length of the key | Low | Treat the length of the pre-shared key as public, or use keys of one length | Open |
+
+Which of the first two applies to a product depends on its configuration and its certificates. For the
+first one, ESP-IDF defines `MBEDTLS_AES_ROM_TABLES` for every build (`components/mbedtls/port/include/mbedtls/esp_config.h`)
+and uses the hardware AES by default (`CONFIG_MBEDTLS_HARDWARE_AES`), so **a product must not turn the hardware AES off**.
+Whether the hardware AES itself is free of this effect was not checked.
 
 ## python-devicetree: 13 advisories, closed
 
@@ -105,6 +117,6 @@ for this component.
 
 - A link map of an ESP32 image, so it is not proven that the affected cJSON code is absent from an image.
 - Managed components from outside ESP-IDF.
-- The 21 Mbed TLS advisories one by one.
+- The Mbed TLS advisories that 3.6.8 fixes, one by one.
 - The ESP32 examples of this repository build with the moving branch `release/v5.5` (`app_config.yml`), not with a
   pinned release; `idf_pin.py` compares only the series there.

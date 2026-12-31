@@ -65,9 +65,12 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(by["esp-idf"]["commit"], "2" * 40)
         self.assertEqual(by["driver-ads7952"]["status"], "advisories open")
         self.assertEqual(doc["totals"]["components"], len(doc["components"]))
-        self.assertEqual(doc["totals"]["advisories"], 4)
-        self.assertEqual(doc["totals"]["with_advisories"], 3)
-        self.assertIn("3 with advisories", text)
+        self.assertEqual(doc["totals"]["advisories"], 5)
+        self.assertEqual(doc["totals"]["with_advisories"], 4)
+        self.assertIn("4 with advisories", text)
+        self.assertEqual([a["id"] for a in by["mbedtls"]["advisories"]], ["CVE-2099-0100"])
+        self.assertEqual(by["mbedtls"]["upstream_list"]["read"], 2)
+        self.assertEqual([c["name"] for c in doc["components"] if "upstream_list" in c], ["mbedtls"])
 
     def test_none_known_is_stated(self):
         rc, text, out = self.scan("clean.json")
@@ -179,7 +182,7 @@ def entry(vid, version=None, status="fixed_in_pinned_version", aliases=()):
 class ScopeTests(unittest.TestCase):
     def scan(self, fixture="clean.json"):
         fx = scan.Fixture(FIX / fixture)
-        return scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, latest=fx.latest)
+        return scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, latest=fx.latest, mbedtls=fx.mbedtls)
 
     def test_scope_file_is_valid(self):
         doc = scan.load_scope(ROOT)
@@ -242,7 +245,7 @@ SCHEMA_REL = "catalog/schemas/vuln-scope.schema.json"
 class ReviewedTests(unittest.TestCase):
     def scan(self, entries):
         fx = scan.Fixture(FIX / "osv.json")
-        return scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, reviewed=entries, latest=fx.latest)
+        return scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, reviewed=entries, latest=fx.latest, mbedtls=fx.mbedtls)
 
     def threadx(self, doc):
         return next(c for c in doc["components"] if c["name"] == "threadx")
@@ -282,7 +285,7 @@ class ReviewedTests(unittest.TestCase):
         self.assertEqual(by["CVE-2099-0001"]["review"]["reviewed"], "2026-11-21")
         self.assertNotIn("review", by["CVE-2099-0002"])
         self.assertEqual((tx["count"], tx["open"], tx["reviewed"], tx["status"]), (2, 1, 1, "advisories open"))
-        self.assertEqual((doc["totals"]["advisories"], doc["totals"]["open"], doc["totals"]["reviewed"]), (4, 3, 1))
+        self.assertEqual((doc["totals"]["advisories"], doc["totals"]["open"], doc["totals"]["reviewed"]), (5, 4, 1))
         self.assertEqual(doc["status"], "advisories open")
 
     def test_all_reviewed_and_alias_match(self):
@@ -293,7 +296,8 @@ class ReviewedTests(unittest.TestCase):
         self.assertEqual(doc["status"], "advisories open")  # the two drivers are still open
         only = scan.Fixture(FIX / "osv.json")
         only.data["commits"] = {only.data["pins"]["third_party/threadx"]: ["CVE-2099-0001", "CVE-2099-0002"]}
-        doc = scan.scan(ROOT, "2026-11-21", only, only.resolve, only.pin, latest=only.latest,
+        only.data["mbedtls"] = scan.Fixture(FIX / "clean.json").data["mbedtls"]
+        doc = scan.scan(ROOT, "2026-11-21", only, only.resolve, only.pin, latest=only.latest, mbedtls=only.mbedtls,
                         reviewed=[entry("CVE-2099-0001"), entry("CVE-2099-0002")])
         self.assertEqual(doc["status"], "reviewed: fixed in the pinned version")
         self.assertEqual(doc["totals"]["open"], 0)
@@ -304,13 +308,13 @@ class ReviewedTests(unittest.TestCase):
         self.assertTrue(all("review" not in a for a in tx["advisories"]))
         self.assertEqual((tx["open"], tx["reviewed"], tx["status"]), (2, 0, "advisories open"))
         other = scan.Fixture(FIX / "osv.json")
-        doc = scan.scan(ROOT, "2026-11-21", other, other.resolve, other.pin, latest=other.latest,
+        doc = scan.scan(ROOT, "2026-11-21", other, other.resolve, other.pin, latest=other.latest, mbedtls=other.mbedtls,
                         reviewed=[{**entry("CVE-2099-0001"), "component": "esp-idf"}])
         self.assertTrue(all("review" not in a for a in self.threadx(doc)["advisories"]))
 
     def test_none_known_only_without_advisories(self):
         fx = scan.Fixture(FIX / "clean.json")
-        doc = scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, reviewed=[entry("CVE-2099-0001")], latest=fx.latest)
+        doc = scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, reviewed=[entry("CVE-2099-0001")], latest=fx.latest, mbedtls=fx.mbedtls)
         self.assertEqual(doc["status"], "none known")
         self.assertEqual((doc["totals"]["open"], doc["totals"]["reviewed"]), (0, 0))
 

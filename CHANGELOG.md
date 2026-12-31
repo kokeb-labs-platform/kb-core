@@ -10,6 +10,9 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 - **A check that ESP-IDF has one version** (`tools/vuln/idf_pin.py`): the containers of the workflows, the SBOMs, the
   scan's scope list and the SOUP list. It runs with the scan's tests.
+- **The vulnerability scan also reads the Mbed TLS project's own advisory list** (`tools/vuln/mbedtls_list.py`). OSV
+  holds only a part of it: the scan now lists 23 open advisories for Mbed TLS 3.6.7 instead of 2. The data has the new
+  optional field `upstream_list`. The scan fails when the list cannot be read; a docs build from main keeps its data.
 
 ### Changed
 

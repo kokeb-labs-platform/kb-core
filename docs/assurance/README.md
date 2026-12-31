@@ -8,7 +8,7 @@ need if it later qualifies a component, written as the parts land:
 | Record | File |
 | --- | --- |
 | SOUP list (FreeRTOS, ESP-IDF, toolchains): version, purpose, known anomalies | [soup.md](soup.md) |
-| Known vulnerabilities of the pinned components, checked by a scan (OSV) | [vulnerabilities.md](vulnerabilities.md) |
+| Known vulnerabilities of the pinned components, checked by a scan (OSV and the Mbed TLS list) | [vulnerabilities.md](vulnerabilities.md) |
 | Review of the advisories open on 2026-12-31 | [advisory-review-2026-12-31.md](advisory-review-2026-12-31.md) |
 | How to verify a release: checksums, build provenance, SBOM, OpenVEX | [verify-release.md](verify-release.md) |
 | MISRA C++:2023 compliance matrix | `misra-matrix.md` (with the first source) |

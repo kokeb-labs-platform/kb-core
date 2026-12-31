@@ -124,7 +124,7 @@ checks, and a one-line summary in a live region says what changed.
 - **Known vulnerabilities.** The scan ([Vulnerability data](#vulnerability-data)) for the selected components
   only: kb-core, the port, each driver at its pinned tag, the RTOS and, on ESP32, ESP-IDF. A status chip and
   "checked <date>"; **none known** is shown plainly, but only for components the data holds. A component it does not
-  hold (or holds at another version) is listed as *not scanned*; advisory ids link to their OSV pages. The chip counts
+  hold (or holds at another version) is listed as *not scanned*; advisory ids link to their OSV or upstream pages. The chip counts
   only **open** advisories ("2 open, 8 reviewed"; "0 open, 8 reviewed" when every advisory is reviewed). A reviewed
   advisory is listed in a folded block per component as *fixed in the pinned version*, with the reason (also as a
   tooltip) and a link to the primary source. Data more than 10 days older than today's date in the browser (UTC) gets
@@ -182,7 +182,9 @@ come from a scan job, not from the page. `.github/workflows/ci-vulnerabilities.y
 (`weekly-vulnerabilities.yml`) and on a push to main that changes the scan or its reviewed list.
 `tools/vuln/scan.py` asks the [OSV](https://osv.dev) database about the commit of each pin and writes
 `configurator/data/vulnerabilities.json` (schema `kb-vulns/1`: the UTC date checked, the source, the scanner, and per
-component its version, package URL, status, open and reviewed counts and advisories). `tools/vuln/collect.py`
+component its version, package URL, status, open and reviewed counts and advisories). For Mbed TLS it also reads the
+[project's own list](https://mbed-tls.readthedocs.io/en/latest/security-advisories/), because OSV holds only a part of
+it; the data names the revision of that list (`upstream_list`), and an advisory found only there links to its page. `tools/vuln/collect.py`
 renders that file as `vulnerabilities.js`, which the page reads like the evidence data (it has a strict
 content-security policy and no network access), and as the page
 [Known vulnerabilities](assurance/vulnerabilities.md). The scan run rebuilds and
@@ -198,8 +200,8 @@ then shows the older date, and the 10-day rule below applies. A release tag buil
 - When the database lists an advisory for a pin that no reviewed entry covers (an **open** advisory), the job opens one
   issue, "Known vulnerabilities in pinned components", or updates it when the list changes. Reviewed advisories are
   only listed in a folded note of that issue, never alone. It never opens a pull request.
-- When the scan itself fails (the database or the network is unreachable, an answer cannot be read, a pin cannot be
-  resolved) the scan job fails, so a broken check is never mistaken for a clean one.
+- When the scan itself fails (the database, the Mbed TLS list or the network is unreachable, an answer cannot be
+  read, a pin cannot be resolved) the scan job fails, so a broken check is never mistaken for a clean one.
 - The 10-day rule: data whose checked-at date is more than 10 days before the day the page is opened is shown as out
   of date: "Scan out of date" in a neutral colour takes the place of "none known", and open advisories stay listed. The
   Markdown page says the same when it is built from data that old. A skipped or failing week

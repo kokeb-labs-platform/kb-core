@@ -73,6 +73,11 @@ def render_docs(doc: dict, today: str) -> str:
         "by the code that is pinned. A scan workflow repeats it, rebuilds this page and the configurator's data, "
         "and opens an issue when an advisory appears; it commits nothing. If the data is more than "
         f"{doc['stale_after_days']} days old the configurator and this page say so.") + [""]
+    listed = [c for c in doc["components"] if "upstream_list" in c]
+    for c in listed:
+        u = c["upstream_list"]
+        out += _wrap(f"For `{c['name']}` the scan also reads the project's own list, [{u['name']}]({u['url']}) "
+                     f"({u['read']} advisories, revision `{u['commit'][:12]}`), because OSV holds only a part of it.") + [""]
     if stale and not t["open"]:
         out += [f"**Scan out of date.** On {doc['checked_at']} it listed no open advisory.", ""]
     elif t["advisories"] == 0:
@@ -81,7 +86,7 @@ def render_docs(doc: dict, today: str) -> str:
         out += _wrap(f"**{t['open']} open, {t['reviewed']} reviewed** of {t['advisories']} "
                      f"advisor{'y' if t['advisories'] == 1 else 'ies'} for {t['with_advisories']} of the "
                      f"{t['components']} pinned components" + ("." if stale else "; **none known** for the others.")) + [""]
-    out += _wrap("An advisory means the database lists the pinned commit as affected. It is not a verdict on whether "
+    out += _wrap("An advisory means the database lists the pinned commit, or the project's own list the pinned version, as affected. It is not a verdict on whether "
                  "kb-core or a product built from it is exposed: read the advisory, then decide, and record the "
                  "decision in the [SOUP list](soup.md).")
     if t["reviewed"]:

@@ -15,6 +15,13 @@
   "kokeb-labs-drivers/port-esp32": "v0.1.0-rc.1",
   "kokeb-labs-platform/kb-core": "v0.1.0-rc.2"
  },
+ "mbedtls": {
+  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "files": {
+   "mbedtls-security-advisory-2099-01-old.md": "# Fixture: old branch only\n\n**Title** | Fixture: old branch only\n--- | ---\n**CVE** | N/A\n**Date** | 1 January 2099\n**Affects** | All versions of Mbed TLS up to 1.2.3\n**Not affected** | None\n**Severity** | LOW\n\n## Resolution\n\nNone.\n",
+   "mbedtls-security-advisory-2099-02-open.md": "# Fixture: `every` 3.x version\n\n**Title** | Fixture: `every` 3.x version\n--- | ---\n**CVE** | CVE-2099-0100\n**Date** | 1 January 2099\n**Affects** | Mbed TLS 3.0.0 through 3.99.0\n**Not affected** | None\n**Severity** | HIGH\n\n## Resolution\n\nNone.\n"
+  }
+ },
  "pins": {
   "third_party/threadx": "1111111111111111111111111111111111111111"
  },
