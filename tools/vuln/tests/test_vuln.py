@@ -413,7 +413,9 @@ class CollectTests(unittest.TestCase):
             site = pathlib.Path(t)
             (site / "vulnerabilities.json").write_text((DATA / "vulnerabilities.json").read_text())
             page = site / "page.md"
-            self.assertEqual(run(collect, "--site", site, "--docs", page)[0], 0)
+            # --check judges the page as of the day of the scan, so write it for that day: no result may depend on the clock
+            day = json.loads((DATA / "vulnerabilities.json").read_text())["checked_at"]
+            self.assertEqual(run(collect, "--site", site, "--docs", page, "--today", day)[0], 0)
             self.assertEqual(run(collect, "--site", site, "--docs", page, "--check")[0], 0)
             (site / "vulnerabilities.js").write_text("// edited\n")
             self.assertEqual(run(collect, "--site", site, "--docs", page, "--check")[0], 1)
