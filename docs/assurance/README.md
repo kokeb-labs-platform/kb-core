@@ -9,6 +9,7 @@ need if it later qualifies a component, written as the parts land:
 | --- | --- |
 | SOUP list (FreeRTOS, ESP-IDF, toolchains): version, purpose, known anomalies | [soup.md](soup.md) |
 | Known vulnerabilities of the pinned components, checked by a scan (OSV) | [vulnerabilities.md](vulnerabilities.md) |
+| Review of the advisories open on 2026-12-31 | [advisory-review-2026-12-31.md](advisory-review-2026-12-31.md) |
 | How to verify a release: checksums, build provenance, SBOM, OpenVEX | [verify-release.md](verify-release.md) |
 | MISRA C++:2023 compliance matrix | `misra-matrix.md` (with the first source) |
 | Requirement to test traceability, per part | `traceability-<part>.md` (with the first source) |
@@ -21,8 +22,9 @@ Design: [Assurance](../design/assurance.md). What the checks do not cover yet is
 [Testing and CI](../testing.md#not-covered-yet).
 
 The [test evidence](evidence.md) page records one release at the time of its tag. The known-vulnerability line of a
-release is as scanned then; the current state is the [vulnerabilities](vulnerabilities.md) page (checked 2026-12-20:
-5 open and 8 reviewed advisories, all of the open ones on `cjson`) and the open issue "Known vulnerabilities in pinned
+release is as scanned then; the current state is the [vulnerabilities](vulnerabilities.md) page (checked 2026-12-31:
+2 open and 8 reviewed advisories, the open ones on `mbedtls`; five more on `cjson` are open but not in the database's
+answer, see the review) and the open issue "Known vulnerabilities in pinned
 components" (#26).
 
 ## Per-driver evidence (planned)
