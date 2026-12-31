@@ -28,7 +28,7 @@ binding's stops change, and the documentation and configurator use the new brand
   `kb::Status::NoDevice` with the detail `mcp9700::Error::NoDevice` (before: `Fault` with `DeviceIdMismatch`).
   Code that tests for `Fault` here must test for `NoDevice`.
 - **Documentation and configurator use the new brand**: black, gold and ivory. `configurator/tools/build_catalog.py`
-  draws the chip figures in the brand of the site instead of copying them.
+  draws the chip figures in the brand of the site instead of copying them. The page uses IBM Plex from its own files, and `offline.html` holds them inside.
 - **CI: MC/DC is enforced** with a floor of 96 % (`ci-quality.yml`; measured 96.1 %). It was report only.
 - **canopen: `DeviceNode` refuses a temporary `OdBinding`** at compile time. The node keeps a reference to the binding
   and reads it at every start, so a temporary one dangled.

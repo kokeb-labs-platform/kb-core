@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Pick an MCU, an RTOS and chip drivers, and download a pinned, repeatable kb-core project with its SBOM and evidence.">
 <meta name="color-scheme" content="light dark">
 <title>kb configurator</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="modulepreload" href="resolver.mjs" integrity="sha384-oLKuoE5QDk1v0Beh8YQIuU9yEfZSNa+WhiJGLUiDn7hDPvjapQ3WzXP4vKTM4bWS">
-<link rel="stylesheet" href="css/app.css" integrity="sha384-iPA4NkB5Yju6/xAQo8t93TxyAohilYcCG3/MK0GkjmdD12+9IGrJrZDcyjxK4jUm">
+<link rel="stylesheet" href="css/fonts.css" integrity="sha384-1yLD4nOdk3dccbGv27zIOCDpWLLUKRU4PKpPY2F5YAHiPZvAnbkFBl3baOc15svc">
+<link rel="stylesheet" href="css/app.css" integrity="sha384-pMtDNy5ZfHNRb/nnmwwrbl3TpfHKBTDYlpCqPz0QUoyiK0kJz0ZUHVuwkCCcak3O">
 </head>
 <body class="booting">
 <a class="skip" href="#main">Skip to the configurator</a>
@@ -196,7 +197,7 @@ catalogue it reads is <a href="data/catalog.json">data/catalog.json</a>.</p></no
 </footer>
 
 <script src="vendor/fflate-0.8.2/fflate.umd.js" integrity="sha384-DT0Ls0mO7JmjTnT+oBuMhEJzYJO1zUqzuuMXNdnOmOQRIpN2BgSjvBV/j50NngIT"></script>
-<script src="data/catalog.js" integrity="sha384-OrYg9LbUO7m6uDDzuXWM1FsFwQMV/4l0ytbJXIebmUxqzTdU4nl4q9LKCuc1C60w"></script>
+<script src="data/catalog.js" integrity="sha384-+9XrA+jKP1aM0pq15pgvKzIefe4rDdOtS//uqfNyZY4IEy1Q3mrJYwevFgPhaGCs"></script>
 <script src="js/core.js" integrity="sha384-w90ycptWLHSy39vTbREpkFzJL/XHhRYhRUMOJiuptwKUQVWagUynVy4NblwC3TFy"></script>
 <script src="js/resolver.js" integrity="sha384-IXgZ1EoqJZ55co37pFfSWfK3u3XsbWS5pkz9lxQx2tl05Pe7rlLfVQVvg3fckQ7v"></script>
 <script src="js/generate.js" integrity="sha384-1w5YZT6vuQLS3wiZ8KvKwR/jrvzWdgAaRhWiNydwm/C56Ov5xOeJD11BGD0FRbB1"></script>

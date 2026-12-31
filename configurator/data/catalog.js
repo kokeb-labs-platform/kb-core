@@ -3344,6 +3344,37 @@ globalThis.KB_CATALOG = {
       "spi",
       "uart"
      ],
+     "commit": "b5b86ef71b184b922f5cc28b351fade8d4dbf539",
+     "date": "2026-12-31T22:41:39Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.5",
+     "version": "0.1.0-rc.5"
+    },
+    {
+     "bus": [
+      "spi",
+      "uart"
+     ],
      "commit": "1e40642a1a9defc22d1f8c1c2c87ad318ccbe40b",
      "date": "2026-12-31T02:30:50Z",
      "kb_core_min": null,
@@ -4528,7 +4559,7 @@ globalThis.KB_CATALOG = {
   }
  ],
  "schema": 1,
- "source_date": "2026-12-31T12:42:02Z",
+ "source_date": "2026-12-31T22:41:39Z",
  "tag_index": {
   "categories": {
    "io": 4,
