@@ -3,29 +3,31 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f6f7f9, #0e1116);
-  --surface: light-dark(#ffffff, #161b22);
-  --surface-2: light-dark(#f0f2f5, #1d232c);
-  --fg: light-dark(#16191f, #e8ecf1);
-  --muted: light-dark(#535c69, #a3adba);
-  --line: light-dark(#d5dae1, #2d3540);
-  --line-strong: light-dark(#aab3bf, #4a5563);
-  --accent: light-dark(#0b57d0, #8ab4f8);
-  --accent-fg: light-dark(#ffffff, #0e1116);
-  --accent-soft: light-dark(#e5edfb, #1c2b44);
-  --ok: light-dark(#146c2e, #7fd394);
-  --ok-soft: light-dark(#e3f2e6, #15291b);
-  --warn: light-dark(#8a5100, #f2c063);
-  --warn-soft: light-dark(#fdf0d8, #2e2412);
-  --err: light-dark(#b3261e, #ff9d94);
-  --err-soft: light-dark(#fbe7e5, #3a1714);
-  --info: light-dark(#3d4a5c, #c2ccd8);
-  --info-soft: light-dark(#e9edf2, #202833);
-  --rc: light-dark(#6d3fc0, #c9a7ff);
-  --rc-soft: light-dark(#efe8fb, #2a1f3d);
-  --code-bg: light-dark(#f3f5f8, #10151c);
+  --bg: light-dark(#f7f6f2, #0b0b0c);
+  --surface: light-dark(#ffffff, #16171a);
+  --surface-2: light-dark(#f2f1ec, #232321);
+  --fg: light-dark(#0b0b0c, #f7f6f2);
+  --muted: light-dark(#4d4c4a, #b4b3af);
+  --line: light-dark(#d6d5d1, #33332f);
+  --line-strong: light-dark(#85847f, #75746f);
+  --accent: light-dark(#7e5c12, #f0cb6e);
+  --accent-fg: light-dark(#ffffff, #0b0b0c);
+  --fill: #e8b84a;     /* gold with black text: main buttons and step numbers, both themes */
+  --fill-fg: #0b0b0c;
+  --accent-soft: light-dark(#fbf1d9, #2a2416);
+  --ok: light-dark(#1f7a45, #5bc98a);
+  --ok-soft: light-dark(#e8f5ed, #12291c);
+  --warn: light-dark(#a04c0c, #f0944d);
+  --warn-soft: light-dark(#fdf0e6, #301e10);
+  --err: light-dark(#b42318, #f97066);
+  --err-soft: light-dark(#fdecea, #341a18);
+  --info: light-dark(#33332f, #d6d5d1);
+  --info-soft: light-dark(#f2f1ec, #232321);
+  --rc: light-dark(#7a3fc0, #c49ae6);
+  --rc-soft: light-dark(#f3ecfb, #261a33);
+  --code-bg: light-dark(#f7f6f2, #1a1a19);
   --shadow: 0 1px 2px light-dark(rgb(16 24 40 / 6%), rgb(0 0 0 / 40%)), 0 1px 3px light-dark(rgb(16 24 40 / 10%), transparent);
-  --focus: 0 0 0 3px light-dark(#fff, #0e1116), 0 0 0 5px var(--accent);
+  --focus: 0 0 0 3px light-dark(#fff, #0b0b0c), 0 0 0 5px var(--accent);
   --radius: 10px;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 }
@@ -82,7 +84,7 @@ button {
 }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { cursor: not-allowed; opacity: 0.55; }
-button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+button.primary { background: var(--fill); color: var(--fill-fg); border-color: var(--fill); font-weight: 600; }
 button.primary:hover:not(:disabled) { filter: brightness(1.08); }
 button.ghost { border-color: transparent; background: transparent; }
 
@@ -114,7 +116,7 @@ label { font-weight: 600; font-size: 0.9rem; }
 .panel .note { margin: 12px 0 0; }
 .num {
   display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-  background: var(--accent); color: var(--accent-fg); font-size: 0.85rem; font-weight: 700;
+  background: var(--fill); color: var(--fill-fg); font-size: 0.85rem; font-weight: 700;
 }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 16px;
@@ -180,7 +182,7 @@ a.badge:hover { text-decoration: underline; }
 .card .summary { margin: 0; font-size: 0.88rem; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tags { align-items: flex-start; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .tags li { line-height: 1.5; }
-.card .add[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.card .add[aria-pressed="true"] { background: var(--fill); color: var(--fill-fg); border-color: var(--fill); }
 
 .toolbar .field { flex: 0 1 auto; }
 .toolbar .field.grow { flex: 1 1 220px; }
@@ -226,7 +228,7 @@ table.list .sort-head { padding: 2px 6px; min-height: 28px; font-weight: 600; co
 table.list td.purpose { max-width: 28rem; }
 table.list tr[data-selected="true"] { background: var(--accent-soft); }
 table.list .add { min-width: 5.5rem; }
-.add[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.add[aria-pressed="true"] { background: var(--fill); color: var(--fill-fg); border-color: var(--fill); }
 
 details.advanced > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 details.advanced > summary::-webkit-details-marker { display: none; }

@@ -9,8 +9,8 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 ## [0.1.0-rc.6] - 2026-12-31
 
 The sixth release candidate: every driver but se05x moves to a newer release candidate. `kb dt` reads capabilities,
-memory and partitions from the devicetree, `kb::canopen` gains a device node over CANopenNode, and the tmc9660
-binding's stops change. APIs may still change before 0.1.0.
+memory and partitions from the devicetree, `kb::canopen` gains a device node over CANopenNode, the tmc9660
+binding's stops change, and the documentation and configurator use the new brand. APIs may still change before 0.1.0.
 
 ### Changed
 
@@ -27,6 +27,8 @@ binding's stops change. APIs may still change before 0.1.0.
 - **mcp9700 binding: absent sensor.** A start that finds no plausible, stable output now returns
   `kb::Status::NoDevice` with the detail `mcp9700::Error::NoDevice` (before: `Fault` with `DeviceIdMismatch`).
   Code that tests for `Fault` here must test for `NoDevice`.
+- **Documentation and configurator use the new brand**: black, gold and ivory. `configurator/tools/build_catalog.py`
+  draws the chip figures in the brand of the site instead of copying them.
 - **CI: MC/DC is enforced** with a floor of 96 % (`ci-quality.yml`; measured 96.1 %). It was report only.
 - **canopen: `DeviceNode` refuses a temporary `OdBinding`** at compile time. The node keeps a reference to the binding
   and reads it at every start, so a temporary one dangled.
