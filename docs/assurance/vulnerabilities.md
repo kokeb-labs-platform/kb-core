@@ -83,10 +83,11 @@ Notes on what was asked about:
 - `gcc-arm-none-eabi`: Arm builds this GCC from its own sources; the upstream tag of the same version is scanned.
 - `gcc-esp-elf`: Espressif builds this GCC from its own fork; the upstream tag of the same version is scanned.
 - `kb-core`: Its own released code, so a security advisory published for kb-core is seen by the scan.
-- `mbedtls`: ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned. OSV lists only a part: of
-  the 22 upstream advisories of 2026-11, 21 name 3.6.7 as affected, and OSV reports two of them. Read the upstream
-  list (<https://mbed-tls.readthedocs.io/en/latest/security-advisories/>) for this component. ESP-IDF v5.5.7 ships
-  3.6.8, which fixes 19 of them; for the other two upstream gives only workarounds.
+- `mbedtls`: The list for this component is not complete: at least the advisories shown apply, and more are likely.
+  ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned. OSV lists only a part: of the 22
+  upstream advisories of 2026-11, 21 name 3.6.7 as affected, and OSV reports two of them. Read the upstream list
+  (<https://mbed-tls.readthedocs.io/en/latest/security-advisories/>) for this component. ESP-IDF v5.5.7 ships 3.6.8,
+  which fixes 19 of them; for the other two upstream gives only workarounds.
 - `python-devicetree`: Five host-side Python files of the Zephyr repository, vendored unmodified; the kb tool reads
   board trees with them. They never reach a firmware image. OSV knows only the whole Zephyr repository, so advisories
   for the Zephyr kernel, drivers and subsystems appear here too.

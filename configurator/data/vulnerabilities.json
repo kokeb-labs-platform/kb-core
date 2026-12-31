@@ -412,7 +412,7 @@
    "count": 2,
    "kind": "sdk-library",
    "name": "mbedtls",
-   "note": "ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned. OSV lists only a part: of the 22 upstream advisories of 2026-11, 21 name 3.6.7 as affected, and OSV reports two of them. Read the upstream list (<https://mbed-tls.readthedocs.io/en/latest/security-advisories/>) for this component. ESP-IDF v5.5.7 ships 3.6.8, which fixes 19 of them; for the other two upstream gives only workarounds.",
+   "note": "The list for this component is not complete: at least the advisories shown apply, and more are likely. ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned. OSV lists only a part: of the 22 upstream advisories of 2026-11, 21 name 3.6.7 as affected, and OSV reports two of them. Read the upstream list (<https://mbed-tls.readthedocs.io/en/latest/security-advisories/>) for this component. ESP-IDF v5.5.7 ships 3.6.8, which fixes 19 of them; for the other two upstream gives only workarounds.",
    "open": 2,
    "purl": "pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.7",
    "reviewed": 0,
