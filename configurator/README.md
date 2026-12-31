@@ -21,11 +21,12 @@ every script and the stylesheet pinned by a Subresource Integrity hash.
 | `js/generate.js` | `kb-image.yml`, CycloneDX 1.6 and SPDX 2.3 SBOMs (SOUP, `kb:osv`), licence and status reports, the ZIP; the lock, CMake files and `kb-fetch.sh` come from `resolver.mjs` |
 | `js/state.js` | The selection in the URL hash (catalogue identifiers only) |
 | `js/project.js` | *Open an existing project*: reads a picked `kb-image.yml` (YAML subset parser) and lock locally, makes the selection |
-| `js/ui.js`, `js/boot.mjs`, `css/app.css` | The page |
+| `js/ui.js`, `js/boot.mjs`, `css/app.css`, `css/fonts.css` | The page |
 | `data/platforms.json` | Input: MCU families, targets with bus counts, boards, RTOS backends, bus kinds, binding facts |
 | `data/catalog.json`, `data/catalog.js` | The site catalogue (generated: `tools/build_catalog.py`); `catalog.js` is the same JSON for `file://` |
 | `assets/figures/<driver>/` | Chip figures (pinout, outline, block diagram, light and dark) from each driver's tag, drawn in the brand of this site |
 | `vendor/fflate-0.8.2/` | The ZIP library, MIT, pinned and integrity-checked (see its README) |
+| `vendor/ibm-plex-subset/` | The fonts, a Latin subset of IBM Plex Sans and Mono, OFL-1.1 (see its README) |
 | `schemas-draft/` | Draft schemas of the site catalogue, the selection and the site vectors |
 | `tests/` | `node --test` suites and the site vectors; `tools/headless_check.mjs` drives Chrome |
 
@@ -33,6 +34,7 @@ every script and the stylesheet pinned by a Subresource Integrity hash.
 
 ```bash
 python3 tools/build_catalog.py --online --include-head   # regenerate the catalogue (gh signed in for --online)
+python3 tools/subset_fonts.py TTF_FOLDER                 # only when the fonts change (needs fonttools, brotli)
 python3 tools/sri.py --write                             # after changing any script, the CSS or the catalogue
 python3 tools/bundle_offline.py                          # then regenerate offline.html
 node --test tests/*.test.mjs                             # unit tests, vectors, static page checks
