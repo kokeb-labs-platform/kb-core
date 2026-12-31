@@ -201,7 +201,8 @@ then shows the older date, and the 10-day rule below applies. A release tag buil
 - When the scan itself fails (the database or the network is unreachable, an answer cannot be read, a pin cannot be
   resolved) the scan job fails, so a broken check is never mistaken for a clean one.
 - The 10-day rule: data whose checked-at date is more than 10 days before the day the page is opened is shown as out
-  of date, and the Markdown page says the same when it is built from data that old. A skipped or failing week
+  of date: "Scan out of date" in a neutral colour takes the place of "none known", and open advisories stay listed. The
+  Markdown page says the same when it is built from data that old. A skipped or failing week
   therefore shows within days.
 
 ### The reviewed list

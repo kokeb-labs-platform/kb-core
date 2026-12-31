@@ -33,6 +33,14 @@ def run(module, *argv):
     return rc, out.getvalue()
 
 
+def clean_doc() -> dict:
+    """A scan without any advisory."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "v.json"
+        run(scan, "--root", ROOT, "--offline-fixture", FIX / "clean.json", "--out", out, "--date", "2026-11-21")
+        return json.loads(out.read_text(encoding="utf-8"))
+
+
 class ScanTests(unittest.TestCase):
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp())
@@ -450,6 +458,12 @@ class CollectTests(unittest.TestCase):
         self.assertNotIn("This data is", collect.render_docs(doc, fresh))
         page = collect.render_docs(doc, old)
         self.assertIn("This data is 11 days old", page)
+        for data in (doc, clean_doc()):
+            shown = collect.render_docs(data, (collect.datetime.date.fromisoformat(data["checked_at"])
+                                               + collect.datetime.timedelta(days=11)).isoformat())
+            self.assertNotIn("none known", shown.lower())
+            self.assertIn("scan out of date", shown.lower())
+            self.assertNotIn("\n\n\n", shown)
         self.assertTrue(all(len(x) <= 120 for x in page.splitlines() if not x.startswith("|")))
 
     def test_check_detects_stale_outputs(self):

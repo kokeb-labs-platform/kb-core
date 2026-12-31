@@ -10,6 +10,8 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 - **Docs: a normal build from main no longer shows the older vulnerability snapshot.** It scans again before the build
   (`scan.py --keep-if-unreachable`); if the scan service does not answer, it keeps the stored data and publishes.
+- **A scan older than 10 days is never shown as a good result.** The configurator and the page of known vulnerabilities
+  say "scan out of date" in a neutral colour instead of "none known"; open advisories stay listed.
 
 ## [0.1.0-rc.6] - 2026-12-31
 
