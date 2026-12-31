@@ -6,6 +6,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+### Fixed
+
+- **Docs: a normal build from main no longer shows the older vulnerability snapshot.** It scans again before the build
+  (`scan.py --keep-if-unreachable`); if the scan service does not answer, it keeps the stored data and publishes.
+
 ## [0.1.0-rc.6] - 2026-12-31
 
 The sixth release candidate: every driver but se05x moves to a newer release candidate. `kb dt` reads capabilities,

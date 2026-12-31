@@ -17,6 +17,8 @@ with a `review`, and are counted apart from the open ones.
 
 Usage:
   scan.py --out configurator/data/vulnerabilities.json     scan (network: api.osv.dev, git ls-remote) and write
+  scan.py --keep-if-unreachable                            the same, but keep the stored file and exit 0 when OSV or
+                                                           github.com cannot be reached (the docs build from main)
   scan.py --offline-fixture FILE --out FILE --date D       no network: answers come from the fixture (tests)
   scan.py --check [FILE]                                   only validate FILE against the schema and its own sums,
                                                            and that every pinned driver and ThreadX is in it
@@ -71,6 +73,10 @@ class ScanError(Exception):
     pass
 
 
+class Unreachable(ScanError):
+    """A service the scan asks (OSV, github.com) did not answer; nothing is known to be wrong with the pins."""
+
+
 # --- components -------------------------------------------------------------------------------------------------
 
 def gitlink(root: pathlib.Path, path: str) -> str:
@@ -92,7 +98,7 @@ def remote_tag_commit(repo: str, tag: str) -> str:
                               f"refs/tags/{tag}^{{}}"], capture_output=True, text=True, check=True,
                              timeout=120).stdout.split("\n")
     except (OSError, subprocess.SubprocessError) as exc:
-        raise ScanError(f"cannot resolve {repo} {tag}: {exc}") from exc
+        raise Unreachable(f"cannot resolve {repo} {tag}: {exc}") from exc
     refs = {}
     for line in out:
         if line.strip():
@@ -110,7 +116,7 @@ def remote_latest_tag(repo: str) -> str:
         out = subprocess.run(["git", "ls-remote", "--tags", f"https://github.com/{repo}", "refs/tags/v*"],
                              capture_output=True, text=True, check=True, timeout=120).stdout.split("\n")
     except (OSError, subprocess.SubprocessError) as exc:
-        raise ScanError(f"cannot list the tags of {repo}: {exc}") from exc
+        raise Unreachable(f"cannot list the tags of {repo}: {exc}") from exc
     tags = {line.split()[1][len("refs/tags/"):] for line in out if line.strip() and not line.endswith("^{}")}
     tags = {t for t in tags if semver.is_tag(t)}
     if not tags:
@@ -198,11 +204,11 @@ class Osv:
             except urllib.error.HTTPError as exc:
                 last = exc
                 if exc.code < 500 and exc.code != 429:
-                    break
+                    raise ScanError(f"OSV {url}: {exc}") from exc
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
                 last = exc
             time.sleep(2 ** attempt)
-        raise ScanError(f"OSV {url}: {last}")
+        raise Unreachable(f"OSV {url}: {last}")
 
     def query_commits(self, commits: list[str]) -> dict[str, list[str]]:
         """commit -> advisory ids, following OSV's paging."""
@@ -457,11 +463,36 @@ def drift(doc: dict, root: pathlib.Path = ROOT) -> list[str]:
     return [f"{name} is pinned ({src}) but is not scanned" for name, src in sorted(want.items()) if name not in have]
 
 
+def failed(reason: object) -> int:
+    print(f"scan: FAILED: {reason}")
+    return 2
+
+
+def kept(args: argparse.Namespace, reason: Unreachable) -> int:
+    """--keep-if-unreachable: the stored file stays as it is and keeps its date, so the pages say how old it is."""
+    path = args.out or (args.root / DEFAULT_OUT)
+    try:
+        stored = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return failed(f"{reason}; and there is no stored data to keep: {exc}")
+    errs = problems(stored, args.root)
+    if errs:
+        return failed(f"{reason}; and the stored data is not valid: " + "; ".join(errs))
+    text = f"{reason}; the data of {stored['checked_at']} is kept"
+    if os.environ.get("GITHUB_ACTIONS"):
+        print("::warning title=Vulnerability scan::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
+    else:
+        print(f"scan: WARNING: {text}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=pathlib.Path, default=ROOT)
     ap.add_argument("--out", type=pathlib.Path)
     ap.add_argument("--offline-fixture", type=pathlib.Path, help="answer from this file instead of the network")
+    ap.add_argument("--keep-if-unreachable", action="store_true",
+                    help="when a service does not answer, keep the valid stored file, warn and exit 0")
     ap.add_argument("--date", help="UTC date to record (default: today)")
     ap.add_argument("--check", nargs="?", const=DEFAULT_OUT, metavar="FILE",
                     help="only validate FILE (default %(const)s): schema, sums, ordering")
@@ -503,12 +534,12 @@ def main(argv: list[str] | None = None) -> int:
                 fh.write(f"advisories={t['advisories']}\nopen={t['open']}\nreviewed={t['reviewed']}\n"
                          f"components_with_advisories={t['with_advisories']}\n")
         return 0
+    except Unreachable as exc:
+        return kept(args, exc) if args.keep_if_unreachable else failed(exc)
     except ScanError as exc:
-        print(f"scan: FAILED: {exc}")
-        return 2
+        return failed(exc)
     except (OSError, json.JSONDecodeError, KeyError) as exc:
-        print(f"scan: FAILED: {type(exc).__name__}: {exc}")
-        return 2
+        return failed(f"{type(exc).__name__}: {exc}")
 
 
 if __name__ == "__main__":
