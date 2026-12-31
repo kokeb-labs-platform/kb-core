@@ -19,7 +19,8 @@ binding's stops change, and the documentation and configurator use the new brand
   - rc.3: ads7952, ads9324, alicat_basis2, as5047u, at25040b, bmp581, bno08x, canopen_client, dynamixel, fdo2,
     isf15acp4, mcp9700, ntc_thermistor, sfm_flow_meter, tle92466ed, tmc5160 and ws2812_rmt (all were rc.1).
   - rc.2: max22200, pca9685 and pcal9555 (were rc.1).
-  - pf1550 rc.5 (was rc.4) and tmc9660 rc.4 (was rc.3).
+  - pf1550 rc.5 (was rc.4) and tmc9660 rc.5 (was rc.3; it fixes `ShortBrake()` after a restart with
+    `Config::hardware_reset`, which reported a brake while the motor coasted: it now returns `Coast`).
   - se05x stays at rc.2, its newest candidate.
 - **Drivers (breaking for a port you write yourself)**: in many of the newer candidates an optional port hook with the
   wrong signature is a compile error; before, the driver took it for a missing hook and never called it. See each

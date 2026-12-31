@@ -368,7 +368,7 @@
         "spi",
         "uart"
       ],
-      "commit": "1e40642a1a9defc22d1f8c1c2c87ad318ccbe40b",
+      "commit": "b5b86ef71b184b922f5cc28b351fade8d4dbf539",
       "configs": [],
       "kb_core_min": null,
       "mcus": [
@@ -377,7 +377,7 @@
       "name": "tmc9660",
       "peripheral": null,
       "repo": "kokeb-labs-drivers/driver-tmc9660",
-      "tag": "v0.1.0-rc.4",
+      "tag": "v0.1.0-rc.5",
       "version": "0.1.0"
     },
     {

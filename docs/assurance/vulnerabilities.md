@@ -52,7 +52,7 @@ list of what is not scanned is below.
 | `driver-sfm-flow-meter` | driver | `v0.1.0-rc.3` | `3c7fcf279ebe` | none known | 0 | 0 |
 | `driver-tle92466ed` | driver | `v0.1.0-rc.3` | `a52d5adf451b` | none known | 0 | 0 |
 | `driver-tmc5160` | driver | `v0.1.0-rc.3` | `2d4c41089f62` | none known | 0 | 0 |
-| `driver-tmc9660` | driver | `v0.1.0-rc.4` | `1e40642a1a9d` | none known | 0 | 0 |
+| `driver-tmc9660` | driver | `v0.1.0-rc.5` | `b5b86ef71b18` | none known | 0 | 0 |
 | `driver-ws2812-rmt` | driver | `v0.1.0-rc.3` | `8627e1c3c061` | none known | 0 | 0 |
 | `esp-idf` | sdk | `v5.5` | `8c750b088c7c` | none known | 0 | 0 |
 | `freertos-kernel` | sdk-library | `V10.5.1` | `def7d2df2b05` | none known | 0 | 0 |
