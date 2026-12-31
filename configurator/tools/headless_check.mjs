@@ -271,6 +271,8 @@ try {
 
   // The panel for the default selection, a driver change, stale and missing data, the details disclosure.
   await open('');
+  // As on the day of the scan: the committed snapshot may be older than 10 days, and the page then says so.
+  await evaluate(`(() => { KB.panel.now = () => new Date(KB_VULNERABILITIES.checked_at + 'T12:00:00Z'); KB.ui.refresh(); })()`);
   const base = await evaluate(`(() => { const v = (id) => document.getElementById(id); return {
     sections: [...document.querySelectorAll('#supply .sc h3')].map((e) => e.textContent).join('|'),
     spdx: !v('sbom-spdx').disabled, cdx: !v('sbom-cdx').disabled, zip: !v('panel-zip').disabled,
@@ -287,10 +289,13 @@ try {
     safe: [...document.querySelectorAll('#supply .evi li')].map((e) => e.textContent).join('|') })`);
   check('panel: adding a driver adds its component and its evidence row', added.comps === base.comps + 1 && /BMP581/.test(added.text) && /kb-core evidence/.test(added.safe), added);
   const stale = await evaluate(`(() => { const day = KB_VULNERABILITIES.checked_at; KB.panel.now = () => new Date('2099-01-01T00:00:00Z'); KB.ui.refresh();
-    const r = { warn: (document.querySelector('#supply .warn-line') || {}).textContent, sum: document.getElementById('supply-sum').textContent };
+    const box = document.getElementById('h-cve').parentElement;
+    const r = { warn: (document.querySelector('#supply .warn-line') || {}).textContent, sum: document.getElementById('supply-sum').textContent,
+      chip: box.querySelector('.badge').textContent, muted: box.querySelector('.badge').classList.contains('muted'), good: /none known/i.test(box.textContent) || !!box.querySelector('.chips .badge.ok') };
     KB.panel.now = () => new Date(day + 'T12:00:00Z'); KB.ui.refresh();
     r.back = !document.querySelector('#supply .warn-line'); return r; })()`);
-  check('panel: data older than 10 days shows a visible warning and clears when fresh', /days old/.test(stale.warn) && /days old/.test(stale.sum) && stale.back, stale);
+  check('panel: data older than 10 days shows a warning and "Scan out of date", never "none known", and clears when fresh', stale.chip === 'Scan out of date'
+    && stale.muted && !stale.good && /days old/.test(stale.warn) && /days old/.test(stale.sum) && stale.back, stale);
   const gone = await evaluate(`(() => { const keep = KB_VULNERABILITIES; KB.panel.now = () => new Date(keep.checked_at + 'T12:00:00Z'); globalThis.KB_VULNERABILITIES = undefined; KB.ui.refresh();
     const r = { chip: document.querySelector('#h-cve').parentElement.querySelector('.badge').textContent, warn: (document.querySelector('#supply .warn-line') || {}).textContent,
       none: /None known/.test(document.getElementById('h-cve').parentElement.textContent) };

@@ -47,7 +47,8 @@
     ? { status: r.status, reason: String(r.reason), source: r.source, reviewed: String(r.reviewed || '') } : null);
   const reviewWord = (r) => (r.status === 'not_affected' ? 'not affected' : 'fixed in the pinned version');
 
-  // One entry per selected component: scanned (none known or advisories) or "not scanned". A pinned version is matched
+  // One entry per selected component: scanned (none known or advisories) or "not scanned". A stale scan proves nothing
+  // good: without an open advisory its state is "out of date", never "none known" or "reviewed". A pinned version is matched
   // without its leading v; the SDK and RTOS, which the lock does not pin, match by name.
   function cve(data, comps, now) {
     const fr = freshness(data, now);
@@ -60,13 +61,14 @@
       const count = Math.max(adv.length, num(e.count) ? e.count : 0);
       const reviewed = adv.filter((a) => a.review).length;
       const open = count - reviewed;
-      return { ...base, state: open ? 'advisories' : reviewed ? 'reviewed' : 'none known', count, open, reviewed, advisories: adv };
+      return { ...base, state: open ? 'advisories' : fr.state === 'stale' ? 'out of date' : reviewed ? 'reviewed' : 'none known', count, open, reviewed, advisories: adv };
     });
     const scanned = items.filter((i) => i.state !== 'not scanned').length;
     const advisories = items.reduce((a, i) => a + i.count, 0);
     const open = items.reduce((a, i) => a + i.open, 0);
     const reviewed = advisories - open;
-    const status = fr.state === 'missing' ? 'no data' : open ? 'advisories found' : reviewed ? 'reviewed' : scanned ? 'none known' : 'not scanned';
+    const status = fr.state === 'missing' ? 'no data' : open ? 'advisories found' : !scanned ? 'not scanned'
+      : fr.state === 'stale' ? 'out of date' : reviewed ? 'reviewed' : 'none known';
     return { fresh: fr, items, scanned, notScanned: items.length - scanned, advisories, open, reviewed, status,
       stale: fr.state === 'stale', missing: fr.state === 'missing' };
   }
@@ -223,9 +225,10 @@
 
     // CVE.
     const c = m.cve;
-    const tone = c.missing || c.status === 'not scanned' ? 'muted' : c.status === 'advisories found' ? 'err' : c.stale ? 'warn' : 'ok';
+    const tone = c.missing || c.status === 'not scanned' || c.status === 'out of date' ? 'muted' : c.status === 'advisories found' ? 'err' : 'ok';
     const word = c.missing ? 'No data' : c.status === 'advisories found' || c.status === 'reviewed' ? `${c.open} open, ${c.reviewed} reviewed`
-      : c.status === 'none known' ? (c.notScanned ? `None known in ${c.scanned} of ${c.items.length}` : 'None known') : 'Not scanned';
+      : c.status === 'none known' ? (c.notScanned ? `None known in ${c.scanned} of ${c.items.length}` : 'None known')
+        : c.status === 'out of date' ? 'Scan out of date' : 'Not scanned';
     const withOpen = c.items.filter((i) => i.open);
     const withRev = c.items.filter((i) => i.reviewed);
     const unscanned = c.items.filter((i) => i.state === 'not scanned');
@@ -246,8 +249,8 @@
       unscanned.length ? line('note', `Not scanned: ${unscanned.map((i) => i.label).join(', ')}.`) : null,
       h('details', { id: 'cve-all', class: 'dis', open: openOf('cve-all') || null }, h('summary', { text: 'Per component' }),
         h('ul', { class: 'adv-list' }, c.items.map((i) => h('li', {}, h('strong', { text: i.label }), ` ${i.version || ''} `,
-          h('span', { class: 'badge ' + (i.state === 'advisories' ? 'err' : i.state === 'not scanned' ? 'muted' : 'ok'),
-            text: i.state === 'advisories' ? `${i.open} open${i.reviewed ? `, ${i.reviewed} reviewed` : ''}` : i.state === 'reviewed' ? `0 open, ${i.reviewed} reviewed` : i.state }))))));
+          h('span', { class: 'badge ' + (i.state === 'advisories' ? 'err' : i.state === 'not scanned' || i.state === 'out of date' ? 'muted' : 'ok'),
+            text: i.state === 'advisories' ? `${i.open} open${i.reviewed ? `, ${i.reviewed} reviewed` : ''}` : i.state === 'reviewed' ? `0 open, ${i.reviewed} reviewed` : i.state === 'out of date' ? 'scan out of date' : i.state }))))));
 
     // Provenance.
     const p = m.provenance;

@@ -74,6 +74,19 @@ test('none known only with data; not scanned for a component the data lacks; mis
   assert.equal(M.cve(fx('2026-10-01'), comps, day('2026-11-21')).stale, true);
 });
 
+test('a stale scan is never a good state: out of date without an open advisory, and open advisories stay', () => {
+  const comps = M.components(run(['bmp581']).output);
+  const only = (name, data, now) => M.cve(data, comps.filter((c) => c.name === name), day(now));
+  assert.equal(only('driver-bmp581', fx('2026-11-01'), '2026-11-11').status, 'none known');
+  const old = only('driver-bmp581', fx('2026-11-01'), '2026-11-12');
+  assert.equal(old.status, 'out of date');
+  assert.equal(old.items[0].state, 'out of date');
+  assert.equal(only('esp-idf', fx('2026-11-01'), '2026-11-12').status, 'advisories found');
+  assert.equal(only('kb-core', fx('2026-11-01'), '2026-11-12').status, 'not scanned');
+  const all = M.cve(ctx.KB_VULNERABILITIES, comps, day('2099-01-01'));
+  assert.ok(all.items.every((i) => !['none known', 'reviewed'].includes(i.state)));
+});
+
 test('a pin at another version than the scan is not scanned; the SDK matches by name; links must be https', () => {
   const other = M.cve(fx('2026-11-20'), [{ name: 'driver-bmp581', label: 'BMP581', version: '0.2.0' }, { name: 'esp-idf', label: 'esp-idf', version: 'v5.5' },
     { name: 'threadx', label: 'threadx', version: null }], day('2026-11-21'));
@@ -186,6 +199,7 @@ test('a reviewed component keeps the stale rule, and the summary names open and 
   const stale = M.cve(withReviews([rv()]), tx, day('2026-12-01'));
   assert.equal(stale.stale, true);
   assert.equal(stale.reviewed, 1);
+  assert.equal(stale.status, 'out of date');
   const r = run(['bmp581'], 'esp32', 'esp32s3', 'threadx');
   assert.ok(M.components(r.output).some((c) => c.name === 'threadx'));
   const keep = ctx.KB_VULNERABILITIES;
