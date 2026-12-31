@@ -24,7 +24,7 @@ every script and the stylesheet pinned by a Subresource Integrity hash.
 | `js/ui.js`, `js/boot.mjs`, `css/app.css` | The page |
 | `data/platforms.json` | Input: MCU families, targets with bus counts, boards, RTOS backends, bus kinds, binding facts |
 | `data/catalog.json`, `data/catalog.js` | The site catalogue (generated: `tools/build_catalog.py`); `catalog.js` is the same JSON for `file://` |
-| `assets/figures/<driver>/` | Chip figures (pinout, outline, block diagram, light and dark) copied from each driver's tag |
+| `assets/figures/<driver>/` | Chip figures (pinout, outline, block diagram, light and dark) from each driver's tag, drawn in the brand of this site |
 | `vendor/fflate-0.8.2/` | The ZIP library, MIT, pinned and integrity-checked (see its README) |
 | `schemas-draft/` | Draft schemas of the site catalogue, the selection and the site vectors |
 | `tests/` | `node --test` suites and the site vectors; `tools/headless_check.mjs` drives Chrome |
