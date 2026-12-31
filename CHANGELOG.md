@@ -6,8 +6,27 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+## [0.1.0-rc.6] - 2026-12-31
+
+The sixth release candidate: every driver but se05x moves to a newer release candidate. `kb dt` reads capabilities,
+memory and partitions from the devicetree, `kb::canopen` gains a device node over CANopenNode, the tmc9660
+binding's stops change, and the documentation and configurator use the new brand. APIs may still change before 0.1.0.
+
 ### Changed
 
+- **Driver pins**, each to the newest release candidate with a passing CI gate, in the gitlinks, `drivers.lock.yml`,
+  `catalog/compat.yml` and `.json` and the vulnerability data:
+  - rc.3: ads7952, ads9324, alicat_basis2, as5047u, at25040b, bmp581, bno08x, canopen_client, dynamixel, fdo2,
+    isf15acp4, mcp9700, ntc_thermistor, sfm_flow_meter, tle92466ed, tmc5160 and ws2812_rmt (all were rc.1).
+  - rc.2: max22200, pca9685 and pcal9555 (were rc.1).
+  - pf1550 rc.5 (was rc.4) and tmc9660 rc.4 (was rc.3).
+  - se05x stays at rc.2, its newest candidate.
+- **Drivers (breaking for a port you write yourself)**: in many of the newer candidates an optional port hook with the
+  wrong signature is a compile error; before, the driver took it for a missing hook and never called it. See each
+  driver's CHANGELOG.
+- **mcp9700 binding: absent sensor.** A start that finds no plausible, stable output now returns
+  `kb::Status::NoDevice` with the detail `mcp9700::Error::NoDevice` (before: `Fault` with `DeviceIdMismatch`).
+  Code that tests for `Fault` here must test for `NoDevice`.
 - **Documentation and configurator use the new brand**: black, gold and ivory. `configurator/tools/build_catalog.py`
   draws the chip figures in the brand of the site instead of copying them. The page uses IBM Plex from its own files, and `offline.html` holds them inside.
 - **CI: MC/DC is enforced** with a floor of 96 % (`ci-quality.yml`; measured 96.1 %). It was report only.
@@ -795,7 +814,8 @@ generated from them.
   fdo2, isf15acp4, max22200, mcp9700, ntc_thermistor, pca9685, pcal9555, pf1550, sfm_flow_meter, tle92466ed,
   tmc5160, tmc9660 and ws2812_rmt.
 
-[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.5...HEAD
+[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.6...HEAD
+[0.1.0-rc.6]: https://github.com/kokeb-labs-platform/kb-core/releases/tag/v0.1.0-rc.6
 [0.1.0-rc.5]: https://github.com/kokeb-labs-platform/kb-core/releases/tag/v0.1.0-rc.5
 [0.1.0-rc.4]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.4
 [0.1.0-rc.3]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.3

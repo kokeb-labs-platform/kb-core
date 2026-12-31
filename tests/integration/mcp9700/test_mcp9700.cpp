@@ -141,20 +141,20 @@ KB_TEST("mcp9700: calls before a start convert nothing and return NotReady") {
   KB_CHECK_EQ(r.sensor.state.transfers, 0);
 }
 
-KB_TEST("mcp9700: a grounded output fails the start with Fault and the driver's code; a retry "
-        "starts again") {
+KB_TEST("mcp9700: a grounded output fails the start with NoDevice and the driver's code; a "
+        "retry starts again") {
   GuardedRig r{Defaults()};
   r.sensor.state.fault = mcp9700_test::Fault::StuckLow;
   const kb::Result<void> first = r.io.EnsureStarted(kWait);
-  KB_CHECK(first.Error() == kb::Status::Fault);
-  KB_CHECK_EQ(first.Detail(), kb::handlers::DetailOf(mcp9700::Error::DeviceIdMismatch));
+  KB_CHECK(first.Error() == kb::Status::NoDevice);
+  KB_CHECK_EQ(first.Detail(), kb::handlers::DetailOf(mcp9700::Error::NoDevice));
   const kb::handlers::HealthRecord h = r.io.Health().Value();
   KB_CHECK(h.state == HealthState::Faulted);
   KB_CHECK_EQ(h.start_failures, 1U);
   const kb::handlers::StartupReport rep = r.io.Startup().Value();
   KB_CHECK(!rep.complete);
   KB_CHECK_EQ(rep.stage, 0U);
-  KB_CHECK_EQ(rep.detail, kb::handlers::DetailOf(mcp9700::Error::DeviceIdMismatch));
+  KB_CHECK_EQ(rep.detail, kb::handlers::DetailOf(mcp9700::Error::NoDevice));
   r.sensor.state.fault = mcp9700_test::Fault::None;
   KB_CHECK(r.io.EnsureStarted(kWait).IsOk());
   KB_CHECK(kb_it::StateOf(r.io) == HealthState::Ready);

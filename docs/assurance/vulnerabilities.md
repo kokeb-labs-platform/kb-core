@@ -4,12 +4,12 @@
 not edit; the data is configurator/data/vulnerabilities.json (schema catalog/schemas/vulnerabilities.schema.json),
 written by tools/vuln/scan.py. -->
 
-Checked on **2026-12-20** (UTC) against the [OSV](https://osv.dev) database, by `kb-vuln-scan/1`. The scan asks about
+Checked on **2026-12-31** (UTC) against the [OSV](https://osv.dev) database, by `kb-vuln-scan/1`. The scan asks about
 the commit of each pinned component, so a release candidate and a moved tag are judged by the code that is pinned. A
 scan workflow repeats it, rebuilds this page and the configurator's data, and opens an issue when an advisory appears;
 it commits nothing. If the data is more than 10 days old the configurator and this page say so.
 
-**5 open, 8 reviewed** of 13 advisories for 2 of the 39 pinned components; **none known** for the others.
+**18 open, 8 reviewed** of 26 advisories for 3 of the 39 pinned components; **none known** for the others.
 
 An advisory means the database lists the pinned commit as affected. It is not a verdict on whether kb-core or a
 product built from it is exposed: read the advisory, then decide, and record the decision in the [SOUP list](soup.md).
@@ -31,29 +31,29 @@ list of what is not scanned is below.
 | `canopennode` | framework | `v4.1` | `ac2140717c3c` | none known | 0 | 0 |
 | `cjson` | sdk-library | `1.7.18+13` | `8f2beb57ddad` | advisories open | 5 | 0 |
 | `cmake` | toolchain | `3.30.2` | `d88682dff6bf` | none known | 0 | 0 |
-| `driver-ads7952` | driver | `v0.1.0-rc.1` | `a1b977597782` | none known | 0 | 0 |
-| `driver-ads9324` | driver | `v0.1.0-rc.1` | `8ade1b1e83c4` | none known | 0 | 0 |
-| `driver-alicat-basis2` | driver | `v0.1.0-rc.1` | `51b9d0c95505` | none known | 0 | 0 |
-| `driver-as5047u` | driver | `v0.1.0-rc.1` | `714970c08c73` | none known | 0 | 0 |
-| `driver-at25040b` | driver | `v0.1.0-rc.1` | `a9a2e61dd984` | none known | 0 | 0 |
-| `driver-bmp581` | driver | `v0.1.0-rc.1` | `eda3237c8fc7` | none known | 0 | 0 |
-| `driver-bno08x` | driver | `v0.1.0-rc.1` | `0d032fc8feb5` | none known | 0 | 0 |
-| `driver-canopen-client` | driver | `v0.1.0-rc.1` | `88c344eda4ee` | none known | 0 | 0 |
-| `driver-dynamixel` | driver | `v0.1.0-rc.1` | `137d802cf1a4` | none known | 0 | 0 |
-| `driver-fdo2` | driver | `v0.1.0-rc.1` | `61218e3ebcb9` | none known | 0 | 0 |
-| `driver-isf15acp4` | driver | `v0.1.0-rc.1` | `62260440dc5c` | none known | 0 | 0 |
-| `driver-max22200` | driver | `v0.1.0-rc.1` | `31a0c217dca1` | none known | 0 | 0 |
-| `driver-mcp9700` | driver | `v0.1.0-rc.1` | `f435359e4ca1` | none known | 0 | 0 |
-| `driver-ntc-thermistor` | driver | `v0.1.0-rc.1` | `731831ed59bf` | none known | 0 | 0 |
-| `driver-pca9685` | driver | `v0.1.0-rc.1` | `ba554fcf9bff` | none known | 0 | 0 |
-| `driver-pcal9555` | driver | `v0.1.0-rc.1` | `b9dabab24897` | none known | 0 | 0 |
-| `driver-pf1550` | driver | `v0.1.0-rc.4` | `788f20831761` | none known | 0 | 0 |
+| `driver-ads7952` | driver | `v0.1.0-rc.3` | `9d28a241ec00` | none known | 0 | 0 |
+| `driver-ads9324` | driver | `v0.1.0-rc.3` | `021ac502c9b1` | none known | 0 | 0 |
+| `driver-alicat-basis2` | driver | `v0.1.0-rc.3` | `dce84b489154` | none known | 0 | 0 |
+| `driver-as5047u` | driver | `v0.1.0-rc.3` | `85bbef2c34f0` | none known | 0 | 0 |
+| `driver-at25040b` | driver | `v0.1.0-rc.3` | `8c8b12764c05` | none known | 0 | 0 |
+| `driver-bmp581` | driver | `v0.1.0-rc.3` | `ac2da89c32a4` | none known | 0 | 0 |
+| `driver-bno08x` | driver | `v0.1.0-rc.3` | `f30e250afa67` | none known | 0 | 0 |
+| `driver-canopen-client` | driver | `v0.1.0-rc.3` | `cb833fc848d1` | none known | 0 | 0 |
+| `driver-dynamixel` | driver | `v0.1.0-rc.3` | `b47122878bcd` | none known | 0 | 0 |
+| `driver-fdo2` | driver | `v0.1.0-rc.3` | `17db3416a402` | none known | 0 | 0 |
+| `driver-isf15acp4` | driver | `v0.1.0-rc.3` | `f34881b19769` | none known | 0 | 0 |
+| `driver-max22200` | driver | `v0.1.0-rc.2` | `97ac973b6273` | none known | 0 | 0 |
+| `driver-mcp9700` | driver | `v0.1.0-rc.3` | `11dc652ed343` | none known | 0 | 0 |
+| `driver-ntc-thermistor` | driver | `v0.1.0-rc.3` | `66a8bc92b3ca` | none known | 0 | 0 |
+| `driver-pca9685` | driver | `v0.1.0-rc.2` | `a07dff59ed6d` | none known | 0 | 0 |
+| `driver-pcal9555` | driver | `v0.1.0-rc.2` | `9439852f611f` | none known | 0 | 0 |
+| `driver-pf1550` | driver | `v0.1.0-rc.5` | `d5d156f17676` | none known | 0 | 0 |
 | `driver-se05x` | driver | `v0.1.0-rc.2` | `7538e10516f9` | none known | 0 | 0 |
-| `driver-sfm-flow-meter` | driver | `v0.1.0-rc.1` | `d7b75124f4e7` | none known | 0 | 0 |
-| `driver-tle92466ed` | driver | `v0.1.0-rc.1` | `4a33db170d10` | none known | 0 | 0 |
-| `driver-tmc5160` | driver | `v0.1.0-rc.1` | `9ef0483e64ff` | none known | 0 | 0 |
-| `driver-tmc9660` | driver | `v0.1.0-rc.3` | `2ab090b6532f` | none known | 0 | 0 |
-| `driver-ws2812-rmt` | driver | `v0.1.0-rc.1` | `2790be043fce` | none known | 0 | 0 |
+| `driver-sfm-flow-meter` | driver | `v0.1.0-rc.3` | `3c7fcf279ebe` | none known | 0 | 0 |
+| `driver-tle92466ed` | driver | `v0.1.0-rc.3` | `a52d5adf451b` | none known | 0 | 0 |
+| `driver-tmc5160` | driver | `v0.1.0-rc.3` | `2d4c41089f62` | none known | 0 | 0 |
+| `driver-tmc9660` | driver | `v0.1.0-rc.4` | `1e40642a1a9d` | none known | 0 | 0 |
+| `driver-ws2812-rmt` | driver | `v0.1.0-rc.3` | `8627e1c3c061` | none known | 0 | 0 |
 | `esp-idf` | sdk | `v5.5` | `8c750b088c7c` | none known | 0 | 0 |
 | `freertos-kernel` | sdk-library | `V10.5.1` | `def7d2df2b05` | none known | 0 | 0 |
 | `gcc-arm-none-eabi` | toolchain | `14.3.0` | `c9cd41fba9eb` | none known | 0 | 0 |
@@ -64,7 +64,7 @@ list of what is not scanned is below.
 | `micro-ecc` | sdk-library | `24c60e243580` | `24c60e243580` | none known | 0 | 0 |
 | `port-esp32` | port | `v0.1.0-rc.2` | `45362451cf22` | none known | 0 | 0 |
 | `protobuf-c` | sdk-library | `v1.4.1` | `abc67a11c6db` | none known | 0 | 0 |
-| `python-devicetree` | toolchain | `v4.5.0` | `41d10b597304` | none known | 0 | 0 |
+| `python-devicetree` | toolchain | `v4.5.0` | `41d10b597304` | advisories open | 13 | 0 |
 | `spiffs` | sdk-library | `0dbb3f71c5f6` | `0dbb3f71c5f6` | none known | 0 | 0 |
 | `threadx` | rtos | `v6.5.2.202603b_rel` | `b2868c3d2849` | reviewed: fixed in the pinned version | 0 | 8 |
 
@@ -111,6 +111,28 @@ Package URL `pkg:github/DaveGamble/cJSON@8f2beb57ddad1f94bed899790b00f46df893cca
 | [CVE-2026-67216](https://osv.dev/vulnerability/CVE-2026-67216) | unrated | cJSON cJSON_Compare Exponential Complexity Denial of Service |
 | [CVE-2026-67217](https://osv.dev/vulnerability/CVE-2026-67217) | unrated | cJSON JSON Patch Non-Atomic Application Destroys Data Before Validation |
 | [CVE-2026-87933](https://osv.dev/vulnerability/CVE-2026-87933) | unrated | DaveGamble cJSON cJSON_Utils.c cJSONUtils_MergePatch use after free |
+
+## python-devicetree v4.5.0
+
+Package URL `pkg:github/zephyrproject-rtos/zephyr@41d10b59730406bbab4ca9f1fbbe9e96aafb4966`.
+
+### Open
+
+| Advisory | Severity | Summary |
+| --- | --- | --- |
+| [CVE-2026-120020](https://osv.dev/vulnerability/CVE-2026-120020) | medium | Unbounded spin and network RX deadlock in TCP socket recv() with MSG_WAITALL on non-blocking sockets |
+| [CVE-2026-120021](https://osv.dev/vulnerability/CVE-2026-120021) | low | Shell obscured input mode reveals masked input (passwords) in cleartext on line redraw and history recall |
+| [CVE-2026-120022](https://osv.dev/vulnerability/CVE-2026-120022) | low | Xtensa lazy HiFi sharing leaks coprocessor registers across threads on interrupt-driven context switch |
+| [CVE-2026-120023](https://osv.dev/vulnerability/CVE-2026-120023) | medium | Race between rx_thread and UART ISR in Bluetooth H:4 HCI driver leaks RX buffers, causing persistent denial of service |
+| [CVE-2026-120024](https://osv.dev/vulnerability/CVE-2026-120024) | low | Out-of-bounds read in IPv4 header checksum calculation in Zephyr networking stack |
+| [CVE-2026-120025](https://osv.dev/vulnerability/CVE-2026-120025) | medium | Bluetooth Classic L2CAP Echo Request timer left armed across disconnect corrupts kernel timeout queue |
+| [CVE-2026-120026](https://osv.dev/vulnerability/CVE-2026-120026) | medium | DHCPv4 client applies gateway, DNS and lease options from replies its state machine rejects |
+| [CVE-2026-120027](https://osv.dev/vulnerability/CVE-2026-120027) | medium | Out-of-bounds write in Bluetooth H:4 UART HCI driver deferred RX buffer allocation |
+| [CVE-2026-120028](https://osv.dev/vulnerability/CVE-2026-120028) | high | eSPI syscall verifiers validate the live user packet instead of the kernel copy, allowing user-mode kernel memory writes |
+| [CVE-2026-120029](https://osv.dev/vulnerability/CVE-2026-120029) | high | Kernel out-of-bounds read/write via oversized buffer_size in k_pipe_init syscall |
+| [CVE-2026-120030](https://osv.dev/vulnerability/CVE-2026-120030) | high | arm64 MMU memory-domain partitions and user stacks mapped to the wrong physical frames, exposing reused memory to user mode |
+| [CVE-2026-120031](https://osv.dev/vulnerability/CVE-2026-120031) | medium | Use-after-free of queued net_buf in NXP MCUX UDC endpoint enqueue |
+| [CVE-2026-120669](https://osv.dev/vulnerability/CVE-2026-120669) | medium | Use-after-free of a QUIC stream while delivering STREAM frame data in the Zephyr QUIC stack |
 
 ## threadx v6.5.2.202603b_rel
 
