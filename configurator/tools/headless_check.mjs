@@ -277,22 +277,24 @@ try {
     sections: [...document.querySelectorAll('#supply .sc h3')].map((e) => e.textContent).join('|'),
     spdx: !v('sbom-spdx').disabled, cdx: !v('sbom-cdx').disabled, zip: !v('panel-zip').disabled,
     cmd: (v('verify-cmd') || {}).textContent, chip: document.querySelector('#h-cve').parentElement.querySelector('.badge').textContent,
-    details: v('supply-details').open, perDetail: !!v('supply-details').textContent.match(/warning/), comps: v('cve-all').querySelectorAll('li').length,
+    details: v('supply-details').open, perDetail: !!v('supply-details').textContent.match(/warning/), comps: v('cve-all').querySelectorAll('li').length, list: v('cve-all').textContent,
     live: v('supply-sum').getAttribute('aria-live'), sum: v('supply-sum').textContent,
     inFiles: document.querySelectorAll('#advanced #tabs [role=tab]').length }; })()`);
   check('panel: SBOM, vulnerabilities, provenance and safety sections for the default selection', base.sections === 'SBOM|Known vulnerabilities|Provenance|Safety evidence'
-    && base.spdx && base.cdx && base.zip && /^gh attestation verify kb-core-.*\.tar\.gz --repo kokeb-labs-platform\/kb-core$/.test(base.cmd) && /None known/.test(base.chip), base);
+    && base.spdx && base.cdx && base.zip && /^gh attestation verify kb-core-.*\.tar\.gz --repo kokeb-labs-platform\/kb-core$/.test(base.cmd) && /None known|^\d+ open, \d+ reviewed$/.test(base.chip) && /mbedtls \(in ESP-IDF\)/.test(base.list), base);
   check('panel: details closed by default, summary in a live region, files tabs stay under Advanced', !base.details && base.perDetail && base.live === 'polite'
     && /components/.test(base.sum) && base.inFiles === 9, base);
   await click('#add-bmp581');
   const added = await evaluate(`({ comps: document.getElementById('cve-all').querySelectorAll('li').length, text: document.getElementById('cve-all').textContent,
     safe: [...document.querySelectorAll('#supply .evi li')].map((e) => e.textContent).join('|') })`);
   check('panel: adding a driver adds its component and its evidence row', added.comps === base.comps + 1 && /BMP581/.test(added.text) && /kb-core evidence/.test(added.safe), added);
-  const stale = await evaluate(`(() => { const day = KB_VULNERABILITIES.checked_at; KB.panel.now = () => new Date('2099-01-01T00:00:00Z'); KB.ui.refresh();
+  // An open advisory stays "open" in a stale scan, so the words for a stale scan are checked on data without one.
+  const stale = await evaluate(`(() => { const day = KB_VULNERABILITIES.checked_at; const keep = KB_VULNERABILITIES;
+    globalThis.KB_VULNERABILITIES = { ...keep, components: keep.components.map((c) => ({ ...c, count: 0, open: 0, reviewed: 0, advisories: [] })) }; KB.panel.now = () => new Date('2099-01-01T00:00:00Z'); KB.ui.refresh();
     const box = document.getElementById('h-cve').parentElement;
     const r = { warn: (document.querySelector('#supply .warn-line') || {}).textContent, sum: document.getElementById('supply-sum').textContent,
       chip: box.querySelector('.badge').textContent, muted: box.querySelector('.badge').classList.contains('muted'), good: /none known/i.test(box.textContent) || !!box.querySelector('.chips .badge.ok') };
-    KB.panel.now = () => new Date(day + 'T12:00:00Z'); KB.ui.refresh();
+    globalThis.KB_VULNERABILITIES = keep; KB.panel.now = () => new Date(day + 'T12:00:00Z'); KB.ui.refresh();
     r.back = !document.querySelector('#supply .warn-line'); return r; })()`);
   check('panel: data older than 10 days shows a warning and "Scan out of date", never "none known", and clears when fresh', stale.chip === 'Scan out of date'
     && stale.muted && !stale.good && /days old/.test(stale.warn) && /days old/.test(stale.sum) && stale.back, stale);
@@ -307,7 +309,7 @@ try {
   await open(example, {});
   const rev = await evaluate(`(() => { const keep = KB_VULNERABILITIES; const tx = keep.components.find((c) => c.name === 'threadx');
     KB.panel.now = () => new Date(keep.checked_at + 'T12:00:00Z');
-    globalThis.KB_VULNERABILITIES = { ...keep, components: keep.components.map((c) => (c.name === 'esp-idf' ? { ...tx, name: 'esp-idf', version: c.version } : c)) }; KB.ui.refresh();
+    globalThis.KB_VULNERABILITIES = { ...keep, components: keep.components.map((c) => (c.name === 'esp-idf' ? { ...tx, name: 'esp-idf', version: c.version } : { ...c, count: 0, advisories: [] })) }; KB.ui.refresh();
     const sec = document.getElementById('h-cve').parentElement; const d = sec.querySelector('details[id^=cve-rev-]');
     const r = { real: tx.reviewed + '/' + tx.open, chip: sec.querySelector('.badge').textContent, text: sec.textContent, d: d ? d.id : null, n: d ? d.querySelectorAll('li').length : 0,
       badge: d ? (d.querySelector('li .badge') || {}).textContent : null, title: d ? (d.querySelector('li .badge') || {}).title : null,

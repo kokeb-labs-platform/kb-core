@@ -74,6 +74,22 @@ test('none known only with data; not scanned for a component the data lacks; mis
   assert.equal(M.cve(fx('2026-10-01'), comps, day('2026-11-21')).stale, true);
 });
 
+test('with ESP-IDF selected the libraries it ships are listed, each once; without it they are not', () => {
+  const comps = M.components(run(['bmp581']).output);
+  const lib = (name, count) => ({ name, kind: 'sdk-library', version: '1', count, advisories: [] });
+  const data = fx('2026-11-20', [lib('mbedtls', 3), lib('freertos-kernel', 0), { ...lib('gcc-esp-elf', 1), kind: 'toolchain' }]);
+  const c = M.cve(data, comps, day('2026-11-21'));
+  assert.equal(c.items.length, comps.length + 1);
+  assert.equal(c.items.find((i) => i.name === 'mbedtls').open, 3);
+  assert.equal(M.cve(data, comps, day('2026-12-20')).items.find((i) => i.name === 'mbedtls').open, 3);
+  assert.equal(c.items.filter((i) => i.name === 'freertos-kernel').length, 1);
+  const host = M.cve(data, M.components(run([], 'host', 'host', 'none').output), day('2026-11-21'));
+  assert.ok(!host.items.some((i) => i.name === 'mbedtls'));
+  const real = M.cve(ctx.KB_VULNERABILITIES, comps, day(ctx.KB_VULNERABILITIES.checked_at));
+  assert.ok(real.items.find((i) => i.name === 'mbedtls').open > 0);
+  assert.match(real.items.find((i) => i.name === 'cjson').note, /still open/);
+});
+
 test('a stale scan is never a good state: out of date without an open advisory, and open advisories stay', () => {
   const comps = M.components(run(['bmp581']).output);
   const only = (name, data, now) => M.cve(data, comps.filter((c) => c.name === name), day(now));
@@ -166,7 +182,7 @@ test('blockers are the errors; warnings and notes go to details; the cause is fo
 test('the summary line reads the selection: counts, licences, vulnerabilities and blockers', () => {
   const r = run(['bmp581']);
   const m = M.summaryOf(r, day(ctx.KB_VULNERABILITIES.checked_at), KB.generate.lockComponents);
-  assert.match(m.summary, /\d+ components, .*; no known vulnerabilities in \d+ of \d+ scanned; no blockers\.$/);
+  assert.match(m.summary, /\d+ components, .*; (no known vulnerabilities in \d+ of \d+ scanned|\d+ open vulnerabilit(y|ies)(, \d+ reviewed)?); no blockers\.$/);
   const old = M.summaryOf(r, day('2099-01-01'), KB.generate.lockComponents);
   assert.match(old.summary, /vulnerability data \d+ days old/);
   assert.equal(m.blockers.length, 0);

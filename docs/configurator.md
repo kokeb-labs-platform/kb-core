@@ -121,14 +121,15 @@ checks, and a one-line summary in a live region says what changed.
 
 - **SBOM.** *Download SPDX 2.3* and *Download CycloneDX 1.6* (the files of the zip), the component count, the
   licences ("all MIT", or the list) and how many versions are pinned by tag and commit.
-- **Known vulnerabilities.** The scan ([Vulnerability data](#vulnerability-data)) for the selected components
-  only: kb-core, the port, each driver at its pinned tag, the RTOS and, on ESP32, ESP-IDF. A status chip and
-  "checked <date>"; **none known** is shown plainly, but only for components the data holds. A component it does not
-  hold (or holds at another version) is listed as *not scanned*; advisory ids link to their OSV or upstream pages. The chip counts
-  only **open** advisories ("2 open, 8 reviewed"; "0 open, 8 reviewed" when every advisory is reviewed). A reviewed
-  advisory is listed in a folded block per component as *fixed in the pinned version*, with the reason (also as a
-  tooltip) and a link to the primary source. Data more than 10 days older than today's date in the browser (UTC) gets
-  a visible warning from the 11th day; missing data says so and never reads "none known".
+- **Known vulnerabilities.** The scan ([Vulnerability data](#vulnerability-data)) for the selected components only:
+  kb-core, the port, each driver at its pinned tag, the RTOS and, on ESP32, ESP-IDF and the libraries it ships (Mbed
+  TLS, cJSON and others). A status chip and "checked <date>"; **none known** is shown plainly, but only for components
+  the data holds. A component it does not hold (or holds at another version) is listed as *not scanned*; advisory ids
+  link to their OSV or upstream pages. *Per component* also has the notes of the scan. The chip counts only **open**
+  advisories ("2 open, 8 reviewed"; "0 open, 8 reviewed" when every advisory is reviewed). A reviewed advisory is
+  listed in a folded block per component as *fixed in the pinned version*, with the reason (also as a tooltip) and a
+  link to the primary source. Data more than 10 days older than today's date in the browser (UTC) gets a visible
+  warning from the 11th day; missing data says so and never reads "none known".
 - **Provenance.** The release asset of the selected kb-core version and the one-line
   `gh attestation verify <asset> --repo <owner/repo>` with a *Copy* button. The evidence data holds no attestation
   fact, so the chip says *Per release process* (the release workflow attests its files,

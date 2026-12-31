@@ -49,13 +49,17 @@
 
   // One entry per selected component: scanned (none known or advisories) or "not scanned". A stale scan proves nothing
   // good: without an open advisory its state is "out of date", never "none known" or "reviewed". A pinned version is matched
-  // without its leading v; the SDK and RTOS, which the lock does not pin, match by name.
+  // without its leading v; the SDK and RTOS, which the lock does not pin, match by name. With
+  // ESP-IDF selected, the libraries it ships are listed too: the entry of ESP-IDF does not cover their advisories.
   function cve(data, comps, now) {
     const fr = freshness(data, now);
-    const items = comps.map((c) => {
+    const shipped = fr.state === 'missing' || !comps.some((c) => c.name === 'esp-idf') ? []
+      : data.components.filter((x) => x.kind === 'sdk-library' && !comps.some((c) => c.name === x.name))
+        .map((x) => ({ name: x.name, label: `${x.name} (in ESP-IDF)`, version: x.version }));
+    const items = comps.concat(shipped).map((c) => {
       const e = fr.state === 'missing' ? null
         : data.components.find((x) => x.name === c.name && (!c.version || bare(x.version) === bare(c.version)));
-      const base = { name: c.name, label: c.label, version: (e && e.version) || c.version };
+      const base = { name: c.name, label: c.label, version: (e && e.version) || c.version, note: (e && e.note) || null };
       if (!e) return { ...base, state: 'not scanned', count: 0, open: 0, reviewed: 0, advisories: [] };
       const adv = (e.advisories || []).map((a) => ({ id: a.id, severity: a.severity, summary: a.summary, url: safeUrl(a.url), review: reviewOf(a.review) }));
       const count = Math.max(adv.length, num(e.count) ? e.count : 0);
@@ -176,7 +180,7 @@
     const bom = sbom(output, lockComponents);
     const bl = blockers(result.findings);
     const cveText = sc.missing ? 'vulnerability data missing' : sc.stale ? `vulnerability data ${sc.fresh.age} days old`
-      : sc.status === 'none known' ? `no known vulnerabilities in ${sc.scanned} of ${comps.length} scanned`
+      : sc.status === 'none known' ? `no known vulnerabilities in ${sc.scanned} of ${sc.items.length} scanned`
         : sc.status === 'advisories found' || sc.status === 'reviewed'
           ? `${plural(sc.open, 'open vulnerability', 'open vulnerabilities')}${sc.reviewed ? `, ${sc.reviewed} reviewed` : ''}` : 'not scanned';
     return { comps, ev, cve: sc, bom, blockers: bl, details: details(result.findings), safety: safety(ev, image),
@@ -250,7 +254,8 @@
       h('details', { id: 'cve-all', class: 'dis', open: openOf('cve-all') || null }, h('summary', { text: 'Per component' }),
         h('ul', { class: 'adv-list' }, c.items.map((i) => h('li', {}, h('strong', { text: i.label }), ` ${i.version || ''} `,
           h('span', { class: 'badge ' + (i.state === 'advisories' ? 'err' : i.state === 'not scanned' || i.state === 'out of date' ? 'muted' : 'ok'),
-            text: i.state === 'advisories' ? `${i.open} open${i.reviewed ? `, ${i.reviewed} reviewed` : ''}` : i.state === 'reviewed' ? `0 open, ${i.reviewed} reviewed` : i.state === 'out of date' ? 'scan out of date' : i.state }))))));
+            text: i.state === 'advisories' ? `${i.open} open${i.reviewed ? `, ${i.reviewed} reviewed` : ''}` : i.state === 'reviewed' ? `0 open, ${i.reviewed} reviewed` : i.state === 'out of date' ? 'scan out of date' : i.state }),
+          i.note ? h('span', { class: 'sub', text: ` ${i.note.replace(/[<>]/g, '')}` }) : null)))));
 
     // Provenance.
     const p = m.provenance;
