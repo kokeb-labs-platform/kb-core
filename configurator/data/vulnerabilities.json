@@ -329,15 +329,15 @@
   },
   {
    "advisories": [],
-   "commit": "1e40642a1a9defc22d1f8c1c2c87ad318ccbe40b",
+   "commit": "b5b86ef71b184b922f5cc28b351fade8d4dbf539",
    "count": 0,
    "kind": "driver",
    "name": "driver-tmc9660",
    "open": 0,
-   "purl": "pkg:github/kokeb-labs-drivers/driver-tmc9660@v0.1.0-rc.4",
+   "purl": "pkg:github/kokeb-labs-drivers/driver-tmc9660@v0.1.0-rc.5",
    "reviewed": 0,
    "status": "none known",
-   "version": "v0.1.0-rc.4"
+   "version": "v0.1.0-rc.5"
   },
   {
    "advisories": [],

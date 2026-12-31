@@ -3308,7 +3308,7 @@ globalThis.KB_CATALOG = {
    "name": "tmc9660",
    "optional_pins": 3,
    "package": "TQFN-64",
-   "pinned": "0.1.0-rc.4",
+   "pinned": "0.1.0-rc.5",
    "repo": "kokeb-labs-drivers/driver-tmc9660",
    "requires": {
     "bus": [
