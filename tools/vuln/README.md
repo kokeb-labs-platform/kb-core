@@ -12,6 +12,7 @@ python3 tools/vuln/scan.py --check                  # validate the committed fil
 python3 tools/vuln/scan.py --offline-fixture F --out OUT --date 2026-01-01    # answers from a fixture (tests)
 python3 tools/vuln/collect.py --site configurator/data --docs docs/assurance/vulnerabilities.md
 python3 tools/vuln/collect.py --site configurator/data --docs docs/assurance/vulnerabilities.md --check
+python3 tools/vuln/idf_pin.py                       # the ESP-IDF version is the same in CI, SBOM, scope and SOUP list
 python3 tools/vuln/tests/run.py                     # the tests (ctest: kb_vuln_unit)
 ```
 
@@ -29,7 +30,9 @@ and ESP-IDF: the libraries and toolchains of the pinned ESP-IDF release (FreeRTO
 spiffs, micro-ecc, the ESP32 GCC and CMake), the compilers of the gates (Arm GCC, LLVM), the newest kb-core release and
 the newest ESP32 port release. Each has a tag (or its own commit) and `from`, the file where its version was read. An
 entry read from ESP-IDF carries `idf`; when `tools/kb/sbom.py` moves ESP-IDF, `scan.py` stops with an error until the
-list is read again. Where ESP-IDF ships a fork, the upstream tag of the same version is asked about and the entry says
+list is read again. `idf_pin.py` fails when the version in `sbom.py` differs from the ESP-IDF containers of the
+workflows (which must be pinned by digest), the configurator's SBOM, this list or the SOUP list; its test runs with
+the others. Where ESP-IDF ships a fork, the upstream tag of the same version is asked about and the entry says
 so in `note`. `not_scanned` lists what is left out and why; it is copied into the output and the page. `scan.py --check`
 also fails when a driver gitlink, a driver of `catalog/compat.json` or ThreadX is missing from the data.
 

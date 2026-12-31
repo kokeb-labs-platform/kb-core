@@ -6,8 +6,17 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+### Added
+
+- **A check that ESP-IDF has one version** (`tools/vuln/idf_pin.py`): the containers of the workflows, the SBOMs, the
+  scan's scope list and the SOUP list. It runs with the scan's tests.
+
 ### Changed
 
+- **The SBOMs and the vulnerability scan name ESP-IDF v5.5.6**, the release CI builds with; they said v5.5. Its cJSON,
+  Mbed TLS (3.6.7) and spiffs are newer. Five cJSON advisories leave the scan's list because OSV's ranges end at
+  v1.7.19, **not because they are fixed**; the scope note says so. Two Mbed TLS advisories are new in the list.
+- **Review of the advisories open on 2026-12-31** (`docs/assurance/advisory-review-2026-12-31.md`).
 - **python-devicetree and the SoC devicetree sources are pinned to Zephyr v4.5.1** (were v4.5.0). The vendored files are
   the same in both tags. OSV listed 13 advisories for v4.5.0, all in Zephyr files kb-core does not hold; none for v4.5.1.
 

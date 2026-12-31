@@ -24,7 +24,7 @@ def soup(lock):
     """The SOUP of an image: the SDK of its MCU family and its RTOS (docs/assurance/soup.md)."""
     out = []
     if lock["mcu"]["family"] == "esp32":
-        out.append({"name": "esp-idf", "version": "v5.5", "licence": "Apache-2.0", "supplier": "Espressif Systems",
+        out.append({"name": "esp-idf", "version": "v5.5.6", "licence": "Apache-2.0", "supplier": "Espressif Systems",
                     "note": "SDK of the ESP32 port"})
     if lock["rtos"] == "freertos":
         out.append({"name": "freertos-kernel", "version": None, "licence": "MIT", "supplier": "Amazon Web Services",

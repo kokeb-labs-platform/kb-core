@@ -9,7 +9,7 @@
   },
   "cjson": {
    "spdx": "MIT",
-   "source": "https://raw.githubusercontent.com/DaveGamble/cJSON/8f2beb57ddad1f94bed899790b00f46df893ccac/LICENSE",
+   "source": "https://raw.githubusercontent.com/DaveGamble/cJSON/b2890c8d76bbb64e710585ebc0a917196b9c67e7/LICENSE",
    "copyright": "Copyright (c) 2009-2017 Dave Gamble and cJSON contributors"
   },
   "cmake": {
@@ -19,7 +19,7 @@
   },
   "esp-idf": {
    "spdx": "Apache-2.0",
-   "source": "https://raw.githubusercontent.com/espressif/esp-idf/8c750b088c7cd857d079c0eeb495da199b359461/LICENSE"
+   "source": "https://raw.githubusercontent.com/espressif/esp-idf/880a203ae603d08a94d06aa01e0d6761958e5e9e/LICENSE"
   },
   "freertos-kernel": {
    "spdx": "MIT",
@@ -39,7 +39,7 @@
   },
   "mbedtls": {
    "spdx": "Apache-2.0 OR GPL-2.0-or-later",
-   "source": "https://raw.githubusercontent.com/Mbed-TLS/mbedtls/22098d41c6620ce07cf8a0134d37302355e1e5ef/LICENSE"
+   "source": "https://raw.githubusercontent.com/Mbed-TLS/mbedtls/068ff080b369adfac81509f9b57b2afabaf82dc5/LICENSE"
   },
   "micro-ecc": {
    "spdx": "BSD-2-Clause",
@@ -63,7 +63,7 @@
   },
   "spiffs": {
    "spdx": "MIT",
-   "source": "https://raw.githubusercontent.com/pellepl/spiffs/0dbb3f71c5f6fae3747a9d935372773762baf852/LICENSE",
+   "source": "https://raw.githubusercontent.com/pellepl/spiffs/ad902cadceb39d0825a97e25ecb5867641f606ba/LICENSE",
    "copyright": "Copyright (c) 2013-2017 Peter Andersson"
   },
   "threadx": {

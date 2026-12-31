@@ -19,53 +19,17 @@ globalThis.KB_VULNERABILITIES = {
    "version": "v4.1"
   },
   {
-   "advisories": [
-    {
-     "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N",
-     "id": "CVE-2026-29036",
-     "severity": "unrated",
-     "summary": "cJSON 1.7.19 Wrong-Key Modification via JSON Pointer Escape Decoding",
-     "url": "https://osv.dev/vulnerability/CVE-2026-29036"
-    },
-    {
-     "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
-     "id": "CVE-2026-67215",
-     "severity": "unrated",
-     "summary": "cJSON JSON Patch copy/add Uncontrolled Recursion Stack Exhaustion",
-     "url": "https://osv.dev/vulnerability/CVE-2026-67215"
-    },
-    {
-     "cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
-     "id": "CVE-2026-67216",
-     "severity": "unrated",
-     "summary": "cJSON cJSON_Compare Exponential Complexity Denial of Service",
-     "url": "https://osv.dev/vulnerability/CVE-2026-67216"
-    },
-    {
-     "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
-     "id": "CVE-2026-67217",
-     "severity": "unrated",
-     "summary": "cJSON JSON Patch Non-Atomic Application Destroys Data Before Validation",
-     "url": "https://osv.dev/vulnerability/CVE-2026-67217"
-    },
-    {
-     "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N/E:P",
-     "id": "CVE-2026-87933",
-     "severity": "unrated",
-     "summary": "DaveGamble cJSON cJSON_Utils.c cJSONUtils_MergePatch use after free",
-     "url": "https://osv.dev/vulnerability/CVE-2026-87933"
-    }
-   ],
-   "commit": "8f2beb57ddad1f94bed899790b00f46df893ccac",
-   "count": 5,
+   "advisories": [],
+   "commit": "b2890c8d76bbb64e710585ebc0a917196b9c67e7",
+   "count": 0,
    "kind": "sdk-library",
    "name": "cjson",
-   "note": "The pinned commit is an upstream commit, 13 commits after v1.7.18. kb-core, the pinned drivers and the ports make no cJSON call (code search of 2026-12-02). The advisories open against this commit are in the JSON Pointer, JSON Patch and Merge Patch functions of cJSON_Utils and in cJSON_Compare; no fixed upstream release exists yet. A product is exposed only if its own code, or an ESP-IDF component it enables, calls those functions on untrusted input.",
-   "open": 5,
-   "purl": "pkg:github/DaveGamble/cJSON@8f2beb57ddad1f94bed899790b00f46df893ccac",
+   "note": "The pinned commit is an upstream commit, 4 commits after v1.7.19, the newest release. OSV lists no advisory for it, but five are still open in this code: CVE-2026-29036, CVE-2026-67215, CVE-2026-67216, CVE-2026-67217 and CVE-2026-87933. They are missing only because the ranges of the database end at v1.7.19, not because they are fixed; no release has the fixes. docs/assurance/advisory-review-2026-12-31.md keeps them listed as open. CVE-2025-57052 is fixed in this commit. kb-core, the pinned drivers and the ports make no cJSON call (code search of 2026-12-31). A product is exposed if its own code, or an ESP-IDF component it enables, calls the affected functions on untrusted input.",
+   "open": 0,
+   "purl": "pkg:github/DaveGamble/cJSON@b2890c8d76bbb64e710585ebc0a917196b9c67e7",
    "reviewed": 0,
-   "status": "advisories open",
-   "version": "1.7.18+13"
+   "status": "none known",
+   "version": "1.7.19+4"
   },
   {
    "advisories": [],
@@ -357,15 +321,15 @@ globalThis.KB_VULNERABILITIES = {
   },
   {
    "advisories": [],
-   "commit": "8c750b088c7cd857d079c0eeb495da199b359461",
+   "commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
    "count": 0,
    "kind": "sdk",
    "name": "esp-idf",
    "open": 0,
-   "purl": "pkg:github/espressif/esp-idf@v5.5",
+   "purl": "pkg:github/espressif/esp-idf@v5.5.6",
    "reviewed": 0,
    "status": "none known",
-   "version": "v5.5"
+   "version": "v5.5.6"
   },
   {
    "advisories": [],
@@ -432,17 +396,32 @@ globalThis.KB_VULNERABILITIES = {
    "version": "20.1.0"
   },
   {
-   "advisories": [],
-   "commit": "22098d41c6620ce07cf8a0134d37302355e1e5ef",
-   "count": 0,
+   "advisories": [
+    {
+     "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+     "id": "CVE-2026-115489",
+     "severity": "high",
+     "summary": "Non-null-terminated output from `mbedtls_x509_dn_gets()`",
+     "url": "https://osv.dev/vulnerability/CVE-2026-115489"
+    },
+    {
+     "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+     "id": "CVE-2026-115493",
+     "severity": "critical",
+     "summary": "Spectre-PHT bypass of hardware AES and GCM",
+     "url": "https://osv.dev/vulnerability/CVE-2026-115493"
+    }
+   ],
+   "commit": "068ff080b369adfac81509f9b57b2afabaf82dc5",
+   "count": 2,
    "kind": "sdk-library",
    "name": "mbedtls",
-   "note": "ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned.",
-   "open": 0,
-   "purl": "pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.3",
+   "note": "ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned. OSV lists only a part: of the 22 upstream advisories of 2026-11, 21 name 3.6.7 as affected, and OSV reports two of them. Read the upstream list (<https://mbed-tls.readthedocs.io/en/latest/security-advisories/>) for this component. ESP-IDF v5.5.7 ships 3.6.8, which fixes 19 of them; for the other two upstream gives only workarounds.",
+   "open": 2,
+   "purl": "pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.7",
    "reviewed": 0,
-   "status": "none known",
-   "version": "3.6.3"
+   "status": "advisories open",
+   "version": "3.6.7"
   },
   {
    "advisories": [],
@@ -481,121 +460,29 @@ globalThis.KB_VULNERABILITIES = {
    "version": "v1.4.1"
   },
   {
-   "advisories": [
-    {
-     "cvss": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
-     "id": "CVE-2026-120020",
-     "severity": "medium",
-     "summary": "Unbounded spin and network RX deadlock in TCP socket recv() with MSG_WAITALL on non-blocking sockets",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120020"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
-     "id": "CVE-2026-120021",
-     "severity": "low",
-     "summary": "Shell obscured input mode reveals masked input (passwords) in cleartext on line redraw and history recall",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120021"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:L/I:L/A:N",
-     "id": "CVE-2026-120022",
-     "severity": "low",
-     "summary": "Xtensa lazy HiFi sharing leaks coprocessor registers across threads on interrupt-driven context switch",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120022"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
-     "id": "CVE-2026-120023",
-     "severity": "medium",
-     "summary": "Race between rx_thread and UART ISR in Bluetooth H:4 HCI driver leaks RX buffers, causing persistent denial of service",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120023"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
-     "id": "CVE-2026-120024",
-     "severity": "low",
-     "summary": "Out-of-bounds read in IPv4 header checksum calculation in Zephyr networking stack",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120024"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
-     "id": "CVE-2026-120025",
-     "severity": "medium",
-     "summary": "Bluetooth Classic L2CAP Echo Request timer left armed across disconnect corrupts kernel timeout queue",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120025"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
-     "id": "CVE-2026-120026",
-     "severity": "medium",
-     "summary": "DHCPv4 client applies gateway, DNS and lease options from replies its state machine rejects",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120026"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:P/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:H",
-     "id": "CVE-2026-120027",
-     "severity": "medium",
-     "summary": "Out-of-bounds write in Bluetooth H:4 UART HCI driver deferred RX buffer allocation",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120027"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
-     "id": "CVE-2026-120028",
-     "severity": "high",
-     "summary": "eSPI syscall verifiers validate the live user packet instead of the kernel copy, allowing user-mode kernel memory writes",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120028"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
-     "id": "CVE-2026-120029",
-     "severity": "high",
-     "summary": "Kernel out-of-bounds read/write via oversized buffer_size in k_pipe_init syscall",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120029"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
-     "id": "CVE-2026-120030",
-     "severity": "high",
-     "summary": "arm64 MMU memory-domain partitions and user stacks mapped to the wrong physical frames, exposing reused memory to user mode",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120030"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:P/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:H",
-     "id": "CVE-2026-120031",
-     "severity": "medium",
-     "summary": "Use-after-free of queued net_buf in NXP MCUX UDC endpoint enqueue",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120031"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L",
-     "id": "CVE-2026-120669",
-     "severity": "medium",
-     "summary": "Use-after-free of a QUIC stream while delivering STREAM frame data in the Zephyr QUIC stack",
-     "url": "https://osv.dev/vulnerability/CVE-2026-120669"
-    }
-   ],
-   "commit": "41d10b59730406bbab4ca9f1fbbe9e96aafb4966",
-   "count": 13,
+   "advisories": [],
+   "commit": "4e66dbffab0d56bca34990519c5d1cdcc98dcf36",
+   "count": 0,
    "kind": "toolchain",
    "name": "python-devicetree",
    "note": "Five host-side Python files of the Zephyr repository, vendored unmodified; the kb tool reads board trees with them. They never reach a firmware image. OSV knows only the whole Zephyr repository, so advisories for the Zephyr kernel, drivers and subsystems appear here too.",
-   "open": 13,
-   "purl": "pkg:github/zephyrproject-rtos/zephyr@41d10b59730406bbab4ca9f1fbbe9e96aafb4966",
+   "open": 0,
+   "purl": "pkg:github/zephyrproject-rtos/zephyr@4e66dbffab0d56bca34990519c5d1cdcc98dcf36",
    "reviewed": 0,
-   "status": "advisories open",
-   "version": "v4.5.0"
+   "status": "none known",
+   "version": "v4.5.1"
   },
   {
    "advisories": [],
-   "commit": "0dbb3f71c5f6fae3747a9d935372773762baf852",
+   "commit": "ad902cadceb39d0825a97e25ecb5867641f606ba",
    "count": 0,
    "kind": "sdk-library",
    "name": "spiffs",
    "open": 0,
-   "purl": "pkg:github/pellepl/spiffs@0dbb3f71c5f6fae3747a9d935372773762baf852",
+   "purl": "pkg:github/pellepl/spiffs@ad902cadceb39d0825a97e25ecb5867641f606ba",
    "reviewed": 0,
    "status": "none known",
-   "version": "0dbb3f71c5f6"
+   "version": "ad902cadceb3"
   },
   {
    "advisories": [
@@ -740,10 +627,10 @@ globalThis.KB_VULNERABILITIES = {
  "stale_after_days": 10,
  "status": "advisories open",
  "totals": {
-  "advisories": 26,
+  "advisories": 10,
   "components": 39,
-  "open": 18,
+  "open": 2,
   "reviewed": 8,
-  "with_advisories": 3
+  "with_advisories": 2
  }
 };
