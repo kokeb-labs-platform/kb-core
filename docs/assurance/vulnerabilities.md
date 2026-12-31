@@ -13,7 +13,7 @@ For `mbedtls` the scan also reads the project's own list, [Mbed TLS security
 advisories](https://mbed-tls.readthedocs.io/en/latest/security-advisories/) (91 advisories, revision `8ca94ff67e13`),
 because OSV holds only a part of it.
 
-**23 open, 8 reviewed** of 31 advisories for 2 of the 39 pinned components; **none known** for the others.
+**4 open, 8 reviewed** of 12 advisories for 2 of the 39 pinned components; **none known** for the others.
 
 An advisory means the database lists the pinned commit, or the project's own list the pinned version, as affected. It
 is not a verdict on whether kb-core or a product built from it is exposed: read the advisory, then decide, and record
@@ -59,13 +59,13 @@ list of what is not scanned is below.
 | `driver-tmc5160` | driver | `v0.1.0-rc.3` | `2d4c41089f62` | none known | 0 | 0 |
 | `driver-tmc9660` | driver | `v0.1.0-rc.5` | `b5b86ef71b18` | none known | 0 | 0 |
 | `driver-ws2812-rmt` | driver | `v0.1.0-rc.3` | `8627e1c3c061` | none known | 0 | 0 |
-| `esp-idf` | sdk | `v5.5.6` | `880a203ae603` | none known | 0 | 0 |
+| `esp-idf` | sdk | `v5.5.7` | `90072eb93770` | none known | 0 | 0 |
 | `freertos-kernel` | sdk-library | `V10.5.1` | `def7d2df2b05` | none known | 0 | 0 |
 | `gcc-arm-none-eabi` | toolchain | `14.3.0` | `c9cd41fba9eb` | none known | 0 | 0 |
-| `gcc-esp-elf` | toolchain | `14.2.0` | `04696df09633` | none known | 0 | 0 |
+| `gcc-esp-elf` | toolchain | `14.4.0` | `98859340e091` | none known | 0 | 0 |
 | `kb-core` | framework | `v0.1.0-rc.5` | `e8dab90832e8` | none known | 0 | 0 |
 | `llvm-project` | toolchain | `20.1.0` | `24a30daaa559` | none known | 0 | 0 |
-| `mbedtls` | sdk-library | `3.6.7` | `068ff080b369` | advisories open | 23 | 0 |
+| `mbedtls` | sdk-library | `3.6.8` | `82e69999f911` | advisories open | 4 | 0 |
 | `micro-ecc` | sdk-library | `24c60e243580` | `24c60e243580` | none known | 0 | 0 |
 | `port-esp32` | port | `v0.1.0-rc.2` | `45362451cf22` | none known | 0 | 0 |
 | `protobuf-c` | sdk-library | `v1.4.1` | `abc67a11c6db` | none known | 0 | 0 |
@@ -90,7 +90,7 @@ Notes on what was asked about:
 - `kb-core`: Its own released code, so a security advisory published for kb-core is seen by the scan.
 - `mbedtls`: ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned, and the project's own list
   is asked about the version number. An advisory of that list can depend on the build configuration, which the scan
-  does not know. ESP-IDF v5.5.7 ships 3.6.8.
+  does not know.
 - `python-devicetree`: Five host-side Python files of the Zephyr repository, vendored unmodified; the kb tool reads
   board trees with them. They never reach a firmware image. OSV knows only the whole Zephyr repository, so advisories
   for the Zephyr kernel, drivers and subsystems appear here too.
@@ -107,36 +107,17 @@ Listed in `tools/vuln/scope.json`; the scan says nothing about these.
   in each CI run, not here.
 - **Dependencies of a product built with kb-core**: Outside this repository; a product's own scan covers them.
 
-## mbedtls 3.6.7
+## mbedtls 3.6.8
 
-Package URL `pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.7`.
+Package URL `pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.8`.
 
 ### Open
 
 | Advisory | Severity | Summary |
 | --- | --- | --- |
 | [CVE-2025-66442](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-03-compiler-induced-constant-time-violations/) | low | Compiler-induced constant-time violations |
-| [CVE-2026-115488](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-resize-heartbleed/) | high | TLS 1.2 renegotiation can disclose memory during output buffer resize |
-| [CVE-2026-115489](https://osv.dev/vulnerability/CVE-2026-115489) | high | Non-null-terminated output from `mbedtls_x509_dn_gets()` |
-| [CVE-2026-115490](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls-version-confusion/) | high | TLS client completes a TLS 1.3 handshake without secret keying material |
-| [CVE-2026-115491](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls13-session-ticket-memory-leak/) | low | TLS 1.3 session ticket rejection resource leak |
 | [CVE-2026-115492](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-aes-rom-tables/) | medium | AES timing side channel through flash reads to ROM table |
-| [CVE-2026-115493](https://osv.dev/vulnerability/CVE-2026-115493) | critical | Spectre-PHT bypass of hardware AES and GCM |
-| [CVE-2026-116375](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls-1-3-hrr-can-bypass-sni/) | high | TLS 1.3 HRR can bypass SNI-based client authentication |
 | [CVE-2026-116462](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-crl-name-matching/) | medium | Strict name matching in certificate revocation |
-| [CVE-2026-50582](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-pkcs5-pkcs12-iteration-count/) | low | Unbounded iteration count in PKCS5/PKCS12 |
-| [CVE-2026-90469](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-ecjpake-buffer-overflow/) | high | ECJPAKE serialization can write beyond undersized output buffers |
-| [CVE-2026-90470](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-wildcard-type-confusion/) | medium | Subject Alternative Name type confusion in certificate verification |
-| [CVE-2026-90475](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-crl-append-allocation-failure/) | high | CRL append allocation failure can invalidate trusted revocation state |
-| [CVE-2026-93776](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-sni-session-resumption-authentication-bypass/) | high | Client-authentication bypass through cross-SNI session resumption |
-| [CVE-2026-93777](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls12-server-accepts-disallowed-certificate-verify-algorithms/) | low | TLS 1.2 server accepts client CertificateVerify algorithms outside configured sig_algs |
-| [CVE-2026-93831](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls12-resumption-with-tls13-ticket/) | high | Client impersonation using a TLS 1.3 ticket in TLS 1.2 session resumption |
-| [CVE-2026-93833](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-spectre-cipher-ccm/) | medium | Spectre-PHT side channel in the cipher module |
-| [CVE-2026-93835](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-spectre-ecdsa/) | medium | Spectre-PHT side channel in ECDSA |
-| [CVE-2026-93842](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-spectre-psa-load/) | low | Spectre-PHT side channel in PSA ECC operations |
-| [CVE-2026-93843](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls13-transform-resource-leak/) | low | TLS 1.3 transform setup resource leak |
-| [CVE-2026-93844](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-vbl_buffer_resize/) | high | Use-after-free in TLS 1.2 clients in renegotiation with variable buffer length |
-| [CVE-2026-93845](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-p256m-secret-dependent-borrow-branches/) | medium | Secret-dependent branches in p256-m P-256 arithmetic |
 | [mbedtls-security-advisory-2020-09-3](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2020-09-3/) | low | Protocol weakness in DHE-PSK key exchange |
 
 ## threadx v6.5.2.202603b_rel

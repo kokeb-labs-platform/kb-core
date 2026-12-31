@@ -5,15 +5,18 @@ Prepared 2026-12-31. Approval: open.
 This is the review of the 18 advisories of issue #26 (scan of 2026-12-31), read at osv.dev and in the code: kb-core
 `d2d147e`, port-esp32 `0377c95`, port-stm32 `6aaf08a`, ESP-IDF v5.5.6. It says what was changed and what stays open.
 
+**Later on the same day ESP-IDF moved to v5.5.7.** The results below say what that changed. The evidence for cJSON was
+read in v5.5.6 and checked again for v5.5.7.
+
 ## Result
 
 | Component | Advisories | Exposed through kb-core or the ports | Change | State |
 | --- | --- | --- | --- | --- |
 | python-devicetree | 13 | No: the affected files are not in this repository | Pin moved from Zephyr v4.5.0 to v4.5.1 | Closed |
 | cJSON (in ESP-IDF) | 5 | No call found. A product can be exposed through its own code | None: no release has the fixes | **Open** |
-| Mbed TLS (in ESP-IDF) | 23, 2 of them in OSV | Not reviewed one by one | None yet: ESP-IDF v5.5.7 has the newer version | **Open** |
+| Mbed TLS (in ESP-IDF) | 23, 2 of them in OSV | Not reviewed one by one | ESP-IDF moved to v5.5.7 with Mbed TLS 3.6.8 | 19 closed, **4 open** |
 
-The scan and the SBOMs now name ESP-IDF **v5.5.6**, the release of the container in `ci-exports.yml`. They said v5.5.
+The scan and the SBOMs first moved to ESP-IDF **v5.5.6**, the release of the container in `ci-exports.yml`. They said v5.5.
 `tools/vuln/idf_pin.py` fails when the two differ again. The change has two effects on the list of open advisories:
 
 - **The five cJSON advisories leave it, but they are not fixed.** This page keeps them as open.
@@ -24,7 +27,7 @@ what the review rule asks for.
 
 ## cJSON: 5 advisories, open
 
-ESP-IDF v5.5.6 holds cJSON `b2890c8d76bb`, four commits after v1.7.19, the newest release.
+ESP-IDF v5.5.6 and v5.5.7 hold cJSON `b2890c8d76bb`, four commits after v1.7.19, the newest release.
 
 | Advisory | Affected part | Exposed | Evidence | Fixed upstream | State |
 | --- | --- | --- | --- | --- | --- |
@@ -43,6 +46,7 @@ ESP-IDF v5.5.6 holds cJSON `b2890c8d76bb`, four commits after v1.7.19, the newes
 - **C3, inside ESP-IDF v5.5.6:** one component requires `json`: `wifi_provisioning` (`CMakeLists.txt:42`). Neither it
   nor `protocomm` calls `cJSON_Utils` or `cJSON_Compare`. It does call `cJSON_Duplicate` and `cJSON_Delete`, on data
   it builds itself as far as the call names show. Managed components outside ESP-IDF were not read.
+  In v5.5.7 the same component requires `json`, and the two components make the same cJSON calls.
 
 **Why the scan does not list them.** OSV's ranges end with `last_affected` at v1.7.19, and the commit in ESP-IDF is
 later. From the commit in v5.5 (`8f2beb57ddad`) to this one, `cJSON_Utils.c` changed in one line, which is another fix (below).
@@ -53,22 +57,22 @@ release has the fixes and ESP-IDF ships it.
 in `decode_array_index_from_pointer` (`cJSON_Utils.c`). It applied to the commit in v5.5, and the scan never listed it:
 OSV's range ends at v1.7.18, 13 commits earlier. The fix is upstream commit `74e1ff4994`.
 
-## Mbed TLS: open
+## Mbed TLS: 19 closed, 4 open
 
-ESP-IDF v5.5.6 holds Mbed TLS 3.6.7. OSV lists two advisories for it, both fixed in 3.6.8:
+ESP-IDF v5.5.6 held Mbed TLS 3.6.7. OSV lists two advisories for it, both fixed in 3.6.8:
 
 | Advisory | Affected part | Severity (upstream) | When it applies, as upstream says | State |
 | --- | --- | --- | --- | --- |
-| [CVE-2026-115489](https://osv.dev/vulnerability/CVE-2026-115489) | `mbedtls_x509_dn_gets()` | High | The application calls it with a buffer that is not cleared | Open |
-| [CVE-2026-115493](https://osv.dev/vulnerability/CVE-2026-115493) | AES and GCM with a software fallback | Medium (the scan computes critical from the CVSS vector) | Processors with speculative execution and AESNI or AESCE | Open |
+| [CVE-2026-115489](https://osv.dev/vulnerability/CVE-2026-115489) | `mbedtls_x509_dn_gets()` | High | The application calls it with a buffer that is not cleared | Closed: 3.6.8 |
+| [CVE-2026-115493](https://osv.dev/vulnerability/CVE-2026-115493) | AES and GCM with a software fallback | Medium (the scan computes critical from the CVSS vector) | Processors with speculative execution and AESNI or AESCE | Closed: 3.6.8 |
 
 **The database shows only a part.** The [upstream list](https://mbed-tls.readthedocs.io/en/latest/security-advisories/)
 has 22 advisories of November 2026. 21 of them name 3.6.7 as affected; several are rated high and concern TLS. The scan
 also listed nothing for 3.6.3, the version in v5.5, which upstream names as affected too. **The scan therefore reads the
 upstream list as well since this review**, and finds 23 advisories that name 3.6.7: these 21 and two older ones.
 
-- **Fix:** ESP-IDF v5.5.7 (2026-12-16) holds Mbed TLS 3.6.8, which fixes 19 of the 23. The other four have
-  no fixed release and stay open; the next table has their workarounds.
+- **Fix:** kb-core now names ESP-IDF v5.5.7 (2026-12-16). It holds Mbed TLS 3.6.8, which fixes 19 of the 23. The other
+  four have no fixed release and stay open; the next table has their workarounds.
 - **Use:** kb-core, port-esp32 and port-stm32 do not name Mbed TLS in their source. driver-se05x has an optional crypto
   port over its PSA interface, in the examples. A product that uses TLS or certificates of ESP-IDF is exposed as upstream
   describes.

@@ -317,15 +317,15 @@
   },
   {
    "advisories": [],
-   "commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+   "commit": "90072eb93770b5edeea9fe97456a240fc71645fd",
    "count": 0,
    "kind": "sdk",
    "name": "esp-idf",
    "open": 0,
-   "purl": "pkg:github/espressif/esp-idf@v5.5.6",
+   "purl": "pkg:github/espressif/esp-idf@v5.5.7",
    "reviewed": 0,
    "status": "none known",
-   "version": "v5.5.6"
+   "version": "v5.5.7"
   },
   {
    "advisories": [],
@@ -355,16 +355,16 @@
   },
   {
    "advisories": [],
-   "commit": "04696df09633baf97cdbbdd6e9929b9d472161d3",
+   "commit": "98859340e0916f004ac78d5fe20549fb100d41aa",
    "count": 0,
    "kind": "toolchain",
    "name": "gcc-esp-elf",
    "note": "Espressif builds this GCC from its own fork; the upstream tag of the same version is scanned.",
    "open": 0,
-   "purl": "pkg:github/gcc-mirror/gcc@releases%2Fgcc-14.2.0",
+   "purl": "pkg:github/gcc-mirror/gcc@releases%2Fgcc-14.4.0",
    "reviewed": 0,
    "status": "none known",
-   "version": "14.2.0"
+   "version": "14.4.0"
   },
   {
    "advisories": [],
@@ -400,48 +400,10 @@
      "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-03-compiler-induced-constant-time-violations/"
     },
     {
-     "id": "CVE-2026-115488",
-     "severity": "high",
-     "summary": "TLS 1.2 renegotiation can disclose memory during output buffer resize",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-resize-heartbleed/"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-     "id": "CVE-2026-115489",
-     "severity": "high",
-     "summary": "Non-null-terminated output from `mbedtls_x509_dn_gets()`",
-     "url": "https://osv.dev/vulnerability/CVE-2026-115489"
-    },
-    {
-     "id": "CVE-2026-115490",
-     "severity": "high",
-     "summary": "TLS client completes a TLS 1.3 handshake without secret keying material",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls-version-confusion/"
-    },
-    {
-     "id": "CVE-2026-115491",
-     "severity": "low",
-     "summary": "TLS 1.3 session ticket rejection resource leak",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls13-session-ticket-memory-leak/"
-    },
-    {
      "id": "CVE-2026-115492",
      "severity": "medium",
      "summary": "AES timing side channel through flash reads to ROM table",
      "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-aes-rom-tables/"
-    },
-    {
-     "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
-     "id": "CVE-2026-115493",
-     "severity": "critical",
-     "summary": "Spectre-PHT bypass of hardware AES and GCM",
-     "url": "https://osv.dev/vulnerability/CVE-2026-115493"
-    },
-    {
-     "id": "CVE-2026-116375",
-     "severity": "high",
-     "summary": "TLS 1.3 HRR can bypass SNI-based client authentication",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls-1-3-hrr-can-bypass-sni/"
     },
     {
      "id": "CVE-2026-116462",
@@ -450,97 +412,19 @@
      "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-crl-name-matching/"
     },
     {
-     "id": "CVE-2026-50582",
-     "severity": "low",
-     "summary": "Unbounded iteration count in PKCS5/PKCS12",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-pkcs5-pkcs12-iteration-count/"
-    },
-    {
-     "id": "CVE-2026-90469",
-     "severity": "high",
-     "summary": "ECJPAKE serialization can write beyond undersized output buffers",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-ecjpake-buffer-overflow/"
-    },
-    {
-     "id": "CVE-2026-90470",
-     "severity": "medium",
-     "summary": "Subject Alternative Name type confusion in certificate verification",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-wildcard-type-confusion/"
-    },
-    {
-     "id": "CVE-2026-90475",
-     "severity": "high",
-     "summary": "CRL append allocation failure can invalidate trusted revocation state",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-crl-append-allocation-failure/"
-    },
-    {
-     "id": "CVE-2026-93776",
-     "severity": "high",
-     "summary": "Client-authentication bypass through cross-SNI session resumption",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-sni-session-resumption-authentication-bypass/"
-    },
-    {
-     "id": "CVE-2026-93777",
-     "severity": "low",
-     "summary": "TLS 1.2 server accepts client CertificateVerify algorithms outside configured sig_algs",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls12-server-accepts-disallowed-certificate-verify-algorithms/"
-    },
-    {
-     "id": "CVE-2026-93831",
-     "severity": "high",
-     "summary": "Client impersonation using a TLS 1.3 ticket in TLS 1.2 session resumption",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls12-resumption-with-tls13-ticket/"
-    },
-    {
-     "id": "CVE-2026-93833",
-     "severity": "medium",
-     "summary": "Spectre-PHT side channel in the cipher module",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-spectre-cipher-ccm/"
-    },
-    {
-     "id": "CVE-2026-93835",
-     "severity": "medium",
-     "summary": "Spectre-PHT side channel in ECDSA",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-spectre-ecdsa/"
-    },
-    {
-     "id": "CVE-2026-93842",
-     "severity": "low",
-     "summary": "Spectre-PHT side channel in PSA ECC operations",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-spectre-psa-load/"
-    },
-    {
-     "id": "CVE-2026-93843",
-     "severity": "low",
-     "summary": "TLS 1.3 transform setup resource leak",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-tls13-transform-resource-leak/"
-    },
-    {
-     "id": "CVE-2026-93844",
-     "severity": "high",
-     "summary": "Use-after-free in TLS 1.2 clients in renegotiation with variable buffer length",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-vbl_buffer_resize/"
-    },
-    {
-     "id": "CVE-2026-93845",
-     "severity": "medium",
-     "summary": "Secret-dependent branches in p256-m P-256 arithmetic",
-     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-p256m-secret-dependent-borrow-branches/"
-    },
-    {
      "id": "mbedtls-security-advisory-2020-09-3",
      "severity": "low",
      "summary": "Protocol weakness in DHE-PSK key exchange",
      "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2020-09-3/"
     }
    ],
-   "commit": "068ff080b369adfac81509f9b57b2afabaf82dc5",
-   "count": 23,
+   "commit": "82e69999f91126589a28b70dd75b69fbcabe2711",
+   "count": 4,
    "kind": "sdk-library",
    "name": "mbedtls",
-   "note": "ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned, and the project's own list is asked about the version number. An advisory of that list can depend on the build configuration, which the scan does not know. ESP-IDF v5.5.7 ships 3.6.8.",
-   "open": 23,
-   "purl": "pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.7",
+   "note": "ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned, and the project's own list is asked about the version number. An advisory of that list can depend on the build configuration, which the scan does not know.",
+   "open": 4,
+   "purl": "pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.8",
    "reviewed": 0,
    "status": "advisories open",
    "upstream_list": {
@@ -549,7 +433,7 @@
     "read": 91,
     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/"
    },
-   "version": "3.6.7"
+   "version": "3.6.8"
   },
   {
    "advisories": [],
@@ -755,9 +639,9 @@
  "stale_after_days": 10,
  "status": "advisories open",
  "totals": {
-  "advisories": 31,
+  "advisories": 12,
   "components": 39,
-  "open": 23,
+  "open": 4,
   "reviewed": 8,
   "with_advisories": 2
  }

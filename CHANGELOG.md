@@ -16,6 +16,9 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Changed
 
+- **ESP-IDF moves to v5.5.7** (container of `ci-exports.yml`, SBOMs, scan, SOUP list). Its Mbed TLS 3.6.8 fixes 19 of
+  the 23 advisories of 3.6.7; the other four have no fixed release and stay open, with their workarounds on the review
+  page. Its cJSON is the same, so the five cJSON advisories stay open too. Its compiler is GCC 14.4.0 (was 14.2.0).
 - **The SBOMs and the vulnerability scan name ESP-IDF v5.5.6**, the release CI builds with; they said v5.5. Its cJSON,
   Mbed TLS (3.6.7) and spiffs are newer. Five cJSON advisories leave the scan's list because OSV's ranges end at
   v1.7.19, **not because they are fixed**; the scope note says so. Two Mbed TLS advisories are new in the list.

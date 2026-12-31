@@ -24,7 +24,7 @@ function run(drivers, family = 'esp32', target = 'esp32s3', rtos = 'freertos') {
 const day = (s) => new Date(`${s}T12:00:00Z`);
 const fx = (checked, extra = []) => ({ schema: 'kb-vulns/1', checked_at: checked, stale_after_days: 10, components: [
   { name: 'driver-bmp581', version: 'v0.1.0-rc.1', status: 'none known', count: 0, advisories: [] },
-  { name: 'esp-idf', version: 'v5.5.6', status: 'advisories found', count: 1,
+  { name: 'esp-idf', version: 'v5.5.7', status: 'advisories found', count: 1,
     advisories: [{ id: 'GHSA-aaaa', severity: 'high', summary: 'x', url: 'https://osv.dev/vulnerability/GHSA-aaaa' },
       { id: 'GHSA-bad', severity: 'low', summary: 'y', url: 'javascript:alert(1)' }] }, ...extra] });
 
@@ -104,7 +104,7 @@ test('a stale scan is never a good state: out of date without an open advisory, 
 });
 
 test('a pin at another version than the scan is not scanned; the SDK matches by name; links must be https', () => {
-  const other = M.cve(fx('2026-11-20'), [{ name: 'driver-bmp581', label: 'BMP581', version: '0.2.0' }, { name: 'esp-idf', label: 'esp-idf', version: 'v5.5.6' },
+  const other = M.cve(fx('2026-11-20'), [{ name: 'driver-bmp581', label: 'BMP581', version: '0.2.0' }, { name: 'esp-idf', label: 'esp-idf', version: 'v5.5.7' },
     { name: 'threadx', label: 'threadx', version: null }], day('2026-11-21'));
   assert.equal(other.items[0].state, 'not scanned');
   const sdk = other.items[1];

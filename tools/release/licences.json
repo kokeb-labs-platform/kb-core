@@ -19,7 +19,7 @@
   },
   "esp-idf": {
    "spdx": "Apache-2.0",
-   "source": "https://raw.githubusercontent.com/espressif/esp-idf/880a203ae603d08a94d06aa01e0d6761958e5e9e/LICENSE"
+   "source": "https://raw.githubusercontent.com/espressif/esp-idf/90072eb93770b5edeea9fe97456a240fc71645fd/LICENSE"
   },
   "freertos-kernel": {
    "spdx": "MIT",
@@ -31,7 +31,7 @@
   },
   "gcc-esp-elf": {
    "spdx": "GPL-3.0-or-later",
-   "source": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/gcc/gcc.cc"
+   "source": "https://raw.githubusercontent.com/gcc-mirror/gcc/98859340e0916f004ac78d5fe20549fb100d41aa/gcc/gcc.cc"
   },
   "llvm-project": {
    "spdx": "Apache-2.0 WITH LLVM-exception",
@@ -39,7 +39,7 @@
   },
   "mbedtls": {
    "spdx": "Apache-2.0 OR GPL-2.0-or-later",
-   "source": "https://raw.githubusercontent.com/Mbed-TLS/mbedtls/068ff080b369adfac81509f9b57b2afabaf82dc5/LICENSE"
+   "source": "https://raw.githubusercontent.com/Mbed-TLS/mbedtls/82e69999f91126589a28b70dd75b69fbcabe2711/LICENSE"
   },
   "micro-ecc": {
    "spdx": "BSD-2-Clause",
