@@ -9,10 +9,15 @@ the commit of each pinned component, so a release candidate and a moved tag are 
 scan workflow repeats it, rebuilds this page and the configurator's data, and opens an issue when an advisory appears;
 it commits nothing. If the data is more than 10 days old the configurator and this page say so.
 
-**18 open, 8 reviewed** of 26 advisories for 3 of the 39 pinned components; **none known** for the others.
+For `mbedtls` the scan also reads the project's own list, [Mbed TLS security
+advisories](https://mbed-tls.readthedocs.io/en/latest/security-advisories/) (91 advisories, revision `8ca94ff67e13`),
+because OSV holds only a part of it.
 
-An advisory means the database lists the pinned commit as affected. It is not a verdict on whether kb-core or a
-product built from it is exposed: read the advisory, then decide, and record the decision in the [SOUP list](soup.md).
+**4 open, 8 reviewed** of 12 advisories for 2 of the 39 pinned components; **none known** for the others.
+
+An advisory means the database lists the pinned commit, or the project's own list the pinned version, as affected. It
+is not a verdict on whether kb-core or a product built from it is exposed: read the advisory, then decide, and record
+the decision in the [SOUP list](soup.md).
 
 A reviewed advisory is one on the reviewed list, `tools/vuln/reviewed.json` (`kb-vex/1`): its primary source, the
 upstream advisory, names the exact pinned version as patched, and the entry holds the reason, the source and the date
@@ -29,7 +34,7 @@ list of what is not scanned is below.
 | Component | Kind | Version | Commit | Status | Open | Reviewed |
 | --- | --- | --- | --- | --- | --- | --- |
 | `canopennode` | framework | `v4.1` | `ac2140717c3c` | none known | 0 | 0 |
-| `cjson` | sdk-library | `1.7.18+13` | `8f2beb57ddad` | advisories open | 5 | 0 |
+| `cjson` | sdk-library | `1.7.19+4` | `b2890c8d76bb` | none known | 0 | 0 |
 | `cmake` | toolchain | `3.30.2` | `d88682dff6bf` | none known | 0 | 0 |
 | `driver-ads7952` | driver | `v0.1.0-rc.3` | `9d28a241ec00` | none known | 0 | 0 |
 | `driver-ads9324` | driver | `v0.1.0-rc.3` | `021ac502c9b1` | none known | 0 | 0 |
@@ -54,34 +59,38 @@ list of what is not scanned is below.
 | `driver-tmc5160` | driver | `v0.1.0-rc.3` | `2d4c41089f62` | none known | 0 | 0 |
 | `driver-tmc9660` | driver | `v0.1.0-rc.5` | `b5b86ef71b18` | none known | 0 | 0 |
 | `driver-ws2812-rmt` | driver | `v0.1.0-rc.3` | `8627e1c3c061` | none known | 0 | 0 |
-| `esp-idf` | sdk | `v5.5` | `8c750b088c7c` | none known | 0 | 0 |
+| `esp-idf` | sdk | `v5.5.7` | `90072eb93770` | none known | 0 | 0 |
 | `freertos-kernel` | sdk-library | `V10.5.1` | `def7d2df2b05` | none known | 0 | 0 |
 | `gcc-arm-none-eabi` | toolchain | `14.3.0` | `c9cd41fba9eb` | none known | 0 | 0 |
-| `gcc-esp-elf` | toolchain | `14.2.0` | `04696df09633` | none known | 0 | 0 |
+| `gcc-esp-elf` | toolchain | `14.4.0` | `98859340e091` | none known | 0 | 0 |
 | `kb-core` | framework | `v0.1.0-rc.5` | `e8dab90832e8` | none known | 0 | 0 |
 | `llvm-project` | toolchain | `20.1.0` | `24a30daaa559` | none known | 0 | 0 |
-| `mbedtls` | sdk-library | `3.6.3` | `22098d41c662` | none known | 0 | 0 |
+| `mbedtls` | sdk-library | `3.6.8` | `82e69999f911` | advisories open | 4 | 0 |
 | `micro-ecc` | sdk-library | `24c60e243580` | `24c60e243580` | none known | 0 | 0 |
 | `port-esp32` | port | `v0.1.0-rc.2` | `45362451cf22` | none known | 0 | 0 |
 | `protobuf-c` | sdk-library | `v1.4.1` | `abc67a11c6db` | none known | 0 | 0 |
-| `python-devicetree` | toolchain | `v4.5.0` | `41d10b597304` | advisories open | 13 | 0 |
-| `spiffs` | sdk-library | `0dbb3f71c5f6` | `0dbb3f71c5f6` | none known | 0 | 0 |
+| `python-devicetree` | toolchain | `v4.5.1` | `4e66dbffab0d` | none known | 0 | 0 |
+| `spiffs` | sdk-library | `ad902cadceb3` | `ad902cadceb3` | none known | 0 | 0 |
 | `threadx` | rtos | `v6.5.2.202603b_rel` | `b2868c3d2849` | reviewed: fixed in the pinned version | 0 | 8 |
 
 Notes on what was asked about:
 
 - `canopennode`: The CANopen stack of the device node: built only for an image that selects the canopen part, behind
   kb-core's own boundary (components/lib/canopen/boundary/).
-- `cjson`: The pinned commit is an upstream commit, 13 commits after v1.7.18. kb-core, the pinned drivers and the
-  ports make no cJSON call (code search of 2026-12-02). The advisories open against this commit are in the JSON
-  Pointer, JSON Patch and Merge Patch functions of cJSON_Utils and in cJSON_Compare; no fixed upstream release exists
-  yet. A product is exposed only if its own code, or an ESP-IDF component it enables, calls those functions on
-  untrusted input.
+- `cjson`: The pinned commit is an upstream commit, 4 commits after v1.7.19, the newest release. OSV lists no advisory
+  for it, but five are still open in this code: CVE-2026-29036, CVE-2026-67215, CVE-2026-67216, CVE-2026-67217 and
+  CVE-2026-87933. They are missing only because the ranges of the database end at v1.7.19, not because they are fixed;
+  no release has the fixes. docs/assurance/advisory-review-2026-12-31.md keeps them listed as open. CVE-2025-57052 is
+  fixed in this commit. kb-core, the pinned drivers and the ports make no cJSON call (code search of 2026-12-31). A
+  product is exposed if its own code, or an ESP-IDF component it enables, calls the affected functions on untrusted
+  input.
 - `freertos-kernel`: ESP-IDF ships its own modified copy of this version; the upstream tag is scanned.
 - `gcc-arm-none-eabi`: Arm builds this GCC from its own sources; the upstream tag of the same version is scanned.
 - `gcc-esp-elf`: Espressif builds this GCC from its own fork; the upstream tag of the same version is scanned.
 - `kb-core`: Its own released code, so a security advisory published for kb-core is seen by the scan.
-- `mbedtls`: ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned.
+- `mbedtls`: ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned, and the project's own list
+  is asked about the version number. An advisory of that list can depend on the build configuration, which the scan
+  does not know.
 - `python-devicetree`: Five host-side Python files of the Zephyr repository, vendored unmodified; the kb tool reads
   board trees with them. They never reach a firmware image. OSV knows only the whole Zephyr repository, so advisories
   for the Zephyr kernel, drivers and subsystems appear here too.
@@ -98,41 +107,18 @@ Listed in `tools/vuln/scope.json`; the scan says nothing about these.
   in each CI run, not here.
 - **Dependencies of a product built with kb-core**: Outside this repository; a product's own scan covers them.
 
-## cjson 1.7.18+13
+## mbedtls 3.6.8
 
-Package URL `pkg:github/DaveGamble/cJSON@8f2beb57ddad1f94bed899790b00f46df893ccac`.
-
-### Open
-
-| Advisory | Severity | Summary |
-| --- | --- | --- |
-| [CVE-2026-29036](https://osv.dev/vulnerability/CVE-2026-29036) | unrated | cJSON 1.7.19 Wrong-Key Modification via JSON Pointer Escape Decoding |
-| [CVE-2026-67215](https://osv.dev/vulnerability/CVE-2026-67215) | unrated | cJSON JSON Patch copy/add Uncontrolled Recursion Stack Exhaustion |
-| [CVE-2026-67216](https://osv.dev/vulnerability/CVE-2026-67216) | unrated | cJSON cJSON_Compare Exponential Complexity Denial of Service |
-| [CVE-2026-67217](https://osv.dev/vulnerability/CVE-2026-67217) | unrated | cJSON JSON Patch Non-Atomic Application Destroys Data Before Validation |
-| [CVE-2026-87933](https://osv.dev/vulnerability/CVE-2026-87933) | unrated | DaveGamble cJSON cJSON_Utils.c cJSONUtils_MergePatch use after free |
-
-## python-devicetree v4.5.0
-
-Package URL `pkg:github/zephyrproject-rtos/zephyr@41d10b59730406bbab4ca9f1fbbe9e96aafb4966`.
+Package URL `pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.8`.
 
 ### Open
 
 | Advisory | Severity | Summary |
 | --- | --- | --- |
-| [CVE-2026-120020](https://osv.dev/vulnerability/CVE-2026-120020) | medium | Unbounded spin and network RX deadlock in TCP socket recv() with MSG_WAITALL on non-blocking sockets |
-| [CVE-2026-120021](https://osv.dev/vulnerability/CVE-2026-120021) | low | Shell obscured input mode reveals masked input (passwords) in cleartext on line redraw and history recall |
-| [CVE-2026-120022](https://osv.dev/vulnerability/CVE-2026-120022) | low | Xtensa lazy HiFi sharing leaks coprocessor registers across threads on interrupt-driven context switch |
-| [CVE-2026-120023](https://osv.dev/vulnerability/CVE-2026-120023) | medium | Race between rx_thread and UART ISR in Bluetooth H:4 HCI driver leaks RX buffers, causing persistent denial of service |
-| [CVE-2026-120024](https://osv.dev/vulnerability/CVE-2026-120024) | low | Out-of-bounds read in IPv4 header checksum calculation in Zephyr networking stack |
-| [CVE-2026-120025](https://osv.dev/vulnerability/CVE-2026-120025) | medium | Bluetooth Classic L2CAP Echo Request timer left armed across disconnect corrupts kernel timeout queue |
-| [CVE-2026-120026](https://osv.dev/vulnerability/CVE-2026-120026) | medium | DHCPv4 client applies gateway, DNS and lease options from replies its state machine rejects |
-| [CVE-2026-120027](https://osv.dev/vulnerability/CVE-2026-120027) | medium | Out-of-bounds write in Bluetooth H:4 UART HCI driver deferred RX buffer allocation |
-| [CVE-2026-120028](https://osv.dev/vulnerability/CVE-2026-120028) | high | eSPI syscall verifiers validate the live user packet instead of the kernel copy, allowing user-mode kernel memory writes |
-| [CVE-2026-120029](https://osv.dev/vulnerability/CVE-2026-120029) | high | Kernel out-of-bounds read/write via oversized buffer_size in k_pipe_init syscall |
-| [CVE-2026-120030](https://osv.dev/vulnerability/CVE-2026-120030) | high | arm64 MMU memory-domain partitions and user stacks mapped to the wrong physical frames, exposing reused memory to user mode |
-| [CVE-2026-120031](https://osv.dev/vulnerability/CVE-2026-120031) | medium | Use-after-free of queued net_buf in NXP MCUX UDC endpoint enqueue |
-| [CVE-2026-120669](https://osv.dev/vulnerability/CVE-2026-120669) | medium | Use-after-free of a QUIC stream while delivering STREAM frame data in the Zephyr QUIC stack |
+| [CVE-2025-66442](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-03-compiler-induced-constant-time-violations/) | low | Compiler-induced constant-time violations |
+| [CVE-2026-115492](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-aes-rom-tables/) | medium | AES timing side channel through flash reads to ROM table |
+| [CVE-2026-116462](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-crl-name-matching/) | medium | Strict name matching in certificate revocation |
+| [mbedtls-security-advisory-2020-09-3](https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2020-09-3/) | low | Protocol weakness in DHE-PSK key exchange |
 
 ## threadx v6.5.2.202603b_rel
 

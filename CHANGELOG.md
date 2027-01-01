@@ -6,6 +6,35 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+### Added
+
+- **A check that ESP-IDF has one version** (`tools/vuln/idf_pin.py`): the containers of the workflows, the SBOMs, the
+  scan's scope list and the SOUP list. It runs with the scan's tests.
+- **The vulnerability scan also reads the Mbed TLS project's own advisory list** (`tools/vuln/mbedtls_list.py`). OSV
+  holds only a part of it: the scan now lists 23 open advisories for Mbed TLS 3.6.7 instead of 2. The data has the new
+  optional field `upstream_list`. The scan fails when the list cannot be read; a docs build from main keeps its data.
+
+### Changed
+
+- **ESP-IDF moves to v5.5.7** (container of `ci-exports.yml`, SBOMs, scan, SOUP list). Its Mbed TLS 3.6.8 fixes 19 of
+  the 23 advisories of 3.6.7; the other four have no fixed release and stay open, with their workarounds on the review
+  page. Its cJSON is the same, so the five cJSON advisories stay open too. Its compiler is GCC 14.4.0 (was 14.2.0).
+- **The SBOMs and the vulnerability scan name ESP-IDF v5.5.6**, the release CI builds with; they said v5.5. Its cJSON,
+  Mbed TLS (3.6.7) and spiffs are newer. Five cJSON advisories leave the scan's list because OSV's ranges end at
+  v1.7.19, **not because they are fixed**; the scope note says so. Two Mbed TLS advisories are new in the list.
+- **Review of the advisories open on 2026-12-31** (`docs/assurance/advisory-review-2026-12-31.md`).
+- **python-devicetree and the SoC devicetree sources are pinned to Zephyr v4.5.1** (were v4.5.0). The vendored files are
+  the same in both tags. OSV listed 13 advisories for v4.5.0, all in Zephyr files kb-core does not hold; none for v4.5.1.
+
+### Fixed
+
+- **Configurator: an ESP32 image shows the advisories of the libraries inside ESP-IDF** (Mbed TLS, cJSON and others),
+  with the notes of the scan. It showed only the entry of ESP-IDF itself, which said "none known".
+- **Docs: a normal build from main no longer shows the older vulnerability snapshot.** It scans again before the build
+  (`scan.py --keep-if-unreachable`); if the scan service does not answer, it keeps the stored data and publishes.
+- **A scan older than 10 days is never shown as a good result.** The configurator and the page of known vulnerabilities
+  say "scan out of date" in a neutral colour instead of "none known"; open advisories stay listed.
+
 ## [0.1.0-rc.6] - 2026-12-31
 
 The sixth release candidate: every driver but se05x moves to a newer release candidate. `kb dt` reads capabilities,

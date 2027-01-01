@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kokeb-labs.github.io/kb-core/schemas/vuln-scope.schema.json",
   "title": "kb-scope/1: the components the vulnerability scan adds to the pinned drivers, ThreadX and ESP-IDF",
-  "description": "tools/vuln/scope.json. Each component is asked about by the commit of its tag, or by its own commit; `idf` names the ESP-IDF release the version was read from, and the scan refuses to run when kb-core pins another one. not_scanned names what is left out and why. SPDX-License-Identifier: MIT. Copyright (c) 2026 The kb-core authors.",
+  "description": "tools/vuln/scope.json. Each component is asked about by the commit of its tag, or by its own commit; `idf` names the ESP-IDF release the version was read from, and the scan refuses to run when kb-core pins another one. `advisory_list` names an upstream list that the scan reads as well as OSV. not_scanned names what is left out and why. SPDX-License-Identifier: MIT. Copyright (c) 2026 The kb-core authors.",
   "type": "object",
   "required": [
     "schema",
@@ -66,6 +66,9 @@
           "from": {
             "type": "string",
             "pattern": "^.+$"
+          },
+          "advisory_list": {
+            "const": "mbedtls"
           },
           "note": {
             "type": "string",

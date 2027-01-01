@@ -121,14 +121,15 @@ checks, and a one-line summary in a live region says what changed.
 
 - **SBOM.** *Download SPDX 2.3* and *Download CycloneDX 1.6* (the files of the zip), the component count, the
   licences ("all MIT", or the list) and how many versions are pinned by tag and commit.
-- **Known vulnerabilities.** The scan ([Vulnerability data](#vulnerability-data)) for the selected components
-  only: kb-core, the port, each driver at its pinned tag, the RTOS and, on ESP32, ESP-IDF. A status chip and
-  "checked <date>"; **none known** is shown plainly, but only for components the data holds. A component it does not
-  hold (or holds at another version) is listed as *not scanned*; advisory ids link to their OSV pages. The chip counts
-  only **open** advisories ("2 open, 8 reviewed"; "0 open, 8 reviewed" when every advisory is reviewed). A reviewed
-  advisory is listed in a folded block per component as *fixed in the pinned version*, with the reason (also as a
-  tooltip) and a link to the primary source. Data more than 10 days older than today's date in the browser (UTC) gets
-  a visible warning from the 11th day; missing data says so and never reads "none known".
+- **Known vulnerabilities.** The scan ([Vulnerability data](#vulnerability-data)) for the selected components only:
+  kb-core, the port, each driver at its pinned tag, the RTOS and, on ESP32, ESP-IDF and the libraries it ships (Mbed
+  TLS, cJSON and others). A status chip and "checked <date>"; **none known** is shown plainly, but only for components
+  the data holds. A component it does not hold (or holds at another version) is listed as *not scanned*; advisory ids
+  link to their OSV or upstream pages. *Per component* also has the notes of the scan. The chip counts only **open**
+  advisories ("2 open, 8 reviewed"; "0 open, 8 reviewed" when every advisory is reviewed). A reviewed advisory is
+  listed in a folded block per component as *fixed in the pinned version*, with the reason (also as a tooltip) and a
+  link to the primary source. Data more than 10 days older than today's date in the browser (UTC) gets a visible
+  warning from the 11th day; missing data says so and never reads "none known".
 - **Provenance.** The release asset of the selected kb-core version and the one-line
   `gh attestation verify <asset> --repo <owner/repo>` with a *Copy* button. The evidence data holds no attestation
   fact, so the chip says *Per release process* (the release workflow attests its files,
@@ -178,26 +179,33 @@ timestamp is the newest commit date of the selected components.
 
 The known vulnerabilities of the pinned components (every driver at its pinned tag, the ThreadX kernel, ESP-IDF and the
 libraries, toolchains, kb-core and port listed in `tools/vuln/scope.json`)
-come from a scan job, not from the page. `.github/workflows/ci-vulnerabilities.yml` runs on a push to main that
-changes the scan or its reviewed list (a weekly schedule needs a trigger-policy exception in ci-tools first).
+come from a scan job, not from the page. `.github/workflows/ci-vulnerabilities.yml` runs every week
+(`weekly-vulnerabilities.yml`) and on a push to main that changes the scan or its reviewed list.
 `tools/vuln/scan.py` asks the [OSV](https://osv.dev) database about the commit of each pin and writes
 `configurator/data/vulnerabilities.json` (schema `kb-vulns/1`: the UTC date checked, the source, the scanner, and per
-component its version, package URL, status, open and reviewed counts and advisories). `tools/vuln/collect.py`
+component its version, package URL, status, open and reviewed counts and advisories). For Mbed TLS it also reads the
+[project's own list](https://mbed-tls.readthedocs.io/en/latest/security-advisories/), because OSV holds only a part of
+it; the data names the revision of that list (`upstream_list`), and an advisory found only there links to its page. `tools/vuln/collect.py`
 renders that file as `vulnerabilities.js`, which the page reads like the evidence data (it has a strict
 content-security policy and no network access), and as the page
 [Known vulnerabilities](assurance/vulnerabilities.md). The scan run rebuilds and
 republishes the site with the fresh data; it commits nothing, so the file in the repository is only the snapshot of the
 last time someone ran the scan by hand.
 
+Every other docs build from main scans again too (`ci-docs.yml`), so a normal merge never puts the older snapshot back
+on the site. If the database or GitHub does not answer, that build keeps the snapshot, warns and publishes; the page
+then shows the older date, and the 10-day rule below applies. A release tag builds with the snapshot of its commit.
+
 - A component with no advisory says **none known**, plainly, with the date checked. Only a component without any
   advisory says that.
 - When the database lists an advisory for a pin that no reviewed entry covers (an **open** advisory), the job opens one
   issue, "Known vulnerabilities in pinned components", or updates it when the list changes. Reviewed advisories are
   only listed in a folded note of that issue, never alone. It never opens a pull request.
-- When the scan itself fails (the database or the network is unreachable, an answer cannot be read, a pin cannot be
-  resolved) the job fails, so a broken check is never mistaken for a clean one.
+- When the scan itself fails (the database, the Mbed TLS list or the network is unreachable, an answer cannot be
+  read, a pin cannot be resolved) the scan job fails, so a broken check is never mistaken for a clean one.
 - The 10-day rule: data whose checked-at date is more than 10 days before the day the page is opened is shown as out
-  of date, and the Markdown page says the same when it is built from data that old. A skipped or failing week
+  of date: "Scan out of date" in a neutral colour takes the place of "none known", and open advisories stay listed. The
+  Markdown page says the same when it is built from data that old. A skipped or failing week
   therefore shows within days.
 
 ### The reviewed list
@@ -221,8 +229,8 @@ range from commit `6a018a4cfda9` to `last_affected` `b2868c3d2849`, which is the
 This is noted here for a later report to the upstream project and to OSV; nothing has been filed. Until the records
 change, the scan keeps listing the eight advisories and shows them as reviewed.
 
-Pull requests that touch the scan only run its tests on fixtures and validate the committed snapshot (no network); the
-configurator job checks that the generated files equal the snapshot, and never rescans.
+Pull requests never rescan. Those that touch the scan run its tests on fixtures and validate the committed snapshot
+(no network); the configurator job checks that the generated files equal the snapshot.
 
 ## Where the facts come from
 

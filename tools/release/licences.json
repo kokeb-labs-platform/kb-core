@@ -9,7 +9,7 @@
   },
   "cjson": {
    "spdx": "MIT",
-   "source": "https://raw.githubusercontent.com/DaveGamble/cJSON/8f2beb57ddad1f94bed899790b00f46df893ccac/LICENSE",
+   "source": "https://raw.githubusercontent.com/DaveGamble/cJSON/b2890c8d76bbb64e710585ebc0a917196b9c67e7/LICENSE",
    "copyright": "Copyright (c) 2009-2017 Dave Gamble and cJSON contributors"
   },
   "cmake": {
@@ -19,7 +19,7 @@
   },
   "esp-idf": {
    "spdx": "Apache-2.0",
-   "source": "https://raw.githubusercontent.com/espressif/esp-idf/8c750b088c7cd857d079c0eeb495da199b359461/LICENSE"
+   "source": "https://raw.githubusercontent.com/espressif/esp-idf/90072eb93770b5edeea9fe97456a240fc71645fd/LICENSE"
   },
   "freertos-kernel": {
    "spdx": "MIT",
@@ -31,7 +31,7 @@
   },
   "gcc-esp-elf": {
    "spdx": "GPL-3.0-or-later",
-   "source": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/gcc/gcc.cc"
+   "source": "https://raw.githubusercontent.com/gcc-mirror/gcc/98859340e0916f004ac78d5fe20549fb100d41aa/gcc/gcc.cc"
   },
   "llvm-project": {
    "spdx": "Apache-2.0 WITH LLVM-exception",
@@ -39,7 +39,7 @@
   },
   "mbedtls": {
    "spdx": "Apache-2.0 OR GPL-2.0-or-later",
-   "source": "https://raw.githubusercontent.com/Mbed-TLS/mbedtls/22098d41c6620ce07cf8a0134d37302355e1e5ef/LICENSE"
+   "source": "https://raw.githubusercontent.com/Mbed-TLS/mbedtls/82e69999f91126589a28b70dd75b69fbcabe2711/LICENSE"
   },
   "micro-ecc": {
    "spdx": "BSD-2-Clause",
@@ -58,12 +58,12 @@
   },
   "python-devicetree": {
    "spdx": "Apache-2.0 AND BSD-3-Clause",
-   "source": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/41d10b59730406bbab4ca9f1fbbe9e96aafb4966/LICENSE",
+   "source": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/4e66dbffab0d56bca34990519c5d1cdcc98dcf36/LICENSE",
    "copyright": "Copyright (c) 2019 Nordic Semiconductor ASA; Copyright (c) 2019 Linaro Limited; Copyright 2009-2013, 2019 Peter A. Bigot"
   },
   "spiffs": {
    "spdx": "MIT",
-   "source": "https://raw.githubusercontent.com/pellepl/spiffs/0dbb3f71c5f6fae3747a9d935372773762baf852/LICENSE",
+   "source": "https://raw.githubusercontent.com/pellepl/spiffs/ad902cadceb39d0825a97e25ecb5867641f606ba/LICENSE",
    "copyright": "Copyright (c) 2013-2017 Peter Andersson"
   },
   "threadx": {

@@ -206,8 +206,8 @@ as one JSON bundle for the configurator. Reference: [Board DMA](design/board-dma
 ## Fetch the SoC devicetree sources
 
 ```sh
-python3 tools/kb/kb.py dt fetch ../dt-fetch/zephyr-v4.5.0          # a new folder outside kb-core
-python3 tools/kb/kb.py dt fetch --verify ../dt-fetch/zephyr-v4.5.0
+python3 tools/kb/kb.py dt fetch ../dt-fetch/zephyr-v4.5.1          # a new folder outside kb-core
+python3 tools/kb/kb.py dt fetch --verify ../dt-fetch/zephyr-v4.5.1
 ```
 
 `dt fetch` clones the Zephyr repository at the tag and commit that `third_party/python-devicetree/VENDOR.yml` pins

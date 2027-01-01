@@ -1,6 +1,6 @@
 # Cortex-M cores: what a `cpu` node's compatible says about the core (kb dt gen, kb::dt::caps).
 # fpu: none, single, double, or optional (the part decides: the tree must say kb,fpu on the cpu node).
-# verified: true when the compatible string was found on a cpu node of the pinned Zephyr tree (v4.5.0, 41d10b59,
+# verified: true when the compatible string was found on a cpu node of the pinned Zephyr tree (v4.5.1, 4e66dbff,
 # fetched by kb dt fetch); source names the file. The fpu value is from the core's name and Arm documentation, not
 # checked against a datasheet in this repository. verified: false: the string is outside the fetched paths.
 schema: 1

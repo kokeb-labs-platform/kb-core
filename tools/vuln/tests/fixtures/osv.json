@@ -15,15 +15,22 @@
   "kokeb-labs-drivers/port-esp32": "v0.1.0-rc.1",
   "kokeb-labs-platform/kb-core": "v0.1.0-rc.2"
  },
+ "mbedtls": {
+  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "files": {
+   "mbedtls-security-advisory-2099-01-old.md": "# Fixture: old branch only\n\n**Title** | Fixture: old branch only\n--- | ---\n**CVE** | N/A\n**Date** | 1 January 2099\n**Affects** | All versions of Mbed TLS up to 1.2.3\n**Not affected** | None\n**Severity** | LOW\n\n## Resolution\n\nNone.\n",
+   "mbedtls-security-advisory-2099-02-open.md": "# Fixture: `every` 3.x version\n\n**Title** | Fixture: `every` 3.x version\n--- | ---\n**CVE** | CVE-2099-0100\n**Date** | 1 January 2099\n**Affects** | Mbed TLS 3.0.0 through 3.99.0\n**Not affected** | None\n**Severity** | HIGH\n\n## Resolution\n\nNone.\n"
+  }
+ },
  "pins": {
   "third_party/threadx": "1111111111111111111111111111111111111111"
  },
  "resolve": {
   "FreeRTOS/FreeRTOS-Kernel@V10.5.1": "3333333333333333333333333333333333333333",
   "Kitware/CMake@v3.30.2": "6666666666666666666666666666666666666666",
-  "Mbed-TLS/mbedtls@mbedtls-3.6.3": "4444444444444444444444444444444444444444",
-  "espressif/esp-idf@v5.5": "2222222222222222222222222222222222222222",
-  "gcc-mirror/gcc@releases/gcc-14.2.0": "5555555555555555555555555555555555555555",
+  "Mbed-TLS/mbedtls@mbedtls-3.6.8": "4444444444444444444444444444444444444444",
+  "espressif/esp-idf@v5.5.7": "2222222222222222222222222222222222222222",
+  "gcc-mirror/gcc@releases/gcc-14.4.0": "5555555555555555555555555555555555555555",
   "gcc-mirror/gcc@releases/gcc-14.3.0": "7777777777777777777777777777777777777777",
   "kokeb-labs-drivers/port-esp32@v0.1.0-rc.1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "kokeb-labs-platform/kb-core@v0.1.0-rc.2": "9999999999999999999999999999999999999999",
