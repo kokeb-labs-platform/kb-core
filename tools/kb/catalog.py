@@ -205,10 +205,16 @@ def kb_language(text, where):
 
 
 def kb_core_versions(kb_dir, include_head):
-    """kb-core's own release and rc tags, plus the working revision as kind dev when asked."""
-    versions = [{"version": tag[1:], "tag": tag, "commit": commit, "kind": semver.tag_kind(tag),
-                 "language": kb_language(_git(kb_dir, "show", f"{commit}:kb.yml"), f"{kb_dir}@{tag}:kb.yml")}
-                for tag, commit in local_tags(kb_dir)]
+    """kb-core's own release and rc tags, plus the working revision as kind dev when asked. Each carries the driver
+    pins of its own drivers.lock.yml (``pins``); a revision without that file has no ``pins``."""
+    lock = f"{repolayout.path('drivers', kb_dir)}/drivers.lock.yml"
+    versions = []
+    for tag, commit in local_tags(kb_dir):
+        text = _git(kb_dir, "show", f"{commit}:{lock}")
+        versions.append({
+            "version": tag[1:], "tag": tag, "commit": commit, "kind": semver.tag_kind(tag),
+            "language": kb_language(_git(kb_dir, "show", f"{commit}:kb.yml"), f"{kb_dir}@{tag}:kb.yml"),
+            **({} if text is None else {"pins": lock_pins(yamlio.loads(text, f"{kb_dir}@{tag}:{lock}"))})})
     if include_head:
         text = open(os.path.join(kb_dir, "cmake", "kb_version.cmake"), encoding="utf-8").read()
         parts = [re.search(rf"set\(KB_VERSION_{k} (\d+)\)", text) for k in ("MAJOR", "MINOR", "PATCH")]
@@ -220,8 +226,13 @@ def kb_core_versions(kb_dir, include_head):
             kb_yml = os.path.join(kb_dir, "kb.yml")
             text = open(kb_yml, encoding="utf-8").read() if os.path.isfile(kb_yml) else None
             versions.append({"version": version, "tag": None, "commit": commit, "kind": "dev",
-                             "language": kb_language(text, f"{kb_dir}/kb.yml")})
+                             "language": kb_language(text, f"{kb_dir}/kb.yml"), "pins": pins(kb_dir)})
     return versions
+
+
+def lock_pins(doc):
+    """name -> pinned version from a parsed drivers.lock.yml."""
+    return {d["name"]: d["tag"][1:] for d in (doc or {}).get("drivers") or [] if semver.is_tag(d.get("tag"))}
 
 
 def pins(kb_dir):
@@ -229,8 +240,7 @@ def pins(kb_dir):
     path = os.path.join(kb_dir, repolayout.path("drivers", kb_dir), "drivers.lock.yml")
     if not os.path.isfile(path):
         return {}
-    doc = yamlio.load(path) or {}
-    return {d["name"]: d["tag"][1:] for d in doc.get("drivers") or [] if semver.is_tag(d.get("tag"))}
+    return lock_pins(yamlio.load(path))
 
 
 # --- online: gh api ---------------------------------------------------------------------------------------------
@@ -302,9 +312,12 @@ def from_site(site):
     def lang(entry):
         return {"language": entry["language"]} if isinstance(entry.get("language"), dict) else {}
 
+    def pinned(entry):
+        return {"pins": dict(entry["pins"])} if isinstance(entry.get("pins"), dict) else {}
+
     def releases(items):
         return [{"version": r["version"], "tag": r["tag"], "commit": r["commit"], "kind": r["kind"], "osv": _osv(r),
-                 **lang(r)} for r in items]
+                 **lang(r), **pinned(r)} for r in items]
 
     def version(d, v):
         req = v["requires_owner"] if isinstance(v.get("requires_owner"), bool) else d["requires_owner"]

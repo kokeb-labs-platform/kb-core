@@ -32,6 +32,18 @@
   | `kb-core-<version>.cve.json` | Known-CVE scan of the SBOM, with scan date and database version (re-scanned on a schedule) |
   | `kb-core-<version>.licences.md` | Licence report: each component's SPDX licence and copyright holder |
 
+- **After the tag**: the catalogue and the evidence cannot be in the tagged commit, because they name the tag, its commit
+  and the results of its CI run. Until they are on `main`, "Catalogue is current" fails on every pull request. So as
+  soon as the GitHub release exists, open one pull request from a fresh `main`:
+
+  1. `python3 tools/prepush/prepush.py --smoke` names the release without evidence and prints the commands that make
+     `configurator/data/evidence/<version>.json`.
+  2. `python3 tools/vuln/scan.py` scans again, so the vulnerability data names the new tag.
+  3. `python3 tools/prepush/prepush.py --fix` rebuilds the catalogue, the evidence page, the hashes and `offline.html`,
+     and checks them.
+
+  Nothing opens this pull request by itself yet: a workflow would need write access to contents and pull requests and
+  the setting that lets Actions create pull requests (or a GitHub App), which is the owner's decision.
 - A driver states the oldest kb-core it needs in its `driver.yml` (`kb_core_min`); a pin whose `kb_core_min` is
   above the kb-core being built fails CI.
 - Later: tested version sets `kb YYYY.N`, the `kb` tool with `kb-image.yml`, and the hosted configurator, all

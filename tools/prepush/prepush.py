@@ -82,7 +82,8 @@ def check_evidence_releases(root: Path) -> tuple[bool, str]:
     if not missing:
         return True, f"evidence present for {len(have)} release(s)"
     return False, ("no evidence file for " + ", ".join(missing) + ". Create it from the release's CI run: "
-                   "gh run download <run> -D artifacts; gh release download v<version> -D assets; "
+                   "gh run download <run> -D artifacts; gh run view <run> --json databaseId,url,conclusion,headSha,"
+                   "headBranch,createdAt,jobs > artifacts/run.json; gh release download v<version> -D assets; "
                    "python3 tools/evidence/collect.py --artifacts artifacts --assets assets --version <version> "
                    "-o configurator/data/evidence/<version>.json; then python3 tools/prepush/prepush.py --fix")
 

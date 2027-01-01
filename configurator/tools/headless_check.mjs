@@ -215,6 +215,28 @@ try {
   check('no match offers the request form, part text filtered', ask.shown
     && ask.href === 'https://github.com/kokeb-labs-drivers/driver-requests/issues/new?template=request-driver.yml&part=zz-no-such-chip9', ask);
   await evaluate(`document.getElementById('search').value = ''; document.getElementById('search').dispatchEvent(new Event('input'))`);
+  // Another kb-core release has other pins: a driver still at its default follows.
+  const pins = await evaluate(`(() => {
+    const version = () => KB.state.decode(location.hash).drivers.find((d) => d.name === 'mcp9700').version;
+    const select = document.getElementById('kb-version');
+    const kb = (v) => { select.value = v; select.dispatchEvent(new Event('change')); };
+    const click = () => document.getElementById('add-mcp9700').click(); // adds it, then removes it
+    const pin = (v) => KB_CATALOG.kb_core.releases.find((r) => r.version === v).pins.mcp9700;
+    const toggle = document.getElementById('show-rc');
+    const before = { rc: toggle.checked, kb: select.value };
+    if (!toggle.checked) toggle.click();
+    const out = { want5: pin('0.1.0-rc.5'), want6: pin('0.1.0-rc.6') };
+    kb('0.1.0-rc.6'); click(); out.added = version();
+    kb('0.1.0-rc.5'); out.older = version();
+    kb('0.1.0-rc.6'); out.newer = version();
+    click(); kb('0.1.0-rc.5'); click(); out.addedOlder = version();
+    click(); kb(before.kb);
+    if (toggle.checked !== before.rc) toggle.click();
+    return out;
+  })()`);
+  check('an older kb-core gives the drivers it shipped with, when added before or after the change',
+    pins.want5 !== pins.want6 && pins.added === pins.want6 && pins.older === pins.want5 && pins.newer === pins.want6
+    && pins.addedOlder === pins.want5, pins);
   await shot('01-start-light');
 
   await open(example);

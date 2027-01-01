@@ -208,6 +208,16 @@
           },
           "description": "Drivers this kb-core version has a handler binding for (kb/handlers/bindings/<chip>.hpp); absent: not recorded"
         },
+        "pins": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/lowerName"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/version"
+          },
+          "description": "This version's own driver pins (its drivers.lock.yml), driver name to version: the default driver versions of an image on this kb-core. Absent: not recorded, the driver's `pinned` applies."
+        },
         "language": {
           "$ref": "#/$defs/language"
         }
