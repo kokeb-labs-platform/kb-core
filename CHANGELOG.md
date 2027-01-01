@@ -6,6 +6,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+### Documentation
+
+- ADR-0045 (Accepted): a kb-core release is a tested default; handlers declare a driver version range, and newer driver
+  tags are verified against released handlers. No code yet.
+
 ### Fixed
 
 - **An older kb-core gives the drivers it shipped with.** An image that names an older kb-core and no driver version got
