@@ -2,6 +2,7 @@
 // is Confirmed; a stop is Confirmed only when it is also safe; failed requests carry their status.
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The kb-core authors
+#include <array>
 #include <cstdint>
 
 #include "kb/handlers/common/read_back.hpp"
@@ -71,4 +72,45 @@ KB_TEST("read_back: ProvedReply keeps a failure a failure and a reply without pr
   const kb::Result<Reply> done =
       kb::handlers::ProvedReply(ok, ReadBackProof::StatusBits, kb::Status::Ok, 0U, false);
   KB_CHECK(kb::handlers::ToStopReadBack(done).IsConfirmed());
+}
+
+KB_TEST("read_back: ProvedReply over every status and as_reply, and what the caller then sees") {
+  struct Case {
+    kb::Status status;
+    bool as_reply;
+    bool is_reply;  ///< The command succeeds.
+    bool confirmed; ///< Of a safe reply with a proof.
+  };
+  const std::array<Case, 4> cases{{
+      {.status = kb::Status::Ok, .as_reply = false, .is_reply = true, .confirmed = true},
+      {.status = kb::Status::Ok, .as_reply = true, .is_reply = true, .confirmed = true},
+      {.status = kb::Status::BusError, .as_reply = false, .is_reply = false, .confirmed = false},
+      {.status = kb::Status::BusError, .as_reply = true, .is_reply = true, .confirmed = false},
+  }};
+  for (const Case& c : cases) {
+    Reply reply{};
+    reply.value = 42U;
+    reply.safe = true;
+    const kb::Result<Reply> r =
+        kb::handlers::ProvedReply(reply, ReadBackProof::StatusBits, c.status, 5U, c.as_reply);
+    KB_CHECK_EQ(r.IsOk(), c.is_reply);
+    const ProvedRead<uint32_t> read =
+        kb::handlers::ToProvedRead<uint32_t>(r, [](const Reply& v) noexcept { return v.value; });
+    KB_CHECK(read.status == c.status);
+    KB_CHECK_EQ(read.detail, 5U);
+    KB_CHECK_EQ(read.value, c.is_reply ? 42U : 0U);
+    KB_CHECK_EQ(read.IsConfirmed(), c.confirmed);
+    const StopReadBack stop = kb::handlers::ToStopReadBack(r);
+    KB_CHECK(stop.status == c.status);
+    KB_CHECK_EQ(stop.safe, c.is_reply);
+    KB_CHECK_EQ(stop.IsConfirmed(), c.confirmed);
+  }
+}
+
+KB_TEST("read_back: a safe, proved stop whose read failed is Unconfirmed") {
+  StopReadBack s{};
+  s.safe = true;
+  s.proof = ReadBackProof::EnableBit;
+  s.status = kb::Status::BusError;
+  KB_CHECK(!s.IsConfirmed());
 }
