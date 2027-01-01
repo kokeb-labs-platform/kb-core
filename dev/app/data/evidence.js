@@ -2927,5 +2927,630 @@ globalThis.KB_EVIDENCE = {
    "source": "cmake-matrix-*/result.json (Standalone parts: each part built and tested alone)",
    "total": 294
   }
+ },
+ "0.1.0-rc.6": {
+  "coverage": {
+   "below_full": [
+    {
+     "branch": 50.0,
+     "condition": 50.0,
+     "file": "components/lib/dma/inc/kb/dma/region.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 71.4,
+     "condition": 100.0,
+     "file": "components/lib/utils/inc/kb/utils/result.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 75.0,
+     "condition": 75.0,
+     "file": "components/lib/dma/inc/kb/dma/assignment.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 75.0,
+     "condition": 75.0,
+     "file": "components/lib/utils/inc/kb/utils/reading.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 82.7,
+     "condition": 91.7,
+     "file": "components/lib/rtos/backends/freertos/freertos_boundary.cpp",
+     "line": 100.0
+    },
+    {
+     "branch": 85.7,
+     "condition": 85.7,
+     "file": "components/lib/utils/inc/kb/utils/outcome.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 92.2,
+     "condition": 97.8,
+     "file": "components/lib/dma/inc/kb/dma/buffer.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 92.8,
+     "condition": 92.7,
+     "file": "components/lib/dma/inc/kb/dma/stream.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 93.8,
+     "condition": 93.8,
+     "file": "components/lib/utils/inc/kb/utils/time.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 94.0,
+     "condition": 90.0,
+     "file": "components/lib/handlers/inc/kb/handlers/common/request_channel.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 95.8,
+     "condition": 95.8,
+     "file": "components/lib/rtos/inc/kb/rtos/mutex.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 97.2,
+     "condition": 97.2,
+     "file": "components/lib/utils/inc/kb/utils/presence.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 97.5,
+     "condition": 97.4,
+     "file": "components/lib/handlers/inc/kb/handlers/common/liveness.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 98.5,
+     "condition": 98.5,
+     "file": "components/lib/handlers/inc/kb/handlers/common/handler_core.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 99.0,
+     "condition": 99.0,
+     "file": "components/lib/handlers/inc/kb/handlers/common/hooks.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 99.6,
+     "condition": 99.6,
+     "file": "components/lib/interfaces/inc/kb/interfaces/two_copy_blob_store.hpp",
+     "line": 100.0
+    },
+    {
+     "branch": 100.0,
+     "condition": 96.8,
+     "file": "components/lib/rtos/inc/kb/rtos/thread.hpp",
+     "line": 100.0
+    }
+   ],
+   "branch": {
+    "covered": 1812,
+    "percent": 97.5,
+    "total": 1858
+   },
+   "condition": {
+    "covered": 1781,
+    "percent": 98.1,
+    "total": 1816
+   },
+   "condition_kind": "MC/DC (GCC -fcondition-coverage)",
+   "files": 60,
+   "floors": {
+    "branch": 75,
+    "condition": 96,
+    "line": 85
+   },
+   "function": {
+    "covered": 2928,
+    "percent": 94.7,
+    "total": 3092
+   },
+   "line": {
+    "covered": 4485,
+    "percent": 100.0,
+    "total": 4485
+   },
+   "parts": [
+    {
+     "branch": 97.8,
+     "condition": 98.8,
+     "files": 17,
+     "function": 96.9,
+     "line": 100.0,
+     "part": "utils"
+    },
+    {
+     "branch": 96.5,
+     "condition": 97.9,
+     "files": 15,
+     "function": 96.2,
+     "line": 100.0,
+     "part": "rtos"
+    },
+    {
+     "branch": 91.0,
+     "condition": 92.5,
+     "files": 6,
+     "function": 98.8,
+     "line": 100.0,
+     "part": "dma"
+    },
+    {
+     "branch": 99.7,
+     "condition": 99.7,
+     "files": 7,
+     "function": 95.6,
+     "line": 100.0,
+     "part": "interfaces"
+    },
+    {
+     "branch": 98.8,
+     "condition": 98.4,
+     "files": 15,
+     "function": 91.2,
+     "line": 100.0,
+     "part": "handlers"
+    }
+   ],
+   "source": "host-quality-reports-coverage/coverage-summary.json (gcovr, GCC 14, library code only)"
+  },
+  "fuzz": {
+   "engine": "libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer (clang 18)",
+   "planned_seconds": 720,
+   "result": "pass",
+   "seconds_per_target": 120,
+   "source": "run.json (job fuzz, step Fuzz) and layering-report (the fuzz targets CMake defines)",
+   "step_seconds": 243,
+   "targets": [
+    "fuzz_dma_stream",
+    "fuzz_handlers_channel",
+    "fuzz_utils_bytes",
+    "fuzz_utils_crc",
+    "fuzz_utils_journal",
+    "fuzz_utils_ring"
+   ]
+  },
+  "lighthouse": {
+   "budgets": {
+    "accessibility": 0.95,
+    "best_practices": 0.9,
+    "performance": 0.8,
+    "seo": 0.9
+   },
+   "pages": [
+    {
+     "accessibility": 1,
+     "best_practices": 0.96,
+     "page": "/",
+     "pass": true,
+     "performance": 0.89,
+     "runs": 3,
+     "seo": 1
+    },
+    {
+     "accessibility": 1,
+     "best_practices": 0.96,
+     "page": "/architecture/",
+     "pass": true,
+     "performance": 0.91,
+     "runs": 3,
+     "seo": 1
+    },
+    {
+     "accessibility": 1,
+     "best_practices": 0.96,
+     "page": "/parts/utils/",
+     "pass": true,
+     "performance": 0.9,
+     "runs": 3,
+     "seo": 1
+    }
+   ],
+   "source": "lighthouse-report/*.report.json (mobile emulation, median of three runs per page)"
+  },
+  "links": {
+   "result": "pass",
+   "source": "run.json (job Docs, step Check links on the built site)",
+   "tool": "lychee, offline"
+  },
+  "misra": {
+   "advisory_with_findings": [
+    "Rule 0.0.2",
+    "Rule 0.2.3",
+    "Rule 0.2.4",
+    "Rule 4.1.2",
+    "Rule 6.9.2",
+    "Rule 10.1.1",
+    "Rule 15.1.4"
+   ],
+   "configurations": [
+    {
+     "complete": true,
+     "name": "host",
+     "source_files": 81,
+     "translation_units": 441
+    },
+    {
+     "complete": true,
+     "name": "cortex-m",
+     "source_files": 81,
+     "translation_units": 432
+    }
+   ],
+   "deviation_records": [
+    "DEV-KBC-001",
+    "DEV-KBC-002",
+    "DEV-KBC-003",
+    "DEV-KBC-004",
+    "DEV-KBC-005",
+    "DEV-KBC-006",
+    "MD-CPP-001",
+    "MD-CPP-002",
+    "MD-CPP-003",
+    "MD-CPP-004",
+    "MD-CPP-005",
+    "MD-CPP-006",
+    "MD-CPP-007",
+    "MD-CPP-008",
+    "MD-CPP-009"
+   ],
+   "edition": "MISRA C++:2023",
+   "failing_guidelines": [],
+   "findings": {
+    "deviated": 32,
+    "review": 1105,
+    "violations": 47
+   },
+   "guidelines": {
+    "by_category": {
+     "advisory": 50,
+     "mandatory": 5,
+     "required": 124
+    },
+    "checked": 179,
+    "clean": 147,
+    "deviated": 3,
+    "with_findings": 7
+   },
+   "level": "high",
+   "passed": true,
+   "source": "misra-report/misra-summary.json (CodeQL MISRA C++:2023 queries, cppcheck, clang-tidy)"
+  },
+  "mutation": {
+   "equivalent": 190,
+   "killed": 2380,
+   "not_compiled": 206,
+   "parts": [
+    {
+     "equivalent": 50,
+     "killed": 602,
+     "part": "utils",
+     "score": 100.0,
+     "survived": 0
+    },
+    {
+     "equivalent": 58,
+     "killed": 351,
+     "part": "rtos",
+     "score": 100.0,
+     "survived": 0
+    },
+    {
+     "equivalent": 43,
+     "killed": 325,
+     "part": "dma",
+     "score": 100.0,
+     "survived": 0
+    },
+    {
+     "equivalent": 10,
+     "killed": 261,
+     "part": "interfaces",
+     "score": 100.0,
+     "survived": 0
+    },
+    {
+     "equivalent": 1,
+     "killed": 60,
+     "part": "handlers",
+     "score": 100.0,
+     "survived": 0
+    }
+   ],
+   "score": 100.0,
+   "source": "mutation-report/mutation-results.json (kb-core's mutation tool, four shards)",
+   "statuses": {
+    "compile_error": 206,
+    "equivalent": 190,
+    "killed": 2380
+   },
+   "survived": 0,
+   "threshold": 100.0
+  },
+  "passed": true,
+  "protocol": [
+   {
+    "check": "Unit tests",
+    "gate": "every test passes",
+    "id": "unit-tests",
+    "result": "294 tests, 0 failed",
+    "scope": "every part built and tested alone, GCC",
+    "status": "pass",
+    "tool": "CTest"
+   },
+   {
+    "check": "Coverage",
+    "gate": "line 85 %, branch 75 %, MC/DC 96 %",
+    "id": "coverage",
+    "result": "line 100.0 %, branch 97.5 %, MC/DC 98.1 %",
+    "scope": "library code, line, branch and MC/DC",
+    "status": "pass",
+    "tool": "gcovr, GCC 14"
+   },
+   {
+    "check": "Mutation testing",
+    "gate": "kill rate 100 %",
+    "id": "mutation",
+    "result": "100.0 % (2380 killed, 0 survived, 190 equivalent)",
+    "scope": "every mutant of the library code",
+    "status": "pass",
+    "tool": "kb-core mutation tool"
+   },
+   {
+    "check": "MISRA C++:2023",
+    "gate": "level high: no required finding outside a deviation",
+    "id": "misra",
+    "result": "179 guidelines; 47 findings in 7 advisory guidelines, 32 deviated",
+    "scope": "host and Cortex-M configurations",
+    "status": "pass",
+    "tool": "CodeQL, cppcheck, clang-tidy"
+   },
+   {
+    "check": "Fuzzing",
+    "gate": "120 s per target, no crash",
+    "id": "fuzz",
+    "result": "720 s planned, step ran 243 s",
+    "scope": "6 targets",
+    "status": "pass",
+    "tool": "libFuzzer, ASan, UBSan"
+   },
+   {
+    "check": "Sanitizers",
+    "gate": "every test passes",
+    "id": "sanitizers",
+    "result": "pass",
+    "scope": "the unit tests",
+    "status": "pass",
+    "tool": "ASan, UBSan (clang)"
+   },
+   {
+    "check": "Docs: Lighthouse",
+    "gate": "performance 0.8, accessibility 0.95, best practices 0.9, SEO 0.9",
+    "id": "lighthouse",
+    "result": "/ 0.89/1.00, /architecture/ 0.91/1.00, /parts/utils/ 0.90/1.00",
+    "scope": "3 pages, mobile",
+    "status": "pass",
+    "tool": "Lighthouse CI"
+   },
+   {
+    "check": "Docs: links",
+    "gate": "no broken link",
+    "id": "links",
+    "result": "pass",
+    "scope": "the built site, offline",
+    "status": "pass",
+    "tool": "lychee"
+   },
+   {
+    "check": "Driver pins",
+    "gate": "release or rc tags only, CI passed",
+    "id": "pins",
+    "result": "23 of 23 pins valid",
+    "scope": "every submodule",
+    "status": "pass",
+    "tool": "ru-pin-hygiene"
+   },
+   {
+    "check": "Known vulnerabilities",
+    "gate": "no advisory reported",
+    "id": "vulnerabilities",
+    "result": "0 reported",
+    "scope": "only what OSV-Scanner identifies in the tree and the SBOM",
+    "status": "pass",
+    "tool": "OSV-Scanner"
+   }
+  ],
+  "release": {
+   "commit": "d97e47a6ec8aa6ca0d52cbff966d6d27f09389bb",
+   "kind": "rc",
+   "tag": "v0.1.0-rc.6",
+   "version": "0.1.0-rc.6"
+  },
+  "sanitizers": {
+   "compiler": "clang",
+   "kinds": [
+    "AddressSanitizer",
+    "UndefinedBehaviorSanitizer"
+   ],
+   "result": "pass",
+   "source": "run.json (job complexity, coverage, sanitizers, step Test under the sanitizers)"
+  },
+  "schema": "kb-evidence/1",
+  "source": {
+   "artifacts": [
+    "catalog",
+    "cmake-matrix-e6b1a796-canopen",
+    "cmake-matrix-e6b1a796-dma",
+    "cmake-matrix-e6b1a796-handlers",
+    "cmake-matrix-e6b1a796-interfaces",
+    "cmake-matrix-e6b1a796-rtos",
+    "cmake-matrix-e6b1a796-utils",
+    "configurator-exports",
+    "cppcheck-report",
+    "docs-screenshots",
+    "docs-site",
+    "fw-kb_rtos_smoke-release-v5.5-Debug Release",
+    "fw-kb_utils_smoke-release-v5.5-Debug Release",
+    "host-ci-reports",
+    "host-quality-reports-complexity",
+    "host-quality-reports-coverage",
+    "kb-port-sdk",
+    "kb-release-evidence",
+    "layering-report",
+    "lighthouse-report",
+    "misra-bindings",
+    "misra-bindings-cortex-m",
+    "misra-bindings-host",
+    "misra-report",
+    "misra-report-cortex-m",
+    "misra-report-host",
+    "mutation-report",
+    "mutation-report-mutants",
+    "mutation-report-shard-0",
+    "mutation-report-shard-1",
+    "mutation-report-shard-10",
+    "mutation-report-shard-11",
+    "mutation-report-shard-2",
+    "mutation-report-shard-3",
+    "mutation-report-shard-4",
+    "mutation-report-shard-5",
+    "mutation-report-shard-6",
+    "mutation-report-shard-7",
+    "mutation-report-shard-8",
+    "mutation-report-shard-9",
+    "pin-hygiene-report"
+   ],
+   "conclusion": "success",
+   "date": "2027-01-01T04:48:09Z",
+   "run_id": 53090497286,
+   "run_url": "https://github.com/kokeb-labs-platform/kb-core/actions/runs/53090497286"
+  },
+  "static_analysis": {
+   "complexity": {
+    "limits": {
+     "ccn": 15,
+     "length": 60,
+     "params": 6
+    },
+    "over_limit": 0
+   },
+   "cppcheck": {
+    "by_severity": {
+     "information": 241
+    },
+    "findings": 241
+   },
+   "layering": {
+    "findings": 0
+   }
+  },
+  "supply": {
+   "pins": {
+    "drivers": 23,
+    "kinds": {
+     "rc": 23
+    },
+    "ok": 23
+   },
+   "release_assets": [
+    {
+     "name": "kb-core-0.1.0-rc.6.openvex.json",
+     "sha256": "4c2149b053514057e373b4b47c544bd1bfb93e1004da99944eae84a18cf35449"
+    },
+    {
+     "name": "kb-core-0.1.0-rc.6.sbom.cdx.json",
+     "sha256": "c37a029db8d249b0825cd4dc46f3c860a54e76e74011988d1962908289cdcb91"
+    },
+    {
+     "name": "kb-core-0.1.0-rc.6.sbom.spdx.json",
+     "sha256": "f560607b03f514c4e2ac8193bdbe541526cd9190f61199438ada19b7d8dc2e88"
+    },
+    {
+     "name": "kb-core-0.1.0-rc.6.tar.gz",
+     "sha256": "9de9cc76fb0f7d9fe77a7e64b37620393b21940243c05fee8887cd5244679ea3"
+    },
+    {
+     "name": "kb-port-sdk-0.1.0-rc.6.manifest.json",
+     "sha256": "394a8ac7eaaab1d132141e535d05e437ad1ebef9b4c513c8601a1326dcb7b675"
+    },
+    {
+     "name": "kb-port-sdk-0.1.0-rc.6.tar.gz",
+     "sha256": "dcf9b9331147aa0b0ca25b1447d3cfd79d0950b9af7a945324c31e10e22797fd"
+    }
+   ],
+   "sbom": {
+    "file": "kb-core-0.1.0-rc.6.sbom.spdx.json",
+    "format": "SPDX 2.3",
+    "packages": 39
+   },
+   "vulnerabilities": {
+    "findings": 0,
+    "scanner": "osv-scanner (Catalogue job)"
+   }
+  },
+  "tests": {
+   "failures": 0,
+   "parts": [
+    {
+     "failures": 0,
+     "part": "utils",
+     "seconds": 24.8,
+     "skipped": 0,
+     "status": "passed",
+     "tests": 39,
+     "toolchain": "host-gcc"
+    },
+    {
+     "failures": 0,
+     "part": "rtos",
+     "seconds": 26.3,
+     "skipped": 0,
+     "status": "passed",
+     "tests": 51,
+     "toolchain": "host-gcc"
+    },
+    {
+     "failures": 0,
+     "part": "dma",
+     "seconds": 23.3,
+     "skipped": 0,
+     "status": "passed",
+     "tests": 63,
+     "toolchain": "host-gcc"
+    },
+    {
+     "failures": 0,
+     "part": "interfaces",
+     "seconds": 18.1,
+     "skipped": 0,
+     "status": "passed",
+     "tests": 62,
+     "toolchain": "host-gcc"
+    },
+    {
+     "failures": 0,
+     "part": "handlers",
+     "seconds": 21.4,
+     "skipped": 0,
+     "status": "passed",
+     "tests": 79,
+     "toolchain": "host-gcc"
+    }
+   ],
+   "skipped": 0,
+   "source": "cmake-matrix-*/result.json (Standalone parts: each part built and tested alone)",
+   "total": 294
+  }
  }
 };

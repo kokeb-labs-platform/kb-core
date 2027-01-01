@@ -24,6 +24,11 @@
     return v && v.language && typeof v.language === 'object' ? { language: v.language } : {};
   }
 
+  // The driver pins of one kb-core release when the catalogue records them (from_site does the same).
+  function pinsOf(r) {
+    return r.pins && typeof r.pins === 'object' ? { pins: { ...r.pins } } : {};
+  }
+
   // kb-core's catalogue: the subset of the site catalogue the shared rules (resolver and upgrade planner) read. The
   // kb tool derives the same document from the same file (tools/kb/catalog.py from_site), field for field, so the
   // site and `kb upgrade --catalog data/catalog.json` plan the same thing.
@@ -34,7 +39,9 @@
         repo: site.kb_core.repo,
         license: 'MIT',
         authors: ['The kb-core authors'],
-        versions: site.kb_core.releases.map((r) => ({ version: r.version, tag: r.tag, commit: r.commit, kind: r.kind, osv: osvOf(r), ...langOf(r) })),
+        versions: site.kb_core.releases.map((r) => ({
+          version: r.version, tag: r.tag, commit: r.commit, kind: r.kind, osv: osvOf(r), ...langOf(r), ...pinsOf(r),
+        })),
       },
       parts: site.kb_core.parts.slice(),
       rtos: site.rtos.map((r) => ({ name: r.id, status: r.status })),

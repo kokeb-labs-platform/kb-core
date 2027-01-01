@@ -2360,11 +2360,25 @@
 </tbody>
 </table>
 <ul>
-<li>A driver states the oldest kb-core it needs in its <code>driver.yml</code> (<code>kb_core_min</code>); a pin whose <code>kb_core_min</code> is
-  above the kb-core being built fails CI.</li>
-<li>Later: tested version sets <code>kb YYYY.N</code>, the <code>kb</code> tool with <code>kb-image.yml</code>, and the hosted configurator, all
-  reading the catalogue, the release lock and the evidence (<a href="../design/configurator/">Configurator</a>).</li>
+<li>
+<p><strong>After the tag</strong>: the catalogue and the evidence cannot be in the tagged commit, because they name the tag, its commit
+  and the results of its CI run. Until they are on <code>main</code>, "Catalogue is current" fails on every pull request. So as
+  soon as the GitHub release exists, open one pull request from a fresh <code>main</code>:</p>
+</li>
+<li>
+<p><code>python3 tools/prepush/prepush.py --smoke</code> names the release without evidence and prints the commands that make
+     <code>configurator/data/evidence/&lt;version&gt;.json</code>.</p>
+</li>
+<li><code>python3 tools/vuln/scan.py</code> scans again, so the vulnerability data names the new tag.</li>
+<li><code>python3 tools/prepush/prepush.py --fix</code> rebuilds the catalogue, the evidence page, the hashes and <code>offline.html</code>,
+     and checks them.</li>
 </ul>
+<p>Nothing opens this pull request by itself yet: a workflow would need write access to contents and pull requests and
+  the setting that lets Actions create pull requests (or a GitHub App), which is the owner's decision.
+- A driver states the oldest kb-core it needs in its <code>driver.yml</code> (<code>kb_core_min</code>); a pin whose <code>kb_core_min</code> is
+  above the kb-core being built fails CI.
+- Later: tested version sets <code>kb YYYY.N</code>, the <code>kb</code> tool with <code>kb-image.yml</code>, and the hosted configurator, all
+  reading the catalogue, the release lock and the evidence (<a href="../design/configurator/">Configurator</a>).</p>
 
 
 
