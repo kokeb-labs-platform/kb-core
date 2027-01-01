@@ -279,3 +279,23 @@ KB_TEST("async poller: an owner pass samples through the poller and never waits 
   KB_CHECK_EQ(poller.Stats().ok, 3U);
   KB_CHECK_EQ(poller.Stats().max_latency_us, 2000U);
 }
+
+KB_TEST("async poller: the bytes sent are the caller's, from the first to a full buffer") {
+  Sensor s{};
+  I2cPoller poller{s.async};
+  KB_CHECK(poller.Received().empty()); // nothing was received yet
+  const std::array<uint8_t, 1> second{0x01U};
+  KB_REQUIRE(poller.StartWriteRead(0x48U, second, 1U, Instant{1000U}, Microseconds{500U}) ==
+             Status::Ok);
+  KB_REQUIRE(poller.Step(Instant{1001U}).Completion().IsOk());
+  KB_REQUIRE(poller.Received().size() == 1U);
+  KB_CHECK_EQ(poller.Received()[0], 0x34U); // register 0x01, not 0x00
+  const std::array<uint8_t, 4> full{0x01U, 0x02U, 0x03U, 0x04U};
+  KB_CHECK_EQ(poller.StartWriteRead(0x48U, full, 1U, Instant{1000U}, Microseconds{500U}),
+              Status::Ok);
+}
+
+KB_TEST("async poller: buffers of 1 and of 256 bytes are allowed") {
+  KB_CHECK(sizeof(h::AsyncPoller<host::FakeAsyncI2c, 1U>) <
+           sizeof(h::AsyncPoller<host::FakeAsyncI2c, 256U>));
+}

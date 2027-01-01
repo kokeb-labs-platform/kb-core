@@ -327,12 +327,6 @@ equivalent:
   - id: m-a4908723c7d2
     reason: >-
       fault_journal.hpp next_ initial value: Open() sets it (1 for an empty store) before the first Append()
-  # The handler core's catalogue (tools/mutants/handlers.txt).
-  - id: HC-13
-    reason: >-
-      The start budget of EnsureInitialized() is a second, outer bound: every polled stage already fails at its
-      own deadline and every sync stage ends in one step, so a run always ends before the budget expires.
-      Counting the deadlines of skipped optional stages only makes the outer bound longer, which no run reaches.
   # The ThreadX backend's compile-time configuration checks (threadx_boundary.cpp).
   - id: m-ff421e633678
     reason: >-
@@ -620,3 +614,138 @@ equivalent:
   - id: m-028fa7db8b29
     reason: >-
       od_binding.hpp OdAccess::InvalidValue = 3 as 4: the value is never read as a number (no cast, no comparison with an integer, no wire or storage use: ToOdr() switches on the enumerator names, and the products return the enumerators), and the four values stay distinct, so every switch and comparison selects the same case. The other enumerators cannot be edited alone: 0, 1 or 2 as the next number would repeat a case value and not compile
+  # The handler core (components/lib/handlers/inc/kb/handlers/common).
+  # Initial values that every path overwrites before reading them.
+  - id: m-41af0857bffd
+    reason: >-
+      async_poller.hpp pending_len_: started() writes it before record() reads it
+  - id: m-288d6a656a8e
+    reason: >-
+      guarded.hpp acquired_: the constructor assigns it on every path
+  - id: m-8383e535dce7
+    reason: >-
+      handler_core.hpp Latest: TryRead() writes publishes whenever it returns true, and it is read only then
+  - id: m-a3e7c7195613
+    reason: >-
+      handler_core.hpp stage_: beginRun() sets it before a run reads it
+  - id: m-31510d3baaae
+    reason: >-
+      handler_core.hpp stage_calls_: beginStage() sets it before a stage reads it
+  - id: m-109940f5d408
+    reason: >-
+      liveness.hpp Resume last_us: the one writer reads its own cell, so TryRead() always writes it
+  - id: m-3745a5ac0d75
+    reason: >-
+      liveness.hpp Resume publishes: as last_us, and the value is not used
+  - id: m-ccad0fedcc65
+    reason: >-
+      request_channel.hpp Wait done: the loop body runs at least once and assigns it
+  - id: m-4e3dc07f3a80
+    reason: >-
+      request_channel.hpp Next index: read only after TryReceive() wrote it
+  - id: m-554c53bedd3c
+    reason: >-
+      seqlock.hpp Read publishes: an output of TryRead() that Read() does not use
+  # Comparisons and clamps whose two forms agree at the only value where they differ.
+  - id: m-bf0ee400faa2
+    reason: >-
+      async_poller.hpp latency > kMax vs >=: at kMax both give kMax
+  - id: m-56a270aa0cbc
+    reason: >-
+      async_poller.hpp clipped > max vs >=: when equal both give the same value
+  - id: m-3c9883701838
+    reason: >-
+      bus_domain.hpp held_us > kMax vs >=: at kMax both give kMax
+  - id: m-84e073fbec2c
+    reason: >-
+      bus_domain.hpp clipped > max vs >=: when equal the same value is stored again
+  - id: m-822372eaa887
+    reason: >-
+      facade.hpp Remaining spent >= total vs >: when equal total - spent is 0 too
+  - id: m-5029e559aabd
+    reason: >-
+      handler_core.hpp budget total > kMax vs >=: at kMax both give kMax
+  - id: m-61e84192399a
+    reason: >-
+      handler_core.hpp stage time us > kMax vs >=: at kMax both give kMax
+  - id: m-d940e7fdfa11
+    reason: >-
+      handler_core.hpp backoff wait >= cap vs >: at cap it is doubled once more and then capped to cap
+  - id: m-65a9013b4ba0
+    reason: >-
+      handler_core.hpp backoff wait > cap vs >=: at cap both give cap
+  - id: m-8b86cbc8ad87
+    reason: >-
+      hooks.hpp left_us > kMaxWaitUs vs >=: at kMaxWaitUs both give kMaxWaitUs
+  - id: m-f908fdf5a5f7
+    reason: >-
+      request_channel.hpp elapsed_ms >= total_ms vs >: when equal total_ms - elapsed_ms is 0 too
+  - id: m-97fff45da326
+    reason: >-
+      health.hpp fault_after == 0 vs == 1: a threshold of 0 and one of 1 both fault at the first failure, because
+      the failures in a row are counted before they are compared
+  - id: m-b4f53f2c6a72
+    reason: >-
+      health.hpp fault_after 0 kept as 0: as above, 0 and 1 are the same threshold
+  # State the surrounding code makes irrelevant.
+  - id: m-e03143dce8e5
+    reason: >-
+      driver_result.hpp DriverError && vs ||: the underlying type of an enumeration is always integral, and for any
+      other type the second operand is ill-formed, which a constraint counts as false
+  - id: m-00192c3fec5d
+    reason: >-
+      handler_core.hpp completeRun running_: after a complete run only Recover(), Deinitialize() or a failed run
+      leads to another start, and each of them clears it
+  - id: m-8282e0a86901
+    reason: >-
+      handler_core.hpp completeRun recovering_: a later start follows Recover(), which sets it, or Deinitialize(),
+      which clears it
+  - id: m-148d2e6e0843
+    reason: >-
+      liveness.hpp Check started of a parked watch: Resume() and Beat() both count a beat, so the window starts
+      again after the park either way
+  - id: m-a56d15c5a57d
+    reason: >-
+      request_channel.hpp Wait for a flag that follows Done: a flag left set is cleared by the next Post() on that
+      slot before the request is visible
+  # Loop bounds and index checks that no value reaches.
+  - id: m-05cd281a9895
+    reason: >-
+      handler_core.hpp failRun clamp < vs <=: callers fail inside the plan, so stage_ is always below the count
+  - id: m-25ed20ba0375
+    reason: >-
+      handler_core.hpp failRun clamp value: as above, the clamped value is never used
+  - id: m-d38baf51ef6c
+    reason: >-
+      handler_core.hpp failRun clamp value: as above, the clamped value is never used
+  - id: m-ee3de7cb2cf8
+    reason: >-
+      owner_access.hpp completeWaiters i < Depth vs <=: bit Depth of the waiters is never set
+  - id: m-178ed4f82d86
+    reason: >-
+      request_channel.hpp Next index < Depth vs <=: the queue holds only indices Post() wrote, all below Depth
+  # Bounds on how much one call does, not on what it does: only a race between two tasks reaches the extra step, and
+  # both results are allowed by the contract.
+  - id: m-919ac240c398
+    reason: >-
+      handler_core.hpp Latest: three read attempts instead of four before Busy, each of them torn by a write
+  - id: m-eafad16ce9b0
+    reason: >-
+      handler_core.hpp Latest: five read attempts instead of four, as above
+  - id: m-62a9c32ae37d
+    reason: >-
+      seqlock.hpp Read: three read attempts instead of four, as above
+  - id: m-b04707e10ac4
+    reason: >-
+      seqlock.hpp Read: five read attempts instead of four, as above
+  - id: m-4addeea4abcd
+    reason: >-
+      request_channel.hpp Next n < Depth vs <=: the queue holds at most Depth requests, so one more try finds only a
+      request posted during the call
+  - id: m-6818b4c38e6d
+    reason: >-
+      owner_access.hpp drain n < Depth vs <=: as above, a request posted during the pass runs in this pass or in the
+      next one
+  - id: m-b1dc03b27810
+    reason: >-
+      request_channel.hpp kLateFlagBound 10 vs 11 ms: the flag follows Done at once; the value is only a margin

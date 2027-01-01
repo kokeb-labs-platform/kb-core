@@ -288,17 +288,12 @@ public:
       for (std::size_t c = 0U; c < kContexts; ++c) {
         if (isOwnerHere(c)) {
           const kb::Reading<ContextStatus<T>>& ctx = context_readers_[c].Last();
-          const bool silent = !heard(ctx);
-          const bool no_worker = (!silent) && (ctx.value.safe.worker == 0U);
-          const bool working = (!silent) && ctx.value.safe.working;
-          const bool unconfirmed = (!silent) && (row.state == SafeState::Unconfirmed) &&
-                                   (ctx.value.safe.unconfirmed != 0U);
-          const bool late = no_worker || (working && ctx.value.safe.overdue);
-          row.overdue = late ? 1U : row.overdue;
-          if ((!found) && (silent || no_worker || working || unconfirmed)) {
+          const SafeHold hold = holdOf(ctx, row.state);
+          row.overdue = hold.late ? 1U : row.overdue;
+          if ((!found) && hold.holds) {
             found = true;
             row.first_context = static_cast<uint8_t>(c);
-            row.first_target = silent ? kNone : ctx.value.safe.first_target;
+            row.first_target = heard(ctx) ? ctx.value.safe.first_target : kNone;
           }
         }
       }
@@ -391,6 +386,26 @@ private:
     e.detail = detail;
     e.root = p;
     return e;
+  }
+
+  /// What one owner context does to a SafeLine round: `late` (overdue, or without a SafeWorker) and
+  /// `holds` (the round waits for it, or it left a target unconfirmed).
+  struct SafeHold {
+    bool late;
+    bool holds;
+  };
+  [[nodiscard]] static constexpr SafeHold holdOf(const kb::Reading<ContextStatus<T>>& ctx,
+                                                 SafeState round_state) noexcept {
+    SafeHold hold{.late = false, .holds = true}; // a silent context: not known to be late
+    if (heard(ctx)) {
+      const bool no_worker = ctx.value.safe.worker == 0U;
+      const bool working = ctx.value.safe.working;
+      const bool unconfirmed =
+          (round_state == SafeState::Unconfirmed) && (ctx.value.safe.unconfirmed != 0U);
+      hold.late = no_worker || (working && ctx.value.safe.overdue);
+      hold.holds = no_worker || working || unconfirmed;
+    }
+    return hold;
   }
 
   [[nodiscard]] PresenceEntry<Part> entryOf(std::size_t i) const noexcept {

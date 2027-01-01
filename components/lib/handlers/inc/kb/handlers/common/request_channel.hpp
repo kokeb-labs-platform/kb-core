@@ -269,6 +269,9 @@ public:
   }
 
 private:
+  /// The unit tests define this peer: it sets a slot's flag late, which otherwise only a race does.
+  friend struct RequestChannelTestPeer;
+
   static constexpr uint64_t kUsPerMs = 1000U;
   /// How long a caller that saw Done without the flag waits for that flag (it follows at once).
   static constexpr kb::Milliseconds kLateFlagBound{10U};

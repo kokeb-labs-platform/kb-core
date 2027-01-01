@@ -670,3 +670,23 @@ KB_TEST("G4: a context may have 254 targets, the most a byte index allows") {
   KB_CHECK_EQ(worker.Progress().worker, 1U);
   KB_CHECK_EQ(worker.Progress().first_target, kNoneByte);
 }
+
+KB_TEST("M5: a finished step that failed, or that reads not safe, leaves its "
+        "target Pending") {
+  rt::SafeLineCell<2U> cell{};
+  rt::Authority drive{};
+  rt::SafeLine<2U, kButton> line{cell};
+  Worker worker{cell, drive, 50U};
+  FakeTargets targets{};
+  targets.answer[0] = MakeStep(true, true, true, kb::Status::Fault); // done, but the bus failed
+  targets.answer[1] = MakeStep(true, false, true, kb::Status::Ok);   // done, proven still driven
+  const uint32_t round = line.Trip().Ticket();
+  for (uint64_t t = 0U; t < 6U; ++t) {
+    worker.Step(Ms(t), targets);
+  }
+  KB_CHECK(worker.State<0U>() == rt::TargetState::Pending);
+  KB_CHECK(worker.State<1U>() == rt::TargetState::Pending);
+  KB_CHECK(worker.State<2U>() == rt::TargetState::Confirmed);
+  KB_CHECK(rt::SafeStateOf(worker.Progress(), kButton, round) == rt::SafeState::Working);
+  KB_CHECK_EQ(targets.steps[0] + targets.steps[1], 5U); // both are worked again
+}

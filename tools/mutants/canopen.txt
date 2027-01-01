@@ -177,3 +177,7 @@ CO-41 | components/lib/canopen/boundary/device_node.cpp | a call of Step from in
 CO-42 | components/lib/canopen/boundary/device_node.cpp | Start empties the ring of an earlier run only down to its first frame
 -     while (rx_pop_(rx_self_, stale)) {
 +     while (rx_pop_(rx_self_, stale) && (stale.frame.dlc > 8U)) {
+
+CO-43 | components/lib/canopen/boundary/device_node.cpp | what a master wrote into the communication objects outlives the node
+-     OD_PERSIST_COMM = *stack.power_on;
++     static_cast<void>(*stack.power_on);

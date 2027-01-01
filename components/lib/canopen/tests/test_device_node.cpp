@@ -681,3 +681,55 @@ KB_TEST("device node: frames left in the ring by an earlier run are not given to
   KB_REQUIRE(rig.Pump(1000U) == Status::Ok);
   KB_CHECK(rig.node.Snapshot().nmt == c::NmtState::PreOperational);
 }
+
+KB_TEST(
+    "device node: what a master wrote into the communication objects ends with the node and with "
+    "reset communication") {
+  // A master moves the SYNC and EMCY identifiers and the consumer heartbeat; 0x1006 is not checked
+  // by the stack.
+  struct Object {
+    uint16_t index;
+    uint8_t sub;
+    uint32_t power_on; // as the node answers it after a start
+    uint32_t written;
+  };
+  constexpr std::array<Object, 4U> kObjects{{{0x1005U, 0U, 0x80U, 0x100U},
+                                             {0x1006U, 0U, 0U, 10000U},
+                                             {0x1014U, 0U, 0x80U + kNode, 0x80000085U},
+                                             {0x1016U, 1U, 0U, 0x000A0064U}}};
+  const auto write_all = [&kObjects](Rig<>& rig) {
+    for (const Object& object : kObjects) {
+      rig.Download(object.index, object.sub, object.written);
+      KB_REQUIRE(rig.Pump(1000U) == Status::Ok);
+      i::CanFrame reply{};
+      KB_REQUIRE(rig.LastWithId(kSdoResponse, reply));
+      KB_CHECK_EQ(reply.data[0], 0x60U);
+    }
+  };
+  const auto check_power_on = [&kObjects](Rig<>& rig) {
+    for (const Object& object : kObjects) {
+      rig.Upload(object.index, object.sub);
+      KB_REQUIRE(rig.Pump(1000U) == Status::Ok);
+      i::CanFrame reply{};
+      KB_REQUIRE(rig.LastWithId(kSdoResponse, reply));
+      KB_CHECK_EQ(reply.data[0], 0x43U);
+      KB_CHECK_EQ(Le32(reply, 4U), object.power_on);
+    }
+  };
+  {
+    Rig<> first(0U);
+    KB_REQUIRE(first.Start() == Status::Ok);
+    KB_REQUIRE(first.Pump() == Status::Ok);
+    check_power_on(first);
+    write_all(first);
+    first.Nmt(0x82U); // reset communication
+    KB_REQUIRE(first.Pump(1000U) == Status::Ok);
+    KB_REQUIRE(first.Pump(1000U) == Status::Ok);
+    check_power_on(first);
+    write_all(first);
+  }
+  Rig<> next(0U);
+  KB_REQUIRE(next.Start() == Status::Ok);
+  KB_REQUIRE(next.Pump() == Status::Ok);
+  check_power_on(next);
+}

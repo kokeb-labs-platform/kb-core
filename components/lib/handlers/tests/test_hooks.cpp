@@ -590,3 +590,14 @@ KB_TEST("hooks: control inputs with polarity, absent pins and failures") {
   KB_CHECK_EQ(port.log.last, Status::Timeout);
   KB_CHECK_EQ(port.Counters().failures, 2U);
 }
+
+KB_TEST("hooks: the index just past the last control pin is refused") {
+  const std::array<h::OutputPin, 3U> outputs{};
+  const std::array<h::InputPin, 3U> inputs{};
+  PinPort port{outputs, inputs};
+  KB_CHECK(!port.DriveOutput(3U, true));
+  bool asserted = true;
+  KB_CHECK(!port.ReadInput(3U, asserted));
+  KB_CHECK(!asserted);
+  KB_CHECK_EQ(port.log.last, Status::Unsupported);
+}

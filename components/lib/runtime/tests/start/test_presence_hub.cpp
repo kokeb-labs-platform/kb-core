@@ -423,6 +423,20 @@ struct Table4 {
 
 static_assert(rt::IsValid<Table4>());
 
+// Parts of Table3 that all start at once.
+struct Targets3 {
+  void BeginProbe(Q /*p*/) noexcept {}
+  rt::ProbeStep Probe(Q /*p*/, kb::Instant /*now*/) noexcept {
+    return rt::MakeProbeStep(rt::ProbeState::Ready);
+  }
+  [[nodiscard]] kb::Presence Live(Q /*p*/) const noexcept {
+    return kb::Presence::Ok;
+  }
+  [[nodiscard]] bool Fitted(Q /*p*/) const noexcept {
+    return true;
+  }
+};
+
 } // namespace first
 
 KB_TEST("hub: an owner context at row 0 is read; a Blocked part's root is its first unusable "
@@ -543,6 +557,8 @@ KB_TEST("G4: an Unconfirmed round names the context and the first unconfirmed ta
 KB_TEST("G5: a context with no worker mark makes the round overdue at once; a silent one holds "
         "it back without a target") {
   Board b{};
+  b.hub.Refresh(Ms(0U));
+  KB_CHECK_EQ(b.hub.ContextsWithoutWorker(), 0U); // never heard: nothing is known about it yet
   Status plain{}; // publishes a default SafeProgress: no SafeWorker steps this context
   b.owner.Publish(plain);
   b.hub.Refresh(Ms(0U));
@@ -940,4 +956,19 @@ KB_TEST("G6: a part kind outside the enum counts as a plant part, the safe readi
   owner.Publish(s);
   hub.Refresh(Ms(0U));
   KB_CHECK(hub.Readiness() == rt::ReadyState::Degraded);
+}
+
+KB_TEST("runner: a part with two dependencies stays Blocked until both are "
+        "usable") {
+  using first::Q;
+  using first::Table3;
+  rt::StartRunner<Table3, first::K::Owner> runner{};
+  first::Targets3 targets{};
+  using P = kb::Presence;
+  runner.Step(Ms(0U), {P::Absent, P::Ok, P::Blocked}, targets);
+  KB_CHECK(runner.State(Q::C) == rt::RunState::Blocked);
+  runner.Step(Ms(1U), {P::Ok, P::Absent, P::Blocked}, targets);
+  KB_CHECK(runner.State(Q::C) == rt::RunState::Blocked);
+  runner.Step(Ms(2U), {P::Ok, P::Ok, P::Blocked}, targets);
+  KB_CHECK(runner.State(Q::C) != rt::RunState::Blocked);
 }

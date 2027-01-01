@@ -215,3 +215,84 @@ KB_TEST("channel: waiting on a slot that was never posted gives Fault and leaves
   KB_CHECK_EQ(st.timeouts, 0U);
   KB_CHECK_EQ(st.completed, 0U);
 }
+
+namespace {
+
+/// Sets slot 0's flag late, once, at the given tick of a wait.
+struct LateFlag {
+  Channel* channel{nullptr};
+  uint32_t at_tick{1U};
+  uint32_t ticks{0U};
+  static void Run(void* context) noexcept {
+    auto* self = static_cast<LateFlag*>(context);
+    ++self->ticks;
+    if (self->ticks == self->at_tick) {
+      h::RequestChannelTestPeer::LateFlag(*self->channel, 0U);
+    }
+  }
+};
+
+/// The fake time a Wait() on slot `slot` of `ch` takes until it times out.
+uint64_t TimedOutAfterUs(Channel& ch, uint32_t slot, Milliseconds timeout) noexcept {
+  const kb::Instant before = kb::rtos::Now();
+  const Status status = ch.Wait(slot, timeout).Error();
+  return (status == Status::Timeout) ? kb::utils::ElapsedUs(kb::rtos::Now(), before) : 0U;
+}
+
+} // namespace
+
+KB_TEST("channel: a late flag of an earlier request neither completes a wait nor changes its "
+        "length") {
+  Channel plain{};
+  KB_REQUIRE(plain.Create().IsOk());
+  KB_REQUIRE(plain.Post(h::RequestKind::Command, Command{}).IsOk());
+  const uint64_t whole = TimedOutAfterUs(plain, 0U, Milliseconds{5U});
+  KB_CHECK(whole >= 5000U);
+
+  Channel ch{}; // the flag is there before the wait
+  KB_REQUIRE(ch.Create().IsOk());
+  KB_REQUIRE(ch.Post(h::RequestKind::Command, Command{}).IsOk());
+  h::RequestChannelTestPeer::LateFlag(ch, 0U);
+  KB_CHECK_EQ(TimedOutAfterUs(ch, 0U, Milliseconds{5U}), whole);
+  KB_CHECK_EQ(ch.StateOf(0U), h::SlotState::Abandoned);
+
+  Channel one{}; // with one millisecond left the wait still goes on
+  KB_REQUIRE(one.Create().IsOk());
+  KB_REQUIRE(one.Post(h::RequestKind::Command, Command{}).IsOk());
+  h::RequestChannelTestPeer::LateFlag(one, 0U);
+  KB_CHECK(TimedOutAfterUs(one, 0U, Milliseconds{1U}) >= 1000U);
+
+  Channel none{}; // with no time left it ends
+  KB_REQUIRE(none.Create().IsOk());
+  KB_REQUIRE(none.Post(h::RequestKind::Command, Command{}).IsOk());
+  h::RequestChannelTestPeer::LateFlag(none, 0U);
+  const kb::Instant before = kb::rtos::Now();
+  KB_CHECK_EQ(none.Wait(0U, Milliseconds{0U}).Error(), Status::Timeout);
+  KB_CHECK(kb::rtos::Now() == before);
+}
+
+KB_TEST("channel: a late flag during a wait does not make the wait longer") {
+  constexpr Milliseconds kLong{5000U};
+  Channel plain{};
+  KB_REQUIRE(plain.Create().IsOk());
+  KB_REQUIRE(plain.Post(h::RequestKind::Command, Command{}).IsOk());
+  const uint64_t whole = TimedOutAfterUs(plain, 0U, kLong);
+
+  Channel ch{};
+  KB_REQUIRE(ch.Create().IsOk());
+  KB_REQUIRE(ch.Post(h::RequestKind::Command, Command{}).IsOk());
+  LateFlag late{.channel = &ch};
+  const kbt::TickerScope ticker{&LateFlag::Run, &late};
+  // The none backend sees the flag when the first wait ends: nothing is left of the time then.
+  KB_CHECK_EQ(TimedOutAfterUs(ch, 0U, kLong), whole);
+  KB_CHECK_EQ(ch.Stats().timeouts, 1U);
+}
+
+KB_TEST("channel: a wait of 0 ms takes no time") {
+  Channel ch{};
+  KB_REQUIRE(ch.Create().IsOk());
+  KB_REQUIRE(ch.Post(h::RequestKind::Command, Command{}).IsOk());
+  const kb::Instant before = kb::rtos::Now();
+  KB_CHECK_EQ(ch.Wait(0U, Milliseconds{0U}).Error(), Status::Timeout);
+  KB_CHECK(kb::rtos::Now() == before);
+}

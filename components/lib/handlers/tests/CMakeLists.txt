@@ -6,7 +6,7 @@
 kb_add_unit_test(kb_handlers_tests
   SOURCES test_core.cpp test_health.cpp test_seqlock.cpp test_liveness.cpp test_hooks.cpp test_channel.cpp
           test_facades.cpp test_hold.cpp test_async_poller.cpp test_health_journal.cpp
-          test_read_back.cpp
+          test_read_back.cpp test_values.cpp
   LIBS kb_handlers_api kb_interfaces_host kb_rtos_backend_none)
 foreach(t IN ITEMS kb_handlers_tests kb_handlers_tests_o2)
   target_include_directories(${t} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -28,7 +28,8 @@ kb_add_compile_fail_tests(handlers "${CMAKE_CURRENT_SOURCE_DIR}/compile_fail"
           recover_without_key.cpp plan_out_of_order.cpp bus_hold_copied.cpp bus_hold_discarded.cpp
           bus_hold_temporary.cpp owner_held_other_bus.cpp guarded_held_from_bus_hold.cpp
           async_hot_path_blocking.cpp driver_fn_may_throw.cpp
-          seqlock_padded_packed.cpp
+          seqlock_padded_packed.cpp async_no_bytes.cpp async_too_many_bytes.cpp
+          owner_no_slots.cpp owner_too_many_slots.cpp
   LIBS kb_handlers_api kb_interfaces_host kb_rtos_backend_none)
 add_library(kb_handlers_header_checks OBJECT ${_kb_handlers_checks} ${_kb_binding_checks})
 kb_strict_target(kb_handlers_header_checks)

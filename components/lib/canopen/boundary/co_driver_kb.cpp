@@ -141,6 +141,8 @@ void CO_CANsetNormalMode(CO_CANmodule_t* CANmodule) {
 CO_ReturnError_t CO_CANmodule_init(CO_CANmodule_t* CANmodule, void* CANptr, CO_CANrx_t* rxArray,
                                    uint16_t rxSize, CO_CANtx_t* txArray, uint16_t txSize,
                                    uint16_t CANbitRate) {
+  // The stack declares this function (301/CO_driver.h), so its seven parameters stay:
+  // #lizard forgives(parameter_count)
   static_cast<void>(
       CANbitRate); // the controller runs at the node's bit rate (kb::iface::CanControllerConfig)
   if ((CANmodule == nullptr) || (rxArray == nullptr) || (txArray == nullptr) ||

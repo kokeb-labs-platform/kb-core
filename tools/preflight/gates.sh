@@ -19,7 +19,7 @@ cov() {
     -DCMAKE_EXE_LINKER_FLAGS=--coverage -DKB_BUILD_TESTS=ON &&
   cmake --build "$out/cov" --parallel "$jobs" && ctest --test-dir "$out/cov" --output-on-failure --timeout 300 --parallel "$jobs" || return 1
   mapfile -t d < <(find "$out/cov" -name '*.gcda' -printf '%h\n' | sort -u)
-  local filters=(); for p in $paths; do filters+=(--filter "^${p%/}/"); done
+  local filters=(); for p in $paths; do if [ -f "$p" ]; then filters+=(--filter "^$p\$"); else filters+=(--filter "^${p%/}/"); fi; done
   gcovr --root . --gcov-executable gcov-14 "${filters[@]}" --exclude-unreachable-branches --exclude-throw-branches \
     --merge-lines --txt "$out/coverage.txt" --txt-metric branch "${d[@]}" >/dev/null &&
   gcovr --root . --gcov-executable gcov-14 "${filters[@]}" --exclude-unreachable-branches --exclude-throw-branches \
