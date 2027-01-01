@@ -347,6 +347,16 @@
           },
           "description": "Drivers this kb-core release has a handler binding for."
         },
+        "pins": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9_-]*$": {
+              "$ref": "#/$defs/version"
+            }
+          },
+          "additionalProperties": false,
+          "description": "This release's own driver pins (its drivers.lock.yml), driver name to version: the default when the user picks none. Absent: not recorded, the driver's pinned applies."
+        },
         "osv": {
           "$ref": "#/$defs/osv"
         },

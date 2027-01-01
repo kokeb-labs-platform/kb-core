@@ -109,7 +109,7 @@ test('the sample catalogue resolves a first selection with warnings and notes on
   const cat = ctx.KB_CATALOG;
   const bmp = cat.drivers.find((d) => d.name === 'bmp581');
   const image = { image: 'my-image', kb_core: cat.kb_core.releases[0].version, port: null, mcu: { family: 'esp32', target: 'esp32s3', board: 'generic-esp32s3' }, rtos: 'freertos',
-    drivers: [{ name: 'bmp581', version: ctx.KB.resolver.latestVersion(bmp).version, via: 'i2c', bus: 'i2c0' }], buses: { i2c0: { model: 'guarded' } } };
+    drivers: [{ name: 'bmp581', version: ctx.KB.resolver.latestVersion(bmp, ctx.KB.resolver.pinOf(cat, cat.kb_core.releases[0].version, bmp)).version, via: 'i2c', bus: 'i2c0' }], buses: { i2c0: { model: 'guarded' } } };
   const r = ctx.KB.shared.run(cat, image);
   assert.equal(r.ok, true, JSON.stringify(r.findings));
   assert.ok(r.infos.includes('CFG-GPIO-003'));
@@ -119,6 +119,26 @@ test('the sample catalogue resolves a first selection with warnings and notes on
   // kb-core warns as a release candidate (W01) or, before its first tag, as a development revision (W03).
   const kbWarn = cat.kb_core.releases[0].kind === 'dev' ? 'KB-RES-W03' : 'KB-RES-W01';
   assert.deepEqual(r.shared.warnings.map((w) => w.code).sort(), ['KB-RES-W01', 'KB-RES-W01', kbWarn].sort());
+});
+
+test('an older kb-core release gives its own driver pins, on the page and in the shared resolver', () => {
+  const cat = ctx.KB_CATALOG;
+  const mcp = cat.drivers.find((d) => d.name === 'mcp9700');
+  const { pinOf, latestVersion } = ctx.KB.resolver;
+  for (const [kb, want] of [['0.1.0-rc.5', '0.1.0-rc.1'], ['0.1.0-rc.6', '0.1.0-rc.3']]) {
+    assert.equal(latestVersion(mcp, pinOf(cat, kb, mcp)).version, want);
+    const r = ctx.KB.engine.resolve(ctx.KB.shared.kbCatalog(cat), { schema: 1, kb_core: { version: kb }, mcu: { family: 'host' }, drivers: ['mcp9700'] });
+    assert.equal(r.lock.drivers[0].version, want);
+  }
+  // Every released kb-core records its pins, and each is catalogued.
+  for (const release of cat.kb_core.releases) {
+    for (const [name, version] of Object.entries(release.pins)) {
+      assert.ok(cat.drivers.find((d) => d.name === name).versions.some((v) => v.version === version), `${release.version}: ${name} ${version}`);
+    }
+  }
+  // A release that does not pin the driver has no pin; without recorded pins the catalogue-wide pin applies.
+  assert.equal(pinOf({ kb_core: { releases: [{ version: '1.0.0', pins: {} }] } }, '1.0.0', { name: 'x', pinned: '2.0.0' }), null);
+  assert.equal(pinOf({ kb_core: { releases: [{ version: '1.0.0' }] } }, '1.0.0', { name: 'x', pinned: '2.0.0' }), '2.0.0');
 });
 
 test('address assignment search', () => {

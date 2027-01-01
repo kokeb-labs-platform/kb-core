@@ -1,6 +1,6 @@
 # ADR-0045: A kb-core release is a tested default; newer drivers are verified against it afterwards
 
-Status: Proposed (2027-01-01; no code may merge under it until the owner accepts it). Would amend
+Status: Accepted (owner decision, 2027-01-01). Amends
 [ADR-0012](ADR-0012-pins-and-release-lock.md), [ADR-0013](ADR-0013-hosted-configurator.md) and
 [ADR-0014](ADR-0014-kb-core-is-the-assembler.md).
 

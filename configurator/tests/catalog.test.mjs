@@ -58,6 +58,12 @@ assert addr == [0x46, 0x47], addr
 _, _, rng = b.readme_facts("# Y\\n\\n## At a glance\\n\\n| **Bus** | I2C, 7-bit address \`0x20\` to \`0x27\` |\\n")
 assert rng == list(range(0x20, 0x28)), rng
 assert b.tag_key("v0.1.0") > b.tag_key("v0.1.0-rc.3") > b.tag_key("v0.1.0-rc.1")
+lock = "drivers:\\n  - name: x\\n    tag: v0.1.0-rc.1\\n    kind: rc\\n  - {name: y, tag: v1.2.3}\\n"
+assert b.release_pins(lock, "t") == {"x": "0.1.0-rc.1", "y": "1.2.3"}
+for bad in (None, "", "drivers: []\\n"):
+    try: b.release_pins(bad, "t")
+    except b.BuildError: pass
+    else: raise AssertionError("a release without pins must stop the build")
 assert b.licence_facts("MIT License\\n\\nCopyright (c) 2026 The y authors\\n") == {"spdx": "MIT", "copyright": "Copyright (c) 2026 The y authors"}
 print("ok")
 `;

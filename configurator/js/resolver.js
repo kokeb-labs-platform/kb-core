@@ -52,10 +52,18 @@
     return step(0) ? out : null;
   }
 
-  // The default version: kb-core's pin when catalogued, else the newest release, else the newest rc (ADR-0014).
-  function latestVersion(driver) {
-    if (driver.pinned) {
-      const pinned = driver.versions.find((v) => v.version === driver.pinned);
+  // A driver's pin in the selected kb-core release, or null when that release does not pin it. A catalogue without
+  // per-release pins, or an unknown version, gives the catalogue-wide pin (resolver.mjs pinOf).
+  function pinOf(catalog, kbVersion, driver) {
+    const release = catalog.kb_core.releases.find((r) => r.version === kbVersion);
+    if (release && release.pins) return release.pins[driver.name] || null;
+    return driver.pinned || null;
+  }
+
+  // The default version: the pin when catalogued, else the newest release, else the newest rc (ADR-0014).
+  function latestVersion(driver, pin) {
+    if (pin) {
+      const pinned = driver.versions.find((v) => v.version === pin);
       if (pinned) return pinned;
     }
     const rel = driver.versions.filter((v) => v.kind === 'release');
@@ -341,5 +349,5 @@
     };
   }
 
-  KB.resolver = { resolve, latestVersion, assignAddresses, MIRRORS };
+  KB.resolver = { resolve, latestVersion, pinOf, assignAddresses, MIRRORS };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

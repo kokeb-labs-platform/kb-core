@@ -145,6 +145,9 @@ class OfflineTest(unittest.TestCase):
         self.assertEqual(catalog.pins(kb), {"chip": "0.1.0-rc.2"})
         vers = catalog.kb_core_versions(kb, include_head=True)
         self.assertEqual([(v["version"], v["kind"]) for v in vers], [("0.1.0", "release"), ("0.2.0", "dev")])
+        # The tag has no drivers.lock.yml, so no pins are recorded for it; the working revision has the file's.
+        self.assertNotIn("pins", vers[0])
+        self.assertEqual(vers[1]["pins"], {"chip": "0.1.0-rc.2"})
         self.assertEqual(len(catalog.kb_core_versions(kb, include_head=False)), 1)
         with open(os.path.join(kb, "cmake", "kb_version.cmake"), "w", encoding="utf-8") as fh:
             fh.write("set(KB_VERSION_MAJOR 0)\nset(KB_VERSION_MINOR 1)\nset(KB_VERSION_PATCH 0)\n")
@@ -153,6 +156,21 @@ class OfflineTest(unittest.TestCase):
             fh.write("nothing\n")
         with self.assertRaises(catalog.CatalogError):
             catalog.kb_core_versions(kb, include_head=True)
+
+
+    def test_each_release_carries_its_own_pins(self):
+        kb = os.path.join(self.root, "kb-core")
+        gitfixture.driver_repo(kb, "kb", [("v0.1.0", "0.1.0", "[i2c]")])
+        os.makedirs(os.path.join(kb, "drivers"))
+        for tag, pin in (("v0.2.0-rc.1", "v0.1.0-rc.1"), ("v0.2.0-rc.2", "v0.1.0-rc.3")):
+            with open(os.path.join(kb, "drivers", "drivers.lock.yml"), "w", encoding="utf-8") as fh:
+                fh.write(f"drivers:\n  - {{name: chip, tag: {pin}}}\n")
+            gitfixture.git(kb, "add", "-A")
+            gitfixture.git(kb, "commit", "-q", "-m", tag)
+            gitfixture.git(kb, "tag", tag)
+        pins = {v["version"]: v.get("pins") for v in catalog.kb_core_versions(kb, include_head=False)}
+        self.assertEqual(pins, {"0.1.0": None, "0.2.0-rc.1": {"chip": "0.1.0-rc.1"},
+                                "0.2.0-rc.2": {"chip": "0.1.0-rc.3"}})
 
 
 class OnlineTest(unittest.TestCase):

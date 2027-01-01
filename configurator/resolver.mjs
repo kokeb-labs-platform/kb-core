@@ -278,6 +278,13 @@ function newest(versions, kind) {
   return best;
 }
 
+/** The pin of `driver` in the selected kb-core release `kb`, or null when that release does not pin it. A catalogue
+ * entry without `pins` (an older catalogue, an unknown kb-core) gives the catalogue-wide pin. */
+function pinOf(kb, driver) {
+  if (kb !== null && isObj(kb.pins)) return has(kb.pins, driver.name) ? kb.pins[driver.name] : null;
+  return driver.pinned;
+}
+
 function defaultVersion(versions, pinned) {
   if (pinned !== null && pinned !== undefined) {
     const found = find(versions, "version", pinned);
@@ -395,7 +402,7 @@ export function resolve(catalog, image) {
       c.error("KB-RES-012", name, `'${verReq}' is not X.Y.Z or X.Y.Z-rc.N`);
       continue;
     }
-    let ver = verReq === null ? defaultVersion(drv.versions, drv.pinned) : find(drv.versions, "version", verReq);
+    let ver = verReq === null ? defaultVersion(drv.versions, pinOf(kb, drv)) : find(drv.versions, "version", verReq);
     if (ver === null) {
       c.error("KB-RES-011", name, `driver '${name}' has no version ${verReq !== null ? verReq : "(any)"}`);
       continue;

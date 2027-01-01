@@ -435,6 +435,8 @@ def kb_core_head(clone: Path) -> dict:
     date = utc(run(["git", "log", "-1", "--format=%cI", commit], cwd=clone).strip())
     return {"version": ".".join(parts), "tag": None, "commit": commit, "kind": "dev", "date": date, "bindings": [],
             "language": kb_language(run(["git", "show", f"{commit}:kb.yml"], cwd=clone), f"kb-core@{commit[:12]}"),
+            "pins": release_pins(run(["git", "show", f"{commit}:{lock_path(clone)}"], cwd=clone, check=False),
+                                 f"kb-core@{commit[:12]}"),
             "osv": None}
 
 
@@ -446,14 +448,28 @@ def kb_language(text: str | None, where: str) -> dict:
     return lang
 
 
+def lock_path(clone: Path) -> str:
+    return f"{repolayout.path('drivers', str(clone))}/drivers.lock.yml"
+
+
 def driver_pins(clone: Path | None) -> dict[str, str]:
-    """name -> version from kb-core's the drivers.lock.yml of its drivers folder (flow entries {name: x, tag: vX.Y.Z, ...})."""
-    if clone is None:
+    """name -> version from the drivers.lock.yml of this kb-core checkout (no clone or no file: none)."""
+    if clone is None or not (clone / lock_path(clone)).exists():
         return {}
-    lock = clone / repolayout.path("drivers", str(clone)) / "drivers.lock.yml"
-    if not lock.exists():
-        return {}
-    text = lock.read_text()
+    return parse_pins((clone / lock_path(clone)).read_text())
+
+
+def release_pins(text: str | None, where: str) -> dict[str, str]:
+    """name -> version of one kb-core revision, from its own drivers.lock.yml. Never silently empty: without pins the
+    resolver would give that release today's drivers."""
+    pins = parse_pins(text or "")
+    if not pins:
+        raise BuildError(f"{where}: no driver pins in its drivers.lock.yml")
+    return pins
+
+
+def parse_pins(text: str) -> dict[str, str]:
+    """name -> version from the text of a drivers.lock.yml."""
     pins = {}
     for block in re.split(r"^\s*-\s+", text, flags=re.M)[1:]:
         name = re.search(r"name:\s*([a-z0-9_]+)", block)
@@ -485,6 +501,7 @@ def build_releases(repo: str, clone: Path | None, online: bool, extra: dict | No
         if bindings:
             entry["bindings"] = kb_core_bindings(src)
             entry["language"] = kb_language(src.text("kb.yml"), f"{repo}@{tag}")
+            entry["pins"] = release_pins(src.text(lock_path(CONF.parent)), f"{repo}@{tag}")
         releases.append(entry)
     return releases, dates
 

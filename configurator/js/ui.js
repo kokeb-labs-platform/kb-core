@@ -10,7 +10,7 @@
   const KB = g.KB;
   const doc = g.document;
   const catalog = g.KB_CATALOG;
-  const { latestVersion } = KB.resolver;
+  const { latestVersion, pinOf } = KB.resolver;
   const { generate, zipProject } = KB.generate;
   const { encode, decode, flags } = KB.state;
   const P = KB.picker;
@@ -67,17 +67,18 @@
     return rcOf(catalog.kb_core.releases, sel.kb_core) || (fam && fam.port && rcOf(fam.port.releases, sel.port))
       || sel.drivers.some((d) => drivers.has(d.name) && rcOf(drivers.get(d.name).versions, d.version));
   }
-  // The version a driver gets when added: kb-core's pin or the newest release, or with the toggle on also an rc.
+  // The version a driver gets when added: the pin of the selected kb-core or the newest release, or with the toggle on also an rc.
   // With a declared C++ standard, only versions that build with it are offered first (docs/language-floor.md).
-  function pickVersion(d) {
+  function pickVersion(d, kbCore = image && image.kb_core) {
     const fits = (v) => !image || !image.cxx || cxxOf(v) <= image.cxx;
+    const pin = pinOf(catalog, kbCore, d);
     if (showRc) {
-      const best = latestVersion(d);
+      const best = latestVersion(d, pin);
       if (!best || fits(best)) return best;
       return d.versions.filter(fits).sort((a, b) => KB.core.compareVersions(b.version, a.version))[0] || best;
     }
     const rel = d.versions.filter((v) => !isRc(v) && fits(v));
-    if (d.pinned) { const pinned = rel.find((v) => v.version === d.pinned); if (pinned) return pinned; }
+    if (pin) { const pinned = rel.find((v) => v.version === pin); if (pinned) return pinned; }
     return rel.slice().sort((a, b) => KB.core.compareVersions(b.version, a.version))[0] || null;
   }
 
@@ -434,6 +435,21 @@
       shared.length ? h('p', { class: 'sub shared-hint', text: shared.map((x) => `${x.names.join(' and ')} share ${x.bus}.`).join(' ') }) : null);
   }
 
+  // Another kb-core release has other pins. A driver still at the default of the old release takes the default of the
+  // new one; a version the user picked stays.
+  function setKbCore(version) {
+    const atDefault = image.drivers.filter((s) => {
+      const d = drivers.get(s.name);
+      const v = d && pickVersion(d);
+      return v && v.version === s.version;
+    });
+    image.kb_core = version;
+    for (const s of atDefault) {
+      const v = pickVersion(drivers.get(s.name));
+      if (v) s.version = v.version;
+    }
+  }
+
   function toggleDriver(d, version) {
     const s = selected(d.name);
     if (s) {
@@ -743,7 +759,7 @@
     for (const b of doc.querySelectorAll('[data-theme-choice]')) b.addEventListener('click', () => setTheme(b.dataset.themeChoice));
     doc.body.append(h('div', { id: 'announce', class: 'visually-hidden', role: 'status', 'aria-live': 'polite' }));
     $('target').addEventListener('change', (e) => change(() => { image.mcu.target = e.target.value; }, true));
-    $('kb-version').addEventListener('change', (e) => { image.kb_core = e.target.value || null; update(); });
+    $('kb-version').addEventListener('change', (e) => { setKbCore(e.target.value || null); update(); });
     $('port-version').addEventListener('change', (e) => { image.port = e.target.value || null; update(); });
     $('image-name').addEventListener('change', (e) => { image.image = e.target.value; update(); });
     $('cxx').addEventListener('change', (e) => change(() => { image.cxx = e.target.value ? Number(e.target.value) : null; }));

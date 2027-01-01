@@ -8,8 +8,21 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Documentation
 
-- ADR-0045 (Proposed): a kb-core release is a tested default; handlers declare a driver version range, and newer driver
+- ADR-0045 (Accepted): a kb-core release is a tested default; handlers declare a driver version range, and newer driver
   tags are verified against released handlers. No code yet.
+
+### Fixed
+
+- **An older kb-core gives the drivers it shipped with.** An image that names an older kb-core and no driver version got
+  today's pins: kb-core v0.1.0-rc.5 with mcp9700 gave driver rc.3, which the rc.5 binding does not build against. The
+  catalogue now records the pins of each kb-core release (`pins`, from its own `drivers.lock.yml`), and `kb resolve`,
+  `kb outdated`, `kb upgrade` and the configurator use them. Existing locks do not change. In the configurator, changing
+  the kb-core version moves a driver that is still at its default; a version you picked stays.
+
+### Added
+
+- Catalogue and test evidence of v0.1.0-rc.6, and the steps that follow a release tag
+  ([versioning](docs/versioning.md)).
 
 ## [0.1.0-rc.6] - 2026-12-31
 
