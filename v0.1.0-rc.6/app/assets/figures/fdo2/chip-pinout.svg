@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="921" height="441" viewBox="0 0 921 441" role="img" aria-labelledby="chip-pinout-title chip-pinout-desc" font-family="'IBM Plex Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="chip-pinout-title">FDO2 pinout, Module, 4-pin</title>
+<desc id="chip-pinout-desc">Pinout of the FDO2 in Module, 4-pin, top view: 4 pins, each with its name, its electrical type as a colour and the driver hook that uses it.</desc>
+<rect x="0.5" y="0.5" width="920" height="440" rx="16" fill="#FFFFFF" stroke="#D6D5D1"/>
+<text x="32" y="44" font-size="12.5" font-weight="700" letter-spacing="1.2" fill="#5A420D">HARDWARE</text>
+<text x="32" y="77.3" font-size="26" font-weight="700" fill="#0B0B0C">FDO2 pinout, Module, 4-pin</text>
+<text x="32" y="103.8" font-size="15" fill="#4D4C4A">Top view, pin 1 marked. Colour is the pin's electrical type; the mono text outside is the port hook the driver uses</text>
+<text x="32" y="125.5" font-size="15" fill="#4D4C4A">for it. Datasheet: 7 Mechanical Dimensions and Electrical Interface, drawing and pin table, p. 20.</text>
+<rect x="32" y="141.6" width="857" height="1" fill="#D6D5D1"/>
+<rect x="330.5" y="179.6" width="260" height="200" rx="8" fill="#F7F6F2" stroke="#33332F" stroke-width="2"/>
+<path d="M444.5 179.6 A16 16 0 0 0 476.5 179.6" fill="#FFFFFF" stroke="#33332F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="350.5" cy="199.6" r="6" fill="#33332F"/>
+<rect x="300.5" y="218.6" width="30" height="20" rx="3" fill="#F2F1EC" stroke="#6A6967" stroke-width="1.4"/>
+<rect x="300.5" y="252.6" width="30" height="20" rx="3" fill="#E8F5ED" stroke="#1F7A45" stroke-width="1.4"/>
+<rect x="300.5" y="286.6" width="30" height="20" rx="3" fill="#E4F4F1" stroke="#0F7F71" stroke-width="1.4"/>
+<rect x="300.5" y="320.6" width="30" height="20" rx="3" fill="#FDECEA" stroke="#B42318" stroke-width="1.4"/>
+<text x="460.5" y="269.6" font-size="20" font-weight="700" text-anchor="middle" fill="#0B0B0C">FDO2</text>
+<text x="460.5" y="293.6" font-size="13" text-anchor="middle" fill="#4D4C4A">Module, 4-pin, top view</text>
+<text x="315.5" y="232.7" font-size="11.5" font-weight="700" text-anchor="middle" fill="#33332F">1</text>
+<text x="290.5" y="233.6" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#0B0B0C">GND</text>
+<text x="315.5" y="266.7" font-size="11.5" font-weight="700" text-anchor="middle" fill="#14532D">2</text>
+<text x="290.5" y="267.6" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#0B0B0C">TXD</text>
+<text x="245.8" y="266.9" font-size="12" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#4D4C4A">Read()</text>
+<text x="315.5" y="300.7" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0B5F54">3</text>
+<text x="290.5" y="301.6" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#0B0B0C">RXD</text>
+<text x="245.8" y="300.9" font-size="12" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#4D4C4A">Write()</text>
+<text x="315.5" y="334.7" font-size="11.5" font-weight="700" text-anchor="middle" fill="#8C0000">4</text>
+<text x="290.5" y="335.6" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#0B0B0C">VCC</text>
+<text x="245.8" y="334.9" font-size="12" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#4D4C4A">GpioSet(CtrlPin::Power)</text>
+<rect x="32" y="394.9" width="14" height="14" rx="4" fill="#FDECEA" stroke="#B42318" stroke-width="1.4"/>
+<text x="54" y="406.6" font-size="12.5" fill="#4D4C4A">power</text>
+<rect x="117.6" y="394.9" width="14" height="14" rx="4" fill="#F2F1EC" stroke="#6A6967" stroke-width="1.4"/>
+<text x="139.6" y="406.6" font-size="12.5" fill="#4D4C4A">ground</text>
+<rect x="208.5" y="394.9" width="14" height="14" rx="4" fill="#E4F4F1" stroke="#0F7F71" stroke-width="1.4"/>
+<text x="230.5" y="406.6" font-size="12.5" fill="#4D4C4A">digital in</text>
+<rect x="306.9" y="394.9" width="14" height="14" rx="4" fill="#E8F5ED" stroke="#1F7A45" stroke-width="1.4"/>
+<text x="328.9" y="406.6" font-size="12.5" fill="#4D4C4A">digital out</text>
+</svg>

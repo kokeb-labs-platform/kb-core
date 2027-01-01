@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="987" height="1095" viewBox="0 0 987 1095" role="img" aria-labelledby="chip-pinout-title chip-pinout-desc" font-family="'IBM Plex Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="chip-pinout-title">BMP581 pinout, LGA-10</title>
+<desc id="chip-pinout-desc">Pinout of the BMP581 in LGA-10, top view: 10 pins, each with its name, its electrical type as a colour and the driver hook that uses it.</desc>
+<rect x="0.5" y="0.5" width="986" height="1094" rx="16" fill="#0B0B0C" stroke="#33332F"/>
+<text x="32" y="44" font-size="12.5" font-weight="700" letter-spacing="1.2" fill="#F0CB6E">HARDWARE</text>
+<text x="32" y="77.3" font-size="26" font-weight="700" fill="#F7F6F2">BMP581 pinout, LGA-10</text>
+<text x="32" y="103.8" font-size="15" fill="#B4B3AF">Top view, pin 1 marked. Colour is the pin's electrical type; the mono text outside is the port hook the driver uses for it.</text>
+<text x="32" y="125.5" font-size="15" fill="#B4B3AF">Datasheet: 6.1 Pin Out, Figure 23, p. 46.</text>
+<rect x="32" y="141.6" width="923" height="1" fill="#33332F"/>
+<rect x="363.5" y="466.9" width="260" height="260" rx="8" fill="#1A1A19" stroke="#D6D5D1" stroke-width="2"/>
+<circle cx="383.5" cy="486.9" r="6" fill="#D6D5D1"/>
+<rect x="333.5" y="552.9" width="30" height="20" rx="3" fill="#232321" stroke="#8D8C89" stroke-width="1.4"/>
+<rect x="333.5" y="586.9" width="30" height="20" rx="3" fill="#14253A" stroke="#7CB4F0" stroke-width="1.4"/>
+<rect x="333.5" y="620.9" width="30" height="20" rx="3" fill="#261A33" stroke="#C49AE6" stroke-width="1.4"/>
+<rect x="466.5" y="726.9" width="20" height="30" rx="3" fill="#10302B" stroke="#35B7A6" stroke-width="1.4"/>
+<rect x="500.5" y="726.9" width="20" height="30" rx="3" fill="#12291C" stroke="#5BC98A" stroke-width="1.4"/>
+<rect x="623.5" y="552.9" width="30" height="20" rx="3" fill="#341A18" stroke="#F97066" stroke-width="1.4"/>
+<rect x="623.5" y="586.9" width="30" height="20" rx="3" fill="#232321" stroke="#8D8C89" stroke-width="1.4"/>
+<rect x="623.5" y="620.9" width="30" height="20" rx="3" fill="#232321" stroke="#8D8C89" stroke-width="1.4"/>
+<rect x="466.5" y="436.9" width="20" height="30" rx="3" fill="#14253A" stroke="#7CB4F0" stroke-width="1.4"/>
+<rect x="500.5" y="436.9" width="20" height="30" rx="3" fill="#341A18" stroke="#F97066" stroke-width="1.4"/>
+<text x="493.5" y="586.9" font-size="20" font-weight="700" text-anchor="middle" fill="#F7F6F2">BMP581</text>
+<text x="493.5" y="610.9" font-size="13" text-anchor="middle" fill="#B4B3AF">LGA-10, top view</text>
+<text x="348.5" y="567" font-size="11.5" font-weight="700" text-anchor="middle" fill="#D6D5D1">3</text>
+<text x="323.5" y="567.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#F7F6F2">VSS</text>
+<text x="348.5" y="601" font-size="11.5" font-weight="700" text-anchor="middle" fill="#C9DFF9">4</text>
+<text x="323.5" y="601.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#F7F6F2">SDI</text>
+<text x="261" y="601.2" font-size="12" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#B4B3AF">WriteRead() or Transfer()</text>
+<text x="348.5" y="635" font-size="11.5" font-weight="700" text-anchor="middle" fill="#E1B9EB">5</text>
+<text x="323.5" y="635.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#F7F6F2">SDO</text>
+<text x="261" y="635.2" font-size="12" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" fill="#B4B3AF">Transfer()</text>
+<text x="480.6" y="741.9" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 480.6 741.9)" fill="#A5D9D0">6</text>
+<text x="481.5" y="766.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" transform="rotate(-90 481.5 766.9)" fill="#F7F6F2">CSB</text>
+<text x="480.8" y="829.4" font-size="12" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" transform="rotate(-90 480.8 829.4)" fill="#B4B3AF">Transfer()</text>
+<text x="514.6" y="741.9" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 514.6 741.9)" fill="#B5EBCB">7</text>
+<text x="515.5" y="766.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="end" transform="rotate(-90 515.5 766.9)" fill="#F7F6F2">INT</text>
+<text x="638.5" y="567" font-size="11.5" font-weight="700" text-anchor="middle" fill="#FDB8B2">10</text>
+<text x="663.5" y="567.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" fill="#F7F6F2">VDD</text>
+<text x="638.5" y="601" font-size="11.5" font-weight="700" text-anchor="middle" fill="#D6D5D1">9</text>
+<text x="663.5" y="601.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" fill="#F7F6F2">VSS</text>
+<text x="638.5" y="635" font-size="11.5" font-weight="700" text-anchor="middle" fill="#D6D5D1">8</text>
+<text x="663.5" y="635.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" fill="#F7F6F2">VSS</text>
+<text x="480.6" y="451.9" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 480.6 451.9)" fill="#C9DFF9">2</text>
+<text x="481.5" y="426.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" transform="rotate(-90 481.5 426.9)" fill="#F7F6F2">SCK</text>
+<text x="480.8" y="364.4" font-size="12" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" transform="rotate(-90 480.8 364.4)" fill="#B4B3AF">WriteRead() or Transfer()</text>
+<text x="514.6" y="451.9" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 514.6 451.9)" fill="#FDB8B2">1</text>
+<text x="515.5" y="426.9" font-size="14" font-weight="700" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" transform="rotate(-90 515.5 426.9)" fill="#F7F6F2">VDDIO</text>
+<rect x="32" y="1049.6" width="14" height="14" rx="4" fill="#341A18" stroke="#F97066" stroke-width="1.4"/>
+<text x="54" y="1061.2" font-size="12.5" fill="#B4B3AF">power</text>
+<rect x="117.6" y="1049.6" width="14" height="14" rx="4" fill="#232321" stroke="#8D8C89" stroke-width="1.4"/>
+<text x="139.6" y="1061.2" font-size="12.5" fill="#B4B3AF">ground</text>
+<rect x="208.5" y="1049.6" width="14" height="14" rx="4" fill="#14253A" stroke="#7CB4F0" stroke-width="1.4"/>
+<text x="230.5" y="1061.2" font-size="12.5" fill="#B4B3AF">bus</text>
+<rect x="277.4" y="1049.6" width="14" height="14" rx="4" fill="#10302B" stroke="#35B7A6" stroke-width="1.4"/>
+<text x="299.4" y="1061.2" font-size="12.5" fill="#B4B3AF">digital in</text>
+<rect x="375.8" y="1049.6" width="14" height="14" rx="4" fill="#12291C" stroke="#5BC98A" stroke-width="1.4"/>
+<text x="397.8" y="1061.2" font-size="12.5" fill="#B4B3AF">digital out</text>
+<rect x="483.3" y="1049.6" width="14" height="14" rx="4" fill="#261A33" stroke="#C49AE6" stroke-width="1.4"/>
+<text x="505.3" y="1061.2" font-size="12.5" fill="#B4B3AF">digital in/out</text>
+</svg>

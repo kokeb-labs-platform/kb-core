@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 The kb-core authors
+ */
+/* A Latin subset of IBM Plex Sans and Mono under the names KB Sans and KB Mono. Copyright 2017, 2018 IBM Corp., SIL Open
+ * Font License 1.1: vendor/ibm-plex-subset/OFL-LICENSE.txt. offline.html carries the same files as data. */
+@font-face { font-family: "KB Sans"; font-weight: 400; font-display: swap; src: url("../vendor/ibm-plex-subset/kb-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "KB Sans"; font-weight: 600; font-display: swap; src: url("../vendor/ibm-plex-subset/kb-sans-600.woff2") format("woff2"); }
+@font-face { font-family: "KB Mono"; font-weight: 400; font-display: swap; src: url("../vendor/ibm-plex-subset/kb-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "KB Mono"; font-weight: 600; font-display: swap; src: url("../vendor/ibm-plex-subset/kb-mono-600.woff2") format("woff2"); }

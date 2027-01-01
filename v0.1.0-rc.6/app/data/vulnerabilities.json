@@ -1,0 +1,648 @@
+{
+ "checked_at": "2026-12-31",
+ "components": [
+  {
+   "advisories": [],
+   "commit": "ac2140717c3c498d9b0351bce052bab630a74764",
+   "count": 0,
+   "kind": "framework",
+   "name": "canopennode",
+   "note": "The CANopen stack of the device node: built only for an image that selects the canopen part, behind kb-core's own boundary (components/lib/canopen/boundary/).",
+   "open": 0,
+   "purl": "pkg:github/CANopenNode/CANopenNode@ac2140717c3c498d9b0351bce052bab630a74764",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v4.1"
+  },
+  {
+   "advisories": [],
+   "commit": "b2890c8d76bbb64e710585ebc0a917196b9c67e7",
+   "count": 0,
+   "kind": "sdk-library",
+   "name": "cjson",
+   "note": "The pinned commit is an upstream commit, 4 commits after v1.7.19, the newest release. OSV lists no advisory for it, but five are still open in this code: CVE-2026-29036, CVE-2026-67215, CVE-2026-67216, CVE-2026-67217 and CVE-2026-87933. They are missing only because the ranges of the database end at v1.7.19, not because they are fixed; no release has the fixes. docs/assurance/advisory-review-2026-12-31.md keeps them listed as open. CVE-2025-57052 is fixed in this commit. kb-core, the pinned drivers and the ports make no cJSON call (code search of 2026-12-31). A product is exposed if its own code, or an ESP-IDF component it enables, calls the affected functions on untrusted input.",
+   "open": 0,
+   "purl": "pkg:github/DaveGamble/cJSON@b2890c8d76bbb64e710585ebc0a917196b9c67e7",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "1.7.19+4"
+  },
+  {
+   "advisories": [],
+   "commit": "d88682dff6bf053e5bbdc10accf5d6825303e656",
+   "count": 0,
+   "kind": "toolchain",
+   "name": "cmake",
+   "open": 0,
+   "purl": "pkg:github/Kitware/CMake@v3.30.2",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "3.30.2"
+  },
+  {
+   "advisories": [],
+   "commit": "9d28a241ec003017a4e4017a66c7df99b584cefd",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-ads7952",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-ads7952@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "021ac502c9b1673221c57252f99cb94be8836aae",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-ads9324",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-ads9324@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "dce84b489154fbbba90e270258e299a534cf51cf",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-alicat-basis2",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-alicat-basis2@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "85bbef2c34f0766f919d3b864ae060696dae1807",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-as5047u",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-as5047u@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "8c8b12764c05fc26d96206f58ad37613b120f801",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-at25040b",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-at25040b@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "ac2da89c32a4a020319433881c307fd31c3d3a23",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-bmp581",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-bmp581@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "f30e250afa673204ff1ff800ce6dcff89ac7635f",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-bno08x",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-bno08x@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "cb833fc848d19f3e253a3a64ce812e02d5ae5958",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-canopen-client",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-canopen-client@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "b47122878bcdf1526e60f7414e401229aeb64bc0",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-dynamixel",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-dynamixel@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "17db3416a4026ca6b0d275cf27a238e9be575425",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-fdo2",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-fdo2@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "f34881b197695c3ebc83e48a5b013deb5b5ede81",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-isf15acp4",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-isf15acp4@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "97ac973b62730d44d1b55571c93d3b863a0153c0",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-max22200",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-max22200@v0.1.0-rc.2",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.2"
+  },
+  {
+   "advisories": [],
+   "commit": "11dc652ed343c80b69d4fee4e2e7ea926584c815",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-mcp9700",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-mcp9700@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "66a8bc92b3caaacbf14e2a2ed684483868e9d717",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-ntc-thermistor",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-ntc-thermistor@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "a07dff59ed6d0c392c3cf3b3c8828c0e605d127c",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-pca9685",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-pca9685@v0.1.0-rc.2",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.2"
+  },
+  {
+   "advisories": [],
+   "commit": "9439852f611ffdfa7ea2d2228ca4b1d31a946626",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-pcal9555",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-pcal9555@v0.1.0-rc.2",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.2"
+  },
+  {
+   "advisories": [],
+   "commit": "d5d156f17676cb9bf2fd40f0e38ab9b10093651f",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-pf1550",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-pf1550@v0.1.0-rc.5",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.5"
+  },
+  {
+   "advisories": [],
+   "commit": "7538e10516f97b752c8c10e661b77e8b479163c2",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-se05x",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-se05x@v0.1.0-rc.2",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.2"
+  },
+  {
+   "advisories": [],
+   "commit": "3c7fcf279ebef839f527dbe310a6894137efe84e",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-sfm-flow-meter",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-sfm-flow-meter@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "a52d5adf451b2e5b96b48ca48abeb8a3988a0cbd",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-tle92466ed",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-tle92466ed@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "2d4c41089f62456ba9c19b4e03a9ef21cf34ab3f",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-tmc5160",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-tmc5160@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "b5b86ef71b184b922f5cc28b351fade8d4dbf539",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-tmc9660",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-tmc9660@v0.1.0-rc.5",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.5"
+  },
+  {
+   "advisories": [],
+   "commit": "8627e1c3c0612a8d062b45f738743783891e781a",
+   "count": 0,
+   "kind": "driver",
+   "name": "driver-ws2812-rmt",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/driver-ws2812-rmt@v0.1.0-rc.3",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.3"
+  },
+  {
+   "advisories": [],
+   "commit": "90072eb93770b5edeea9fe97456a240fc71645fd",
+   "count": 0,
+   "kind": "sdk",
+   "name": "esp-idf",
+   "open": 0,
+   "purl": "pkg:github/espressif/esp-idf@v5.5.7",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v5.5.7"
+  },
+  {
+   "advisories": [],
+   "commit": "def7d2df2b0506d3d249334974f51e427c17a41c",
+   "count": 0,
+   "kind": "sdk-library",
+   "name": "freertos-kernel",
+   "note": "ESP-IDF ships its own modified copy of this version; the upstream tag is scanned.",
+   "open": 0,
+   "purl": "pkg:github/FreeRTOS/FreeRTOS-Kernel@V10.5.1",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "V10.5.1"
+  },
+  {
+   "advisories": [],
+   "commit": "c9cd41fba9ebd288c4f101e4b99da934bcb96a11",
+   "count": 0,
+   "kind": "toolchain",
+   "name": "gcc-arm-none-eabi",
+   "note": "Arm builds this GCC from its own sources; the upstream tag of the same version is scanned.",
+   "open": 0,
+   "purl": "pkg:github/gcc-mirror/gcc@releases%2Fgcc-14.3.0",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "14.3.0"
+  },
+  {
+   "advisories": [],
+   "commit": "98859340e0916f004ac78d5fe20549fb100d41aa",
+   "count": 0,
+   "kind": "toolchain",
+   "name": "gcc-esp-elf",
+   "note": "Espressif builds this GCC from its own fork; the upstream tag of the same version is scanned.",
+   "open": 0,
+   "purl": "pkg:github/gcc-mirror/gcc@releases%2Fgcc-14.4.0",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "14.4.0"
+  },
+  {
+   "advisories": [],
+   "commit": "e8dab90832e8f7c0480db519bd98f7642c1a1874",
+   "count": 0,
+   "kind": "framework",
+   "name": "kb-core",
+   "note": "Its own released code, so a security advisory published for kb-core is seen by the scan.",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-platform/kb-core@v0.1.0-rc.5",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.5"
+  },
+  {
+   "advisories": [],
+   "commit": "24a30daaa559829ad079f2ff7f73eb4e18095f88",
+   "count": 0,
+   "kind": "toolchain",
+   "name": "llvm-project",
+   "open": 0,
+   "purl": "pkg:github/llvm/llvm-project@llvmorg-20.1.0",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "20.1.0"
+  },
+  {
+   "advisories": [
+    {
+     "id": "CVE-2025-66442",
+     "severity": "low",
+     "summary": "Compiler-induced constant-time violations",
+     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-03-compiler-induced-constant-time-violations/"
+    },
+    {
+     "id": "CVE-2026-115492",
+     "severity": "medium",
+     "summary": "AES timing side channel through flash reads to ROM table",
+     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-aes-rom-tables/"
+    },
+    {
+     "id": "CVE-2026-116462",
+     "severity": "medium",
+     "summary": "Strict name matching in certificate revocation",
+     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-crl-name-matching/"
+    },
+    {
+     "id": "mbedtls-security-advisory-2020-09-3",
+     "severity": "low",
+     "summary": "Protocol weakness in DHE-PSK key exchange",
+     "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2020-09-3/"
+    }
+   ],
+   "commit": "82e69999f91126589a28b70dd75b69fbcabe2711",
+   "count": 4,
+   "kind": "sdk-library",
+   "name": "mbedtls",
+   "note": "ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned, and the project's own list is asked about the version number. An advisory of that list can depend on the build configuration, which the scan does not know.",
+   "open": 4,
+   "purl": "pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.8",
+   "reviewed": 0,
+   "status": "advisories open",
+   "upstream_list": {
+    "commit": "8ca94ff67e1369ce44b95803bf434491027d370f",
+    "name": "Mbed TLS security advisories",
+    "read": 91,
+    "url": "https://mbed-tls.readthedocs.io/en/latest/security-advisories/"
+   },
+   "version": "3.6.8"
+  },
+  {
+   "advisories": [],
+   "commit": "24c60e243580c7868f4334a1ba3123481fe1aa48",
+   "count": 0,
+   "kind": "sdk-library",
+   "name": "micro-ecc",
+   "open": 0,
+   "purl": "pkg:github/kmackay/micro-ecc@24c60e243580c7868f4334a1ba3123481fe1aa48",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "24c60e243580"
+  },
+  {
+   "advisories": [],
+   "commit": "45362451cf22d5570db119ee78866812a1d7341a",
+   "count": 0,
+   "kind": "port",
+   "name": "port-esp32",
+   "open": 0,
+   "purl": "pkg:github/kokeb-labs-drivers/port-esp32@v0.1.0-rc.2",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v0.1.0-rc.2"
+  },
+  {
+   "advisories": [],
+   "commit": "abc67a11c6db271bedbb9f58be85d6f4e2ea8389",
+   "count": 0,
+   "kind": "sdk-library",
+   "name": "protobuf-c",
+   "open": 0,
+   "purl": "pkg:github/protobuf-c/protobuf-c@abc67a11c6db271bedbb9f58be85d6f4e2ea8389",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v1.4.1"
+  },
+  {
+   "advisories": [],
+   "commit": "4e66dbffab0d56bca34990519c5d1cdcc98dcf36",
+   "count": 0,
+   "kind": "toolchain",
+   "name": "python-devicetree",
+   "note": "Five host-side Python files of the Zephyr repository, vendored unmodified; the kb tool reads board trees with them. They never reach a firmware image. OSV knows only the whole Zephyr repository, so advisories for the Zephyr kernel, drivers and subsystems appear here too.",
+   "open": 0,
+   "purl": "pkg:github/zephyrproject-rtos/zephyr@4e66dbffab0d56bca34990519c5d1cdcc98dcf36",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "v4.5.1"
+  },
+  {
+   "advisories": [],
+   "commit": "ad902cadceb39d0825a97e25ecb5867641f606ba",
+   "count": 0,
+   "kind": "sdk-library",
+   "name": "spiffs",
+   "open": 0,
+   "purl": "pkg:github/pellepl/spiffs@ad902cadceb39d0825a97e25ecb5867641f606ba",
+   "reviewed": 0,
+   "status": "none known",
+   "version": "ad902cadceb3"
+  },
+  {
+   "advisories": [
+    {
+     "cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N",
+     "id": "CVE-2026-102709",
+     "review": {
+      "reason": "The upstream advisory GHSA-ffg5-m7vh-vwrp lists 6.5.2.202603b as patched; the pinned tag v6.5.2.202603b_rel is that version. OSV's range for CVE-2026-102709 ends at this commit (last_affected) without a fixed event.",
+      "reviewed": "2026-11-21",
+      "source": "https://github.com/eclipse-threadx/threadx/security/advisories/GHSA-ffg5-m7vh-vwrp",
+      "status": "fixed_in_pinned_version"
+     },
+     "severity": "unrated",
+     "summary": "In Eclipse ThreadX versions 6.0.1 through 6.5.2.202603, the four non-secure-callable secure stack functions of the TrustZone-M ports dereference a thread poi...",
+     "url": "https://osv.dev/vulnerability/CVE-2026-102709"
+    },
+    {
+     "cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+     "id": "CVE-2026-102710",
+     "review": {
+      "reason": "The upstream advisory GHSA-xr9m-8j99-rw4m lists 6.5.2.202603b as patched; the pinned tag v6.5.2.202603b_rel is that version. OSV's range for CVE-2026-102710 ends at this commit (last_affected) without a fixed event.",
+      "reviewed": "2026-11-21",
+      "source": "https://github.com/eclipse-threadx/threadx/security/advisories/GHSA-xr9m-8j99-rw4m",
+      "status": "fixed_in_pinned_version"
+     },
+     "severity": "unrated",
+     "summary": "In Eclipse ThreadX versions 6.0.1 through 6.5.2.202603, built with TX_ENABLE_EVENT_TRACE, the Module Manager lets a user-mode, memory-protected module regist...",
+     "url": "https://osv.dev/vulnerability/CVE-2026-102710"
+    },
+    {
+     "cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:L/SC:N/SI:N/SA:N",
+     "id": "CVE-2026-102711",
+     "review": {
+      "reason": "The upstream advisory GHSA-f53h-37j4-mqxx lists 6.5.2.202603b as patched; the pinned tag v6.5.2.202603b_rel is that version. OSV's range for CVE-2026-102711 ends at this commit (last_affected) without a fixed event.",
+      "reviewed": "2026-11-21",
+      "source": "https://github.com/eclipse-threadx/threadx/security/advisories/GHSA-f53h-37j4-mqxx",
+      "status": "fixed_in_pinned_version"
+     },
+     "severity": "unrated",
+     "summary": "Out-of-bounds Read and Unverified Entry Pointers in the ThreadX Module Loader",
+     "url": "https://osv.dev/vulnerability/CVE-2026-102711"
+    },
+    {
+     "cvss": "CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+     "id": "CVE-2026-113421",
+     "review": {
+      "reason": "The upstream advisory GHSA-8pgj-qvjv-j4fq lists 6.5.2.202603b as patched; the pinned tag v6.5.2.202603b_rel is that version. OSV's range for CVE-2026-113421 ends at this commit (last_affected) without a fixed event.",
+      "reviewed": "2026-11-21",
+      "source": "https://github.com/eclipse-threadx/threadx/security/advisories/GHSA-8pgj-qvjv-j4fq",
+      "status": "fixed_in_pinned_version"
+     },
+     "severity": "unrated",
+     "summary": "ThreadX Modules invokes trace-full callbacks after module unload",
+     "url": "https://osv.dev/vulnerability/CVE-2026-113421"
+    },
+    {
+     "cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+     "id": "CVE-2026-115231",
+     "review": {
+      "reason": "The upstream advisory GHSA-q2rc-f35r-2hw6 lists 6.5.2.202603b as patched; the pinned tag v6.5.2.202603b_rel is that version. OSV's range for CVE-2026-115231 ends at this commit (last_affected) without a fixed event.",
+      "reviewed": "2026-11-21",
+      "source": "https://github.com/eclipse-threadx/threadx/security/advisories/GHSA-q2rc-f35r-2hw6",
+      "status": "fixed_in_pinned_version"
+     },
+     "severity": "unrated",
+     "summary": "User-mode module can post forged callback requests to another module's callback queue, running its code with that module's privilege",
+     "url": "https://osv.dev/vulnerability/CVE-2026-115231"
+    },
+    {
+     "cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:L/VI:H/VA:H/SC:N/SI:N/SA:N",
+     "id": "CVE-2026-115653",
+     "review": {
+      "reason": "The upstream advisory GHSA-c38r-v552-gh5g lists 6.5.2.202603b as patched; the pinned tag v6.5.2.202603b_rel is that version. OSV's range for CVE-2026-115653 ends at this commit (last_affected) without a fixed event.",
+      "reviewed": "2026-11-21",
+      "source": "https://github.com/eclipse-threadx/threadx/security/advisories/GHSA-c38r-v552-gh5g",
+      "status": "fixed_in_pinned_version"
+     },
+     "severity": "unrated",
+     "summary": "Cortex-M module ports save a preempted user-mode module thread's registers through its unchecked stack pointer in privileged mode",
+     "url": "https://osv.dev/vulnerability/CVE-2026-115653"
+    },
+    {
+     "cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:N/VI:L/VA:H/SC:N/SI:N/SA:N",
+     "id": "CVE-2026-115654",
+     "review": {
+      "reason": "The upstream advisory GHSA-5q6x-rxf3-5q5f lists 6.5.2.202603b as patched; the pinned tag v6.5.2.202603b_rel is that version. OSV's range for CVE-2026-115654 ends at this commit (last_affected) without a fixed event.",
+      "reviewed": "2026-11-21",
+      "source": "https://github.com/eclipse-threadx/threadx/security/advisories/GHSA-5q6x-rxf3-5q5f",
+      "status": "fixed_in_pinned_version"
+     },
+     "severity": "unrated",
+     "summary": "User-mode module can suspend, terminate, re-prioritise and abort the waits of threads it does not own",
+     "url": "https://osv.dev/vulnerability/CVE-2026-115654"
+    },
+    {
+     "cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+     "id": "CVE-2026-118052",
+     "review": {
+      "reason": "The upstream advisory GHSA-67ww-q8x2-g487 lists 6.5.2.202603b as patched; the pinned tag v6.5.2.202603b_rel is that version. OSV's range for CVE-2026-118052 ends at this commit (last_affected) without a fixed event.",
+      "reviewed": "2026-11-21",
+      "source": "https://github.com/eclipse-threadx/threadx/security/advisories/GHSA-67ww-q8x2-g487",
+      "status": "fixed_in_pinned_version"
+     },
+     "severity": "unrated",
+     "summary": "Module Manager loaders leave the manager mutex held when a module preamble's sizes overflow, blocking every later module operation",
+     "url": "https://osv.dev/vulnerability/CVE-2026-118052"
+    }
+   ],
+   "commit": "b2868c3d2849aab95d04cedcf8885d3f81798c86",
+   "count": 8,
+   "kind": "rtos",
+   "name": "threadx",
+   "open": 0,
+   "purl": "pkg:github/eclipse-threadx/threadx@v6.5.2.202603b_rel",
+   "reviewed": 8,
+   "status": "reviewed: fixed in the pinned version",
+   "version": "v6.5.2.202603b_rel"
+  }
+ ],
+ "kb_core": "0.1.0",
+ "not_scanned": [
+  {
+   "name": "esp-lwip, esp-nimble, openthread, tlsf, esp-mqtt",
+   "reason": "Espressif forks or Espressif's own code at a commit that has no upstream release tag, so OSV cannot place the pinned code."
+  },
+  {
+   "name": "Espressif binary libraries (Wi-Fi, PHY, Bluetooth, coexistence, Thread)",
+   "reason": "Closed binaries without a public repository history; the database has nothing to match them to."
+  },
+  {
+   "name": "Host compilers, Python and Node of the CI runner image",
+   "reason": "Not pinned by kb-core: the image's versions are recorded in each CI run, not here."
+  },
+  {
+   "name": "Dependencies of a product built with kb-core",
+   "reason": "Outside this repository; a product's own scan covers them."
+  }
+ ],
+ "scanner": "kb-vuln-scan/1",
+ "schema": "kb-vulns/1",
+ "source": "OSV",
+ "stale_after_days": 10,
+ "status": "advisories open",
+ "totals": {
+  "advisories": 12,
+  "components": 39,
+  "open": 4,
+  "reviewed": 8,
+  "with_advisories": 2
+ }
+}
