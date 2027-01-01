@@ -45,5 +45,6 @@ code under a Proposed record fails review. A record that waits for a need says s
 | [ADR-0042](ADR-0042-can-controller-and-blob-store.md) | Two port contracts: `CanController` for protocol stacks, `BlobStore` (with `TwoCopyBlobStore`) for records that survive a reset (number provisional) | Accepted |
 | [ADR-0043](ADR-0043-github-only-contact.md) | GitHub-only contact: no email address; security reports through private vulnerability reporting, other contact through GitHub Discussions | Accepted |
 | [ADR-0044](ADR-0044-bsp-early-init-uses-drivers.md) | BSP early init uses the chip's driver through the port's before-the-scheduler bus, released before the scheduler; the HAL owns the bus at run time (number provisional) | Accepted |
+| [ADR-0045](ADR-0045-driver-compatibility-after-release.md) | A kb-core release is a tested default: handlers declare a driver version range, and newer driver tags are verified against released handlers afterwards | Proposed |
 
 Format: Status, Context, Decision, Consequences, Alternatives considered.

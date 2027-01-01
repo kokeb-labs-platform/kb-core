@@ -114,3 +114,4 @@ nav:
           - "ADR-0042 CAN controller and blob store": adr/ADR-0042-can-controller-and-blob-store.md
           - "ADR-0043 GitHub-only contact": adr/ADR-0043-github-only-contact.md
           - "ADR-0044 BSP early init uses drivers": adr/ADR-0044-bsp-early-init-uses-drivers.md
+          - "ADR-0045 Driver compatibility after a release": adr/ADR-0045-driver-compatibility-after-release.md

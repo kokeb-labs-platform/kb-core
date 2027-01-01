@@ -6,6 +6,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+### Documentation
+
+- ADR-0045 (Proposed): a kb-core release is a tested default; handlers declare a driver version range, and newer driver
+  tags are verified against released handlers. No code yet.
+
 ## [0.1.0-rc.6] - 2026-12-31
 
 The sixth release candidate: every driver but se05x moves to a newer release candidate. `kb dt` reads capabilities,
