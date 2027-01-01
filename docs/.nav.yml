@@ -74,6 +74,7 @@ nav:
       - Test evidence: assurance/evidence.md
       - SOUP list: assurance/soup.md
       - Known vulnerabilities: assurance/vulnerabilities.md
+      - Advisory review, 31 December 2026: assurance/advisory-review-2026-12-31.md
       - Verify a release: assurance/verify-release.md
   - Project:
       - Versioning and release: versioning.md
