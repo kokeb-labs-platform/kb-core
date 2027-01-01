@@ -576,6 +576,56 @@ KB_TEST("device node: bus-off raises the EMCY, leaves Operational, and the queue
   KB_CHECK(rig.node.Snapshot().nmt == c::NmtState::PreOperational);
 }
 
+KB_TEST("device node: the error counters raise the warning and passive EMCY at 96 and 128, per "
+        "direction") {
+  struct Case {
+    uint16_t tx_errors;
+    uint16_t rx_errors;
+    std::size_t emcys; // sent so far, this step included
+    uint8_t error_bit; // of the last one
+    uint8_t code_high; // of the last one: 0x81 for 0x8120 (passive), 0 for a warning or a reset
+  };
+  constexpr uint8_t kWarning = 0x01U;
+  constexpr uint8_t kRxPassive = 0x06U;
+  constexpr uint8_t kTxPassive = 0x07U;
+  constexpr std::array<Case, 9U> kCases{{
+      {.tx_errors = 96U, .rx_errors = 0U, .emcys = 1U, .error_bit = kWarning, .code_high = 0U},
+      {.tx_errors = 127U, .rx_errors = 95U, .emcys = 1U, .error_bit = kWarning, .code_high = 0U},
+      {.tx_errors = 128U,
+       .rx_errors = 0U,
+       .emcys = 2U,
+       .error_bit = kTxPassive,
+       .code_high = 0x81U},
+      {.tx_errors = 127U, .rx_errors = 0U, .emcys = 3U, .error_bit = kTxPassive, .code_high = 0U},
+      {.tx_errors = 95U, .rx_errors = 95U, .emcys = 4U, .error_bit = kWarning, .code_high = 0U},
+      {.tx_errors = 0U, .rx_errors = 96U, .emcys = 5U, .error_bit = kWarning, .code_high = 0U},
+      {.tx_errors = 0U, .rx_errors = 127U, .emcys = 5U, .error_bit = kWarning, .code_high = 0U},
+      {.tx_errors = 0U,
+       .rx_errors = 128U,
+       .emcys = 6U,
+       .error_bit = kRxPassive,
+       .code_high = 0x81U},
+      {.tx_errors = 0U, .rx_errors = 127U, .emcys = 7U, .error_bit = kRxPassive, .code_high = 0U},
+  }};
+  Rig<> rig(0U);
+  KB_REQUIRE(rig.Start() == Status::Ok);
+  KB_REQUIRE(rig.Pump() == Status::Ok);
+  rig.controller.SetErrorCounters(95U, 95U);
+  KB_REQUIRE(rig.Pump(1000U) == Status::Ok);
+  KB_CHECK_EQ(rig.CountWithId(0x085U), 0U);
+  for (const Case& step : kCases) {
+    rig.controller.SetErrorCounters(step.tx_errors, step.rx_errors);
+    for (int k = 0; k < 3; ++k) { // the stack sends one EMCY in a round
+      KB_REQUIRE(rig.Pump(1000U) == Status::Ok);
+    }
+    KB_CHECK_EQ(rig.CountWithId(0x085U), step.emcys);
+    i::CanFrame emcy{};
+    KB_REQUIRE(rig.LastWithId(0x085U, emcy));
+    KB_CHECK_EQ(emcy.data[1], step.code_high);
+    KB_CHECK_EQ(emcy.data[3], step.error_bit);
+  }
+}
+
 KB_TEST("device node: a lost frame raises the receive-overflow EMCY once") {
   Rig<4U> rig(0U);
   KB_REQUIRE(rig.Start() == Status::Ok);

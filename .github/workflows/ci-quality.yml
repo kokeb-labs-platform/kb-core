@@ -18,8 +18,8 @@ jobs:
     with:
       level: high
       # MC/DC (GCC condition coverage): level high only reports it; kb-core gates it at its measured value so it cannot
-      # regress (96.1 %, 1745 of 1816 conditions, on 2026-12-23). A whole number: ru-host-quality skips any other value.
-      min_condition: "96"
+      # regress (97.2 %, 2517 of 2590 conditions, on 2027-01-01). A whole number: ru-host-quality skips any other value.
+      min_condition: "97"
       # CANopenNode, for the device node's tests and fuzz target: ru-host-quality checks out no submodule.
       cmake_args: "-DKB_BUILD_TESTS=ON -DKB_CANOPEN_FETCH=ON"
       fuzz_cmake_args: "-DKB_BUILD_FUZZERS=ON"

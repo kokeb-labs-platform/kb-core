@@ -16,8 +16,8 @@
 
 - **Coverage:** gcovr with GCC 14 measures the library code: `components/lib/<part>/inc` of every part, the RTOS
   backends and the two CANopenNode glue files of `kb::canopen` (CANopenNode itself is third-party code and is not
-  counted). The enforced floors are 85 % of lines and 75 % of branches (level `high`) and 96 % of MC/DC (GCC
-  `-fcondition-coverage`; kb-core's own floor, just under the measured 96.1 %, so that it cannot regress. It is not
+  counted). The enforced floors are 85 % of lines and 75 % of branches (level `high`) and 97 % of MC/DC (GCC
+  `-fcondition-coverage`; kb-core's own floor, just under the measured 97.2 %, so that it cannot regress. It is not
   100 % MC/DC). At the release candidate `v0.1.0-rc.5` lines were 100.0 % and branches
   95.6 %, so 100 % of branches is a goal that is not met. The measured values per part and the files below 100 % are
   on the [test evidence](assurance/evidence.md) page, the one place for these numbers. Tests pass their inputs through
@@ -129,7 +129,7 @@ success). None of these is a gate today.
 | Gap | State | First step |
 | --- | --- | --- |
 | ThreadSanitizer on the RTOS kernels | CI runs the host tests under ThreadSanitizer over the `std::thread` backend (`ci-tsan.yml`); the FreeRTOS and ThreadX kernels and the targets are not run under it, and it sees only the interleavings the tests produce | Race evidence on a kernel or a bench |
-| MC/DC above the floor | 96 % is enforced; the conditions above that floor are measured, not gated, and 100 % is not met | Cover the uncovered conditions, then raise the floor |
+| MC/DC above the floor | 97 % is enforced; the conditions above that floor are measured, not gated, and 100 % is not met. Most of the uncovered ones are in the CANopenNode glue ([why](parts/canopen.md#soup-and-the-build)) | Cover the uncovered conditions, then raise the floor |
 | Compiler-decided MISRA guidelines in the bindings scan | `misra-bindings` (`ci-misra.yml`) reports Dir 0.3.2 and Rules 5.13.7, 19.0.1 and 19.1.2 as "not enforced (build flags missing)": `ru-misra` also asks for the C++ warning set on the C files of CANopenNode, which build without it on purpose. Every C++ file has the flags, so the compiler does decide them for kb-core's code | `ru-misra` checks the flags of the C++ files under `paths` only |
 | MISRA compliance matrix, per-part traceability, review records | Not in the repository; the per-guideline report is a CI artifact | Commit the first matrix from the report |
 | Reproducibility beyond one machine | CI builds twice on one runner with one toolchain (Cortex-M objects and libraries with `-ffile-prefix-map` and `ar D`, port SDK, SBOMs, OpenVEX). A build without those two settings is not reproducible. Another machine or compiler, host and ESP-IDF builds and the release source archive are not compared | Compare the release assets with a rebuild |

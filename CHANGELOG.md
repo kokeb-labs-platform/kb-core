@@ -26,7 +26,8 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
   arrives late in `RequestChannel::Wait()`, the start budget to the millisecond, and a recovery ended by
   `Deinitialize()`. `HC-13` is no longer recorded as equivalent: a test kills it.
 - **CI: coverage, MC/DC and complexity now count `kb::runtime` and `kb::canopen`**, the two CANopenNode glue files
-  included. The quality job builds the device node, so its tests also run under ASan and UBSan there.
+  included. The quality job builds the device node, so its tests also run under ASan and UBSan there. The MC/DC floor
+  is 97 % (96 % before). A new test checks the EMCY of the error counters at 96 and 128.
 - canopen: the glue's static RAM budget on Cortex-M is 128 bytes instead of 64: it keeps a copy of the communication
   objects' power-on values (see Fixed).
 - runtime: `PresenceHub::SafeRow()` is split in two for the complexity limit; its results are the same.

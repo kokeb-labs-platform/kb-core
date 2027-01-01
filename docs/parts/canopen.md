@@ -107,3 +107,13 @@ The device node tests run CANopenNode, so they run in the build container and on
 only built on a development host. The same holds for the fuzz target `fuzz_canopen_node`
 (`components/lib/canopen/fuzz/`), which drives the node with any CAN traffic, timing and bus fault. Compile-fail tests
 prove that a binding without `Write`, a temporary binding, a ring without `Pop` and a copy of the node do not compile.
+
+The two glue files are below the other parts in branch and condition coverage. What is not covered is defensive:
+
+- the null and range checks at the stack's C interface and in the 0x2000 callbacks, which the stack never violates;
+- the failure paths of building the stack, which the fixed generated dictionary and static objects never take;
+- the owner-context check that fails only when a caller breaks the lock rule.
+
+Reaching them needs a changed stack or a direct call that bypasses the node, so they stay, uncovered, as protection.
+In test builds UBSan's `pointer-overflow` check is off for `CANopen.c` alone: the stack steps a null pointer it never
+reads when the dictionary has one SDO server and no 0x1200.
