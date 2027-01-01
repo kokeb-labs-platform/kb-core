@@ -1004,6 +1004,8 @@
       
         
       
+        
+      
     
     
     
@@ -1210,6 +1212,34 @@
   
   
     <li class="md-nav__item">
+      <a href="advisory-review-2026-12-31/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advisory review, 31 December 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="verify-release/" class="md-nav__link">
         
   
@@ -1381,8 +1411,12 @@ need if it later qualifies a component, written as the parts land:</p>
 <td><a href="soup/">soup.md</a></td>
 </tr>
 <tr>
-<td>Known vulnerabilities of the pinned components, checked by a scan (OSV)</td>
+<td>Known vulnerabilities of the pinned components, checked by a scan (OSV and the Mbed TLS list)</td>
 <td><a href="vulnerabilities/">vulnerabilities.md</a></td>
+</tr>
+<tr>
+<td>Review of the advisories open on 2026-12-31</td>
+<td><a href="advisory-review-2026-12-31/">advisory-review-2026-12-31.md</a></td>
 </tr>
 <tr>
 <td>How to verify a release: checksums, build provenance, SBOM, OpenVEX</td>
@@ -1417,8 +1451,9 @@ need if it later qualifies a component, written as the parts land:</p>
 <p>Design: <a href="../design/assurance/">Assurance</a>. What the checks do not cover yet is listed in
 <a href="../testing/#not-covered-yet">Testing and CI</a>.</p>
 <p>The <a href="evidence/">test evidence</a> page records one release at the time of its tag. The known-vulnerability line of a
-release is as scanned then; the current state is the <a href="vulnerabilities/">vulnerabilities</a> page (checked 2026-12-20:
-5 open and 8 reviewed advisories, all of the open ones on <code>cjson</code>) and the open issue "Known vulnerabilities in pinned
+release is as scanned then; the current state is the <a href="vulnerabilities/">vulnerabilities</a> page (checked 2026-12-31:
+2 open and 8 reviewed advisories, the open ones on <code>mbedtls</code>; five more on <code>cjson</code> are open but not in the database's
+answer, see the review) and the open issue "Known vulnerabilities in pinned
 components" (#26).</p>
 <h2 id="per-driver-evidence-planned">Per-driver evidence (planned)<a class="headerlink" href="#per-driver-evidence-planned" title="Permanent link">&para;</a></h2>
 <p>The configurator's panel shows tests, coverage and MISRA chips per selected driver. Drivers publish no evidence of

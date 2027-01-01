@@ -1004,6 +1004,8 @@
       
         
       
+        
+      
     
     
     
@@ -1220,6 +1222,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../advisory-review-2026-12-31/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advisory review, 31 December 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../verify-release/" class="md-nav__link">
         
   
@@ -1391,14 +1421,14 @@ code that uses it lands; each release lock records the exact versions CI used.</
 </tr>
 <tr>
 <td>python-devicetree (Zephyr Project, <code>scripts/dts/python-devicetree</code>, Apache-2.0 and BSD-3-Clause)</td>
-<td>Zephyr <code>v4.5.0</code>, commit <code>41d10b59730406bbab4ca9f1fbbe9e96aafb4966</code>, vendored unmodified (<code>third_party/python-devicetree/VENDOR.yml</code>, SHA-256 per file)</td>
+<td>Zephyr <code>v4.5.1</code>, commit <code>4e66dbffab0d56bca34990519c5d1cdcc98dcf36</code>, vendored unmodified (<code>third_party/python-devicetree/VENDOR.yml</code>, SHA-256 per file)</td>
 <td>the kb tool, host side only (ADR-0034); never in a firmware image</td>
 <td>Reads devicetree sources and bindings</td>
-<td>2026-12-03: OSV lists no advisory at the pinned commit (<code>configurator/data/vulnerabilities.json</code>, kind toolchain). Review at each bump</td>
+<td>2026-12-31: moved from <code>v4.5.0</code>, for which OSV listed 13 advisories, all in Zephyr files that are not vendored; the vendored files are the same in both tags. OSV lists no advisory at the pinned commit (<code>configurator/data/vulnerabilities.json</code>, kind toolchain). Review at each bump</td>
 </tr>
 <tr>
 <td>ESP-IDF</td>
-<td>v5.5 (CI)</td>
+<td><code>v5.5.7</code>, the container CI builds the exports in; <code>tools/vuln/idf_pin.py</code> keeps the two equal</td>
 <td><code>components/ports/esp32/</code> (moves with the port)</td>
 <td>Peripheral drivers, timer</td>
 <td>not yet</td>

@@ -1595,6 +1595,8 @@
       
         
       
+        
+      
     
     
     
@@ -2145,8 +2147,8 @@ as one JSON bundle for the configurator. Reference: <a href="../design/board-dma
 </tbody>
 </table>
 <h2 id="fetch-the-soc-devicetree-sources">Fetch the SoC devicetree sources<a class="headerlink" href="#fetch-the-soc-devicetree-sources" title="Permanent link">&para;</a></h2>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python3<span class="w"> </span>tools/kb/kb.py<span class="w"> </span>dt<span class="w"> </span>fetch<span class="w"> </span>../dt-fetch/zephyr-v4.5.0<span class="w">          </span><span class="c1"># a new folder outside kb-core</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>python3<span class="w"> </span>tools/kb/kb.py<span class="w"> </span>dt<span class="w"> </span>fetch<span class="w"> </span>--verify<span class="w"> </span>../dt-fetch/zephyr-v4.5.0
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python3<span class="w"> </span>tools/kb/kb.py<span class="w"> </span>dt<span class="w"> </span>fetch<span class="w"> </span>../dt-fetch/zephyr-v4.5.1<span class="w">          </span><span class="c1"># a new folder outside kb-core</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>python3<span class="w"> </span>tools/kb/kb.py<span class="w"> </span>dt<span class="w"> </span>fetch<span class="w"> </span>--verify<span class="w"> </span>../dt-fetch/zephyr-v4.5.1
 </span></code></pre></div>
 <p><code>dt fetch</code> clones the Zephyr repository at the tag and commit that <code>third_party/python-devicetree/VENDOR.yml</code> pins
 (shallow, without blobs, sparse), refuses the clone when the tag is at another commit, checks out only the paths of

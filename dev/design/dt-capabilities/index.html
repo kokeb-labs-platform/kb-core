@@ -1573,6 +1573,8 @@
       
         
       
+        
+      
     
     
     
@@ -1991,6 +1993,9 @@ plain memory nodes as well, written in the HAL's memory overlay, never in kb-cor
 tree with both domains is made by the HAL's board layer, not by loading both files. Both generated headers report
 zero CAN controllers and no CRC or RNG engine because the SoC file leaves those nodes disabled; a board layer enables
 them. Overlays and generated headers were written to a scratch folder, not committed.</p>
+<p>Run again on 2026-12-31 after the pin moved to Zephyr v4.5.1 (commit <code>4e66dbffab0d56bca34990519c5d1cdcc98dcf36</code>, 782
+files, lock verified): the <code>kb dt check</code> commands of the first four rows are clean. The <code>kb dt gen</code> rows were not
+repeated; the SoC files under the fetched <code>dts</code> paths are the same in both tags.</p>
 <h2 id="what-is-not-done-yet">What is not done yet<a class="headerlink" href="#what-is-not-done-yet" title="Permanent link">&para;</a></h2>
 <p>TrustZone and MPU region counts, the image-fits-its-slot check, pin-mux data (the <code>hal_stm32</code> and <code>hal_espressif</code>
 modules are not fetched: no rule reads <code>pinctrl-0</code> yet), and the replacement of the reduced part trees of the tests

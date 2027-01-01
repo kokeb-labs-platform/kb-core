@@ -16,7 +16,7 @@
         <link rel="prev" href="../soup/">
       
       
-        <link rel="next" href="../verify-release/">
+        <link rel="next" href="../advisory-review-2026-12-31/">
       
       
         
@@ -1004,6 +1004,8 @@
       
         
       
+        
+      
     
     
     
@@ -1264,47 +1266,19 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cjson-171813" class="md-nav__link">
+  <a href="#mbedtls-368" class="md-nav__link">
     <span class="md-ellipsis">
       
-        cjson 1.7.18+13
+        mbedtls 3.6.8
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="cjson 1.7.18+13">
+    <nav class="md-nav" aria-label="mbedtls 3.6.8">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#open" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Open
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#python-devicetree-v450" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        python-devicetree v4.5.0
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="python-devicetree v4.5.0">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#open_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Open
@@ -1351,6 +1325,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advisory-review-2026-12-31/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advisory review, 31 December 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1503,47 +1505,19 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cjson-171813" class="md-nav__link">
+  <a href="#mbedtls-368" class="md-nav__link">
     <span class="md-ellipsis">
       
-        cjson 1.7.18+13
+        mbedtls 3.6.8
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="cjson 1.7.18+13">
+    <nav class="md-nav" aria-label="mbedtls 3.6.8">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#open" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Open
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#python-devicetree-v450" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        python-devicetree v4.5.0
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="python-devicetree v4.5.0">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#open_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Open
@@ -1616,13 +1590,17 @@
 not edit; the data is configurator/data/vulnerabilities.json (schema catalog/schemas/vulnerabilities.schema.json),
 written by tools/vuln/scan.py. -->
 
-<p>Checked on <strong>2026-12-31</strong> (UTC) against the <a href="https://osv.dev">OSV</a> database, by <code>kb-vuln-scan/1</code>. The scan asks about
+<p>Checked on <strong>2027-01-01</strong> (UTC) against the <a href="https://osv.dev">OSV</a> database, by <code>kb-vuln-scan/1</code>. The scan asks about
 the commit of each pinned component, so a release candidate and a moved tag are judged by the code that is pinned. A
 scan workflow repeats it, rebuilds this page and the configurator's data, and opens an issue when an advisory appears;
 it commits nothing. If the data is more than 10 days old the configurator and this page say so.</p>
-<p><strong>18 open, 8 reviewed</strong> of 26 advisories for 3 of the 39 pinned components; <strong>none known</strong> for the others.</p>
-<p>An advisory means the database lists the pinned commit as affected. It is not a verdict on whether kb-core or a
-product built from it is exposed: read the advisory, then decide, and record the decision in the <a href="../soup/">SOUP list</a>.</p>
+<p>For <code>mbedtls</code> the scan also reads the project's own list, <a href="https://mbed-tls.readthedocs.io/en/latest/security-advisories/">Mbed TLS security
+advisories</a> (91 advisories, revision <code>8ca94ff67e13</code>),
+because OSV holds only a part of it.</p>
+<p><strong>4 open, 8 reviewed</strong> of 12 advisories for 2 of the 39 pinned components; <strong>none known</strong> for the others.</p>
+<p>An advisory means the database lists the pinned commit, or the project's own list the pinned version, as affected. It
+is not a verdict on whether kb-core or a product built from it is exposed: read the advisory, then decide, and record
+the decision in the <a href="../soup/">SOUP list</a>.</p>
 <p>A reviewed advisory is one on the reviewed list, <code>tools/vuln/reviewed.json</code> (<code>kb-vex/1</code>): its primary source, the
 upstream advisory, names the exact pinned version as patched, and the entry holds the reason, the source and the date
 of the review. It stays in the list, marked <em>fixed in the pinned version</em>, and does not count as open. An entry
@@ -1657,10 +1635,10 @@ list of what is not scanned is below.</p>
 <tr>
 <td><code>cjson</code></td>
 <td>sdk-library</td>
-<td><code>1.7.18+13</code></td>
-<td><code>8f2beb57ddad</code></td>
-<td>advisories open</td>
-<td>5</td>
+<td><code>1.7.19+4</code></td>
+<td><code>b2890c8d76bb</code></td>
+<td>none known</td>
+<td>0</td>
 <td>0</td>
 </tr>
 <tr>
@@ -1882,8 +1860,8 @@ list of what is not scanned is below.</p>
 <tr>
 <td><code>esp-idf</code></td>
 <td>sdk</td>
-<td><code>v5.5</code></td>
-<td><code>8c750b088c7c</code></td>
+<td><code>v5.5.7</code></td>
+<td><code>90072eb93770</code></td>
 <td>none known</td>
 <td>0</td>
 <td>0</td>
@@ -1909,8 +1887,8 @@ list of what is not scanned is below.</p>
 <tr>
 <td><code>gcc-esp-elf</code></td>
 <td>toolchain</td>
-<td><code>14.2.0</code></td>
-<td><code>04696df09633</code></td>
+<td><code>14.4.0</code></td>
+<td><code>98859340e091</code></td>
 <td>none known</td>
 <td>0</td>
 <td>0</td>
@@ -1936,10 +1914,10 @@ list of what is not scanned is below.</p>
 <tr>
 <td><code>mbedtls</code></td>
 <td>sdk-library</td>
-<td><code>3.6.3</code></td>
-<td><code>22098d41c662</code></td>
-<td>none known</td>
-<td>0</td>
+<td><code>3.6.8</code></td>
+<td><code>82e69999f911</code></td>
+<td>advisories open</td>
+<td>4</td>
 <td>0</td>
 </tr>
 <tr>
@@ -1972,17 +1950,17 @@ list of what is not scanned is below.</p>
 <tr>
 <td><code>python-devicetree</code></td>
 <td>toolchain</td>
-<td><code>v4.5.0</code></td>
-<td><code>41d10b597304</code></td>
-<td>advisories open</td>
-<td>13</td>
+<td><code>v4.5.1</code></td>
+<td><code>4e66dbffab0d</code></td>
+<td>none known</td>
+<td>0</td>
 <td>0</td>
 </tr>
 <tr>
 <td><code>spiffs</code></td>
 <td>sdk-library</td>
-<td><code>0dbb3f71c5f6</code></td>
-<td><code>0dbb3f71c5f6</code></td>
+<td><code>ad902cadceb3</code></td>
+<td><code>ad902cadceb3</code></td>
 <td>none known</td>
 <td>0</td>
 <td>0</td>
@@ -2002,16 +1980,20 @@ list of what is not scanned is below.</p>
 <ul>
 <li><code>canopennode</code>: The CANopen stack of the device node: built only for an image that selects the canopen part, behind
   kb-core's own boundary (components/lib/canopen/boundary/).</li>
-<li><code>cjson</code>: The pinned commit is an upstream commit, 13 commits after v1.7.18. kb-core, the pinned drivers and the
-  ports make no cJSON call (code search of 2026-12-02). The advisories open against this commit are in the JSON
-  Pointer, JSON Patch and Merge Patch functions of cJSON_Utils and in cJSON_Compare; no fixed upstream release exists
-  yet. A product is exposed only if its own code, or an ESP-IDF component it enables, calls those functions on
-  untrusted input.</li>
+<li><code>cjson</code>: The pinned commit is an upstream commit, 4 commits after v1.7.19, the newest release. OSV lists no advisory
+  for it, but five are still open in this code: CVE-2026-29036, CVE-2026-67215, CVE-2026-67216, CVE-2026-67217 and
+  CVE-2026-87933. They are missing only because the ranges of the database end at v1.7.19, not because they are fixed;
+  no release has the fixes. docs/assurance/advisory-review-2026-12-31.md keeps them listed as open. CVE-2025-57052 is
+  fixed in this commit. kb-core, the pinned drivers and the ports make no cJSON call (code search of 2026-12-31). A
+  product is exposed if its own code, or an ESP-IDF component it enables, calls the affected functions on untrusted
+  input.</li>
 <li><code>freertos-kernel</code>: ESP-IDF ships its own modified copy of this version; the upstream tag is scanned.</li>
 <li><code>gcc-arm-none-eabi</code>: Arm builds this GCC from its own sources; the upstream tag of the same version is scanned.</li>
 <li><code>gcc-esp-elf</code>: Espressif builds this GCC from its own fork; the upstream tag of the same version is scanned.</li>
 <li><code>kb-core</code>: Its own released code, so a security advisory published for kb-core is seen by the scan.</li>
-<li><code>mbedtls</code>: ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned.</li>
+<li><code>mbedtls</code>: ESP-IDF ships Espressif's fork of this version; the upstream tag is scanned, and the project's own list
+  is asked about the version number. An advisory of that list can depend on the build configuration, which the scan
+  does not know.</li>
 <li><code>python-devicetree</code>: Five host-side Python files of the Zephyr repository, vendored unmodified; the kb tool reads
   board trees with them. They never reach a firmware image. OSV knows only the whole Zephyr repository, so advisories
   for the Zephyr kernel, drivers and subsystems appear here too.</li>
@@ -2027,8 +2009,8 @@ list of what is not scanned is below.</p>
   in each CI run, not here.</li>
 <li><strong>Dependencies of a product built with kb-core</strong>: Outside this repository; a product's own scan covers them.</li>
 </ul>
-<h2 id="cjson-171813">cjson 1.7.18+13<a class="headerlink" href="#cjson-171813" title="Permanent link">&para;</a></h2>
-<p>Package URL <code>pkg:github/DaveGamble/cJSON@8f2beb57ddad1f94bed899790b00f46df893ccac</code>.</p>
+<h2 id="mbedtls-368">mbedtls 3.6.8<a class="headerlink" href="#mbedtls-368" title="Permanent link">&para;</a></h2>
+<p>Package URL <code>pkg:github/Mbed-TLS/mbedtls@mbedtls-3.6.8</code>.</p>
 <h3 id="open">Open<a class="headerlink" href="#open" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2040,108 +2022,24 @@ list of what is not scanned is below.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-29036">CVE-2026-29036</a></td>
-<td>unrated</td>
-<td>cJSON 1.7.19 Wrong-Key Modification via JSON Pointer Escape Decoding</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-67215">CVE-2026-67215</a></td>
-<td>unrated</td>
-<td>cJSON JSON Patch copy/add Uncontrolled Recursion Stack Exhaustion</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-67216">CVE-2026-67216</a></td>
-<td>unrated</td>
-<td>cJSON cJSON_Compare Exponential Complexity Denial of Service</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-67217">CVE-2026-67217</a></td>
-<td>unrated</td>
-<td>cJSON JSON Patch Non-Atomic Application Destroys Data Before Validation</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-87933">CVE-2026-87933</a></td>
-<td>unrated</td>
-<td>DaveGamble cJSON cJSON_Utils.c cJSONUtils_MergePatch use after free</td>
-</tr>
-</tbody>
-</table>
-<h2 id="python-devicetree-v450">python-devicetree v4.5.0<a class="headerlink" href="#python-devicetree-v450" title="Permanent link">&para;</a></h2>
-<p>Package URL <code>pkg:github/zephyrproject-rtos/zephyr@41d10b59730406bbab4ca9f1fbbe9e96aafb4966</code>.</p>
-<h3 id="open_1">Open<a class="headerlink" href="#open_1" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Advisory</th>
-<th>Severity</th>
-<th>Summary</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120020">CVE-2026-120020</a></td>
-<td>medium</td>
-<td>Unbounded spin and network RX deadlock in TCP socket recv() with MSG_WAITALL on non-blocking sockets</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120021">CVE-2026-120021</a></td>
+<td><a href="https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-03-compiler-induced-constant-time-violations/">CVE-2025-66442</a></td>
 <td>low</td>
-<td>Shell obscured input mode reveals masked input (passwords) in cleartext on line redraw and history recall</td>
+<td>Compiler-induced constant-time violations</td>
 </tr>
 <tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120022">CVE-2026-120022</a></td>
+<td><a href="https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-aes-rom-tables/">CVE-2026-115492</a></td>
+<td>medium</td>
+<td>AES timing side channel through flash reads to ROM table</td>
+</tr>
+<tr>
+<td><a href="https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2026-11-crl-name-matching/">CVE-2026-116462</a></td>
+<td>medium</td>
+<td>Strict name matching in certificate revocation</td>
+</tr>
+<tr>
+<td><a href="https://mbed-tls.readthedocs.io/en/latest/security-advisories/mbedtls-security-advisory-2020-09-3/">mbedtls-security-advisory-2020-09-3</a></td>
 <td>low</td>
-<td>Xtensa lazy HiFi sharing leaks coprocessor registers across threads on interrupt-driven context switch</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120023">CVE-2026-120023</a></td>
-<td>medium</td>
-<td>Race between rx_thread and UART ISR in Bluetooth H:4 HCI driver leaks RX buffers, causing persistent denial of service</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120024">CVE-2026-120024</a></td>
-<td>low</td>
-<td>Out-of-bounds read in IPv4 header checksum calculation in Zephyr networking stack</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120025">CVE-2026-120025</a></td>
-<td>medium</td>
-<td>Bluetooth Classic L2CAP Echo Request timer left armed across disconnect corrupts kernel timeout queue</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120026">CVE-2026-120026</a></td>
-<td>medium</td>
-<td>DHCPv4 client applies gateway, DNS and lease options from replies its state machine rejects</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120027">CVE-2026-120027</a></td>
-<td>medium</td>
-<td>Out-of-bounds write in Bluetooth H:4 UART HCI driver deferred RX buffer allocation</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120028">CVE-2026-120028</a></td>
-<td>high</td>
-<td>eSPI syscall verifiers validate the live user packet instead of the kernel copy, allowing user-mode kernel memory writes</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120029">CVE-2026-120029</a></td>
-<td>high</td>
-<td>Kernel out-of-bounds read/write via oversized buffer_size in k_pipe_init syscall</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120030">CVE-2026-120030</a></td>
-<td>high</td>
-<td>arm64 MMU memory-domain partitions and user stacks mapped to the wrong physical frames, exposing reused memory to user mode</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120031">CVE-2026-120031</a></td>
-<td>medium</td>
-<td>Use-after-free of queued net_buf in NXP MCUX UDC endpoint enqueue</td>
-</tr>
-<tr>
-<td><a href="https://osv.dev/vulnerability/CVE-2026-120669">CVE-2026-120669</a></td>
-<td>medium</td>
-<td>Use-after-free of a QUIC stream while delivering STREAM frame data in the Zephyr QUIC stack</td>
+<td>Protocol weakness in DHE-PSK key exchange</td>
 </tr>
 </tbody>
 </table>
@@ -2236,13 +2134,13 @@ list of what is not scanned is below.</p>
         
         
           
-          <a href="../verify-release/" class="md-footer__link md-footer__link--next" aria-label="Next: Verify a release">
+          <a href="../advisory-review-2026-12-31/" class="md-footer__link md-footer__link--next" aria-label="Next: Advisory review, 31 December 2026">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Verify a release
+                Advisory review, 31 December 2026
               </div>
             </div>
             <div class="md-footer__button md-icon">
