@@ -42,7 +42,7 @@
 
   function soup(lock) {
     const list = [];
-    if (lock.mcu.family === 'esp32') list.push({ name: 'esp-idf', version: 'v5.5', licence: 'Apache-2.0', supplier: 'Espressif Systems', note: 'SDK of the ESP32 port' });
+    if (lock.mcu.family === 'esp32') list.push({ name: 'esp-idf', version: 'v5.5.7', licence: 'Apache-2.0', supplier: 'Espressif Systems', note: 'SDK of the ESP32 port' });
     if (lock.rtos === 'freertos') list.push({ name: 'freertos-kernel', version: null, licence: 'MIT', supplier: 'Amazon Web Services', note: lock.mcu.family === 'esp32' ? 'RTOS, via esp-idf' : 'RTOS backend' });
     if (lock.rtos === 'threadx') list.push({ name: 'threadx', version: null, licence: 'MIT', supplier: 'Eclipse Foundation', note: 'RTOS backend; kb-core tests against v6.5.2.202603b_rel (third_party/threadx)' });
     return list;

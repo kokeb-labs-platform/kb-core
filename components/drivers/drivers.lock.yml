@@ -14,108 +14,108 @@
 drivers:
   - name: mcp9700
     repo: kokeb-labs-drivers/driver-mcp9700
-    tag: v0.1.0-rc.1
-    commit: f435359e4ca126d5cf0f1ba97f84ec7d0b41e571
+    tag: v0.1.0-rc.3
+    commit: 11dc652ed343c80b69d4fee4e2e7ea926584c815
     kind: rc
   - name: ntc_thermistor
     repo: kokeb-labs-drivers/driver-ntc-thermistor
-    tag: v0.1.0-rc.1
-    commit: 731831ed59bff27a755db3a0df48b882ac43caa0
+    tag: v0.1.0-rc.3
+    commit: 66a8bc92b3caaacbf14e2a2ed684483868e9d717
     kind: rc
   - name: at25040b
     repo: kokeb-labs-drivers/driver-at25040b
-    tag: v0.1.0-rc.1
-    commit: a9a2e61dd984fcdb2e78580eb15331a913ae0bda
+    tag: v0.1.0-rc.3
+    commit: 8c8b12764c05fc26d96206f58ad37613b120f801
     kind: rc
   - name: pca9685
     repo: kokeb-labs-drivers/driver-pca9685
-    tag: v0.1.0-rc.1
-    commit: ba554fcf9bfff462ea3e2d05e38f4e91753f1f97
+    tag: v0.1.0-rc.2
+    commit: a07dff59ed6d0c392c3cf3b3c8828c0e605d127c
     kind: rc
   - name: pcal9555
     repo: kokeb-labs-drivers/driver-pcal9555
-    tag: v0.1.0-rc.1
-    commit: b9dabab24897cc5392c35e024e63fbc970fe7f19
+    tag: v0.1.0-rc.2
+    commit: 9439852f611ffdfa7ea2d2228ca4b1d31a946626
     kind: rc
   - name: ads7952
     repo: kokeb-labs-drivers/driver-ads7952
-    tag: v0.1.0-rc.1
-    commit: a1b977597782bde428df5cce1eaf763a6ef25dbb
+    tag: v0.1.0-rc.3
+    commit: 9d28a241ec003017a4e4017a66c7df99b584cefd
     kind: rc
   - name: as5047u
     repo: kokeb-labs-drivers/driver-as5047u
-    tag: v0.1.0-rc.1
-    commit: 714970c08c73bbf80a37a7f821419b59edec4a7d
+    tag: v0.1.0-rc.3
+    commit: 85bbef2c34f0766f919d3b864ae060696dae1807
     kind: rc
   - name: bmp581
     repo: kokeb-labs-drivers/driver-bmp581
-    tag: v0.1.0-rc.1
-    commit: eda3237c8fc72a745411282acf46b387c0205430
+    tag: v0.1.0-rc.3
+    commit: ac2da89c32a4a020319433881c307fd31c3d3a23
     kind: rc
   - name: ads9324
     repo: kokeb-labs-drivers/driver-ads9324
-    tag: v0.1.0-rc.1
-    commit: 8ade1b1e83c496e743517bcd055407f6f2d48d0c
+    tag: v0.1.0-rc.3
+    commit: 021ac502c9b1673221c57252f99cb94be8836aae
     kind: rc
   - name: max22200
     repo: kokeb-labs-drivers/driver-max22200
-    tag: v0.1.0-rc.1
-    commit: 31a0c217dca108073e3a5369dcb6c8e3c00a7fb4
+    tag: v0.1.0-rc.2
+    commit: 97ac973b62730d44d1b55571c93d3b863a0153c0
     kind: rc
   - name: tle92466ed
     repo: kokeb-labs-drivers/driver-tle92466ed
-    tag: v0.1.0-rc.1
-    commit: 4a33db170d1059e0a321819bdebf82777f77eb7f
+    tag: v0.1.0-rc.3
+    commit: a52d5adf451b2e5b96b48ca48abeb8a3988a0cbd
     kind: rc
   - name: sfm_flow_meter
     repo: kokeb-labs-drivers/driver-sfm-flow-meter
-    tag: v0.1.0-rc.1
-    commit: d7b75124f4e722b089f26d87acad611cb19e6e73
+    tag: v0.1.0-rc.3
+    commit: 3c7fcf279ebef839f527dbe310a6894137efe84e
     kind: rc
   - name: pf1550
     repo: kokeb-labs-drivers/driver-pf1550
-    tag: v0.1.0-rc.4
-    commit: 788f208317618a545100adf6ef6190be9dbd6145
+    tag: v0.1.0-rc.5
+    commit: d5d156f17676cb9bf2fd40f0e38ab9b10093651f
     kind: rc
   - name: ws2812_rmt
     repo: kokeb-labs-drivers/driver-ws2812-rmt
-    tag: v0.1.0-rc.1
-    commit: 2790be043fce5c620281aafa5b2bc2e0880af829
+    tag: v0.1.0-rc.3
+    commit: 8627e1c3c0612a8d062b45f738743783891e781a
     kind: rc
   - name: fdo2
     repo: kokeb-labs-drivers/driver-fdo2
-    tag: v0.1.0-rc.1
-    commit: 61218e3ebcb94066860a27b429b6928ed4524ac7
+    tag: v0.1.0-rc.3
+    commit: 17db3416a4026ca6b0d275cf27a238e9be575425
     kind: rc
   - name: alicat_basis2
     repo: kokeb-labs-drivers/driver-alicat-basis2
-    tag: v0.1.0-rc.1
-    commit: 51b9d0c9550598f48d555cef74ea02a8f2eebf93
+    tag: v0.1.0-rc.3
+    commit: dce84b489154fbbba90e270258e299a534cf51cf
     kind: rc
   - name: dynamixel
     repo: kokeb-labs-drivers/driver-dynamixel
-    tag: v0.1.0-rc.1
-    commit: 137d802cf1a47d5a37c0dc9553f32b7390825498
+    tag: v0.1.0-rc.3
+    commit: b47122878bcdf1526e60f7414e401229aeb64bc0
     kind: rc
   - name: canopen_client
     repo: kokeb-labs-drivers/driver-canopen-client
-    tag: v0.1.0-rc.1
-    commit: 88c344eda4ee37162cd78edb36444fb44c727656
+    tag: v0.1.0-rc.3
+    commit: cb833fc848d19f3e253a3a64ce812e02d5ae5958
     kind: rc
   - name: isf15acp4
     repo: kokeb-labs-drivers/driver-isf15acp4
-    tag: v0.1.0-rc.1
-    commit: 62260440dc5c53ccc6fd8b762cd76540ccaf7823
+    tag: v0.1.0-rc.3
+    commit: f34881b197695c3ebc83e48a5b013deb5b5ede81
     kind: rc
   - name: tmc5160
     repo: kokeb-labs-drivers/driver-tmc5160
-    tag: v0.1.0-rc.1
-    commit: 9ef0483e64ffe1bb1d6744a063c7577b992a4e51
+    tag: v0.1.0-rc.3
+    commit: 2d4c41089f62456ba9c19b4e03a9ef21cf34ab3f
     kind: rc
   - name: bno08x
     repo: kokeb-labs-drivers/driver-bno08x
-    tag: v0.1.0-rc.1
-    commit: 0d032fc8feb545b8f3959f803a625877406c7bea
+    tag: v0.1.0-rc.3
+    commit: f30e250afa673204ff1ff800ce6dcff89ac7635f
     kind: rc
   - name: se05x
     repo: kokeb-labs-drivers/driver-se05x
@@ -124,6 +124,6 @@ drivers:
     kind: rc
   - name: tmc9660
     repo: kokeb-labs-drivers/driver-tmc9660
-    tag: v0.1.0-rc.3
-    commit: 2ab090b6532f9aaf370fe0dffd8958097e25c34b
+    tag: v0.1.0-rc.5
+    commit: b5b86ef71b184b922f5cc28b351fade8d4dbf539
     kind: rc

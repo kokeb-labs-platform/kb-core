@@ -1,5 +1,5 @@
 # STM32 engines: which enabled compatibles count as a CAN controller, CRC, RNG, hash or AES engine.
-# verified: true when the string is on a node of the pinned Zephyr tree (v4.5.0, 41d10b59; kb dt fetch); source names
+# verified: true when the string is on a node of the pinned Zephyr tree (v4.5.1, 4e66dbff; kb dt fetch); source names
 # the file. verified: false: the string is outside the fetched paths (other STM32 families), not checked.
 schema: 1
 engines:

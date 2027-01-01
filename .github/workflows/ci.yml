@@ -19,8 +19,11 @@ on:
 permissions:
   contents: read
 
+# A pull request has one run per branch and a new push cancels it. Every other run has a group of its own: runs on
+# main used to wait for each other (84 minutes), and GitHub drops all but the newest waiting run, so some commits were
+# never verified. The docs publish does not replace a newer site with an older one (ci-tools ru-mkdocs-publish).
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

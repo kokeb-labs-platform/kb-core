@@ -36,9 +36,10 @@ def marker(doc: dict) -> str:
 def body(doc: dict) -> str:
     t = doc["totals"]
     n = t["open"]
-    out = [f"The scan ({doc['scanner']}, {doc['source']}) on **{doc['checked_at']}** found {n} open "
-           f"advisor{'y' if n == 1 else 'ies'} for the pinned components. An open advisory means the database lists "
-           "the pinned commit as affected and no reviewed entry applies; read it, decide whether kb-core is exposed, "
+    sources = ", ".join([doc["source"]] + [c["upstream_list"]["name"] for c in doc["components"] if "upstream_list" in c])
+    out = [f"The scan ({doc['scanner']}, {sources}) on **{doc['checked_at']}** found {n} open "
+           f"advisor{'y' if n == 1 else 'ies'} for the pinned components. An open advisory means a source lists "
+           "the pinned code as affected and no reviewed entry applies; read it, decide whether kb-core is exposed, "
            "and record the decision (SOUP list, a reviewed entry in `tools/vuln/reviewed.json`, or move the pin).", ""]
     for c in doc["components"]:
         opened = [a for a in c["advisories"] if "review" not in a]

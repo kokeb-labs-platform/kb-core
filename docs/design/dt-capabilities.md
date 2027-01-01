@@ -134,6 +134,10 @@ tree with both domains is made by the HAL's board layer, not by loading both fil
 zero CAN controllers and no CRC or RNG engine because the SoC file leaves those nodes disabled; a board layer enables
 them. Overlays and generated headers were written to a scratch folder, not committed.
 
+Run again on 2026-12-31 after the pin moved to Zephyr v4.5.1 (commit `4e66dbffab0d56bca34990519c5d1cdcc98dcf36`, 782
+files, lock verified): the `kb dt check` commands of the first four rows are clean. The `kb dt gen` rows were not
+repeated; the SoC files under the fetched `dts` paths are the same in both tags.
+
 ## What is not done yet
 
 TrustZone and MPU region counts, the image-fits-its-slot check, pin-mux data (the `hal_stm32` and `hal_espressif`

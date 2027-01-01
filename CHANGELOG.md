@@ -6,14 +6,53 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ## [Unreleased]
 
+## [0.1.0-rc.6] - 2026-12-31
+
+The sixth release candidate: every driver but se05x moves to a newer release candidate. `kb dt` reads capabilities,
+memory and partitions from the devicetree, `kb::canopen` gains a device node over CANopenNode, the tmc9660 binding's
+stops change, the documentation and configurator use the new brand, and ESP-IDF moves to v5.5.7 after a security
+review of the open advisories. APIs may still change before 0.1.0.
+
 ### Changed
 
+- **ESP-IDF moves to v5.5.7** (container of `ci-exports.yml`, SBOMs, scan, SOUP list). Its Mbed TLS 3.6.8 fixes 19 of
+  the 23 advisories of 3.6.7; the other four have no fixed release and stay open, with their workarounds on the review
+  page. Its cJSON is the same, so the five cJSON advisories stay open too. Its compiler is GCC 14.4.0 (was 14.2.0).
+- **The SBOMs and the vulnerability scan name ESP-IDF v5.5.6**, the release CI builds with; they said v5.5. Its cJSON,
+  Mbed TLS (3.6.7) and spiffs are newer. Five cJSON advisories leave the scan's list because OSV's ranges end at
+  v1.7.19, **not because they are fixed**; the scope note says so. Two Mbed TLS advisories are new in the list.
+- **Review of the advisories open on 2026-12-31** (`docs/assurance/advisory-review-2026-12-31.md`).
+- **python-devicetree and the SoC devicetree sources are pinned to Zephyr v4.5.1** (were v4.5.0). The vendored files are
+  the same in both tags. OSV listed 13 advisories for v4.5.0, all in Zephyr files kb-core does not hold; none for v4.5.1.
+- **Driver pins**, each to the newest release candidate with a passing CI gate, in the gitlinks, `drivers.lock.yml`,
+  `catalog/compat.yml` and `.json` and the vulnerability data:
+  - rc.3: ads7952, ads9324, alicat_basis2, as5047u, at25040b, bmp581, bno08x, canopen_client, dynamixel, fdo2,
+    isf15acp4, mcp9700, ntc_thermistor, sfm_flow_meter, tle92466ed, tmc5160 and ws2812_rmt (all were rc.1).
+  - rc.2: max22200, pca9685 and pcal9555 (were rc.1).
+  - pf1550 rc.5 (was rc.4) and tmc9660 rc.5 (was rc.3; it fixes `ShortBrake()` after a restart with
+    `Config::hardware_reset`, which reported a brake while the motor coasted: it now returns `Coast`).
+  - se05x stays at rc.2, its newest candidate.
+- **Drivers (breaking for a port you write yourself)**: in many of the newer candidates an optional port hook with the
+  wrong signature is a compile error; before, the driver took it for a missing hook and never called it. See each
+  driver's CHANGELOG.
+- **mcp9700 binding: absent sensor.** A start that finds no plausible, stable output now returns
+  `kb::Status::NoDevice` with the detail `mcp9700::Error::NoDevice` (before: `Fault` with `DeviceIdMismatch`).
+  Code that tests for `Fault` here must test for `NoDevice`.
+- **Documentation and configurator use the new brand**: black, gold and ivory. `configurator/tools/build_catalog.py`
+  draws the chip figures in the brand of the site instead of copying them. The page uses IBM Plex from its own files, and
+  `offline.html` holds them inside.
 - **CI: MC/DC is enforced** with a floor of 96 % (`ci-quality.yml`; measured 96.1 %). It was report only.
 - **canopen: `DeviceNode` refuses a temporary `OdBinding`** at compile time. The node keeps a reference to the binding
   and reads it at every start, so a temporary one dangled.
 
 ### Fixed
 
+- **Configurator: an ESP32 image shows the advisories of the libraries inside ESP-IDF** (Mbed TLS, cJSON and others),
+  with the notes of the scan. It showed only the entry of ESP-IDF itself, which said "none known".
+- **Docs: a normal build from main no longer shows the older vulnerability snapshot.** It scans again before the build
+  (`scan.py --keep-if-unreachable`); if the scan service does not answer, it keeps the stored data and publishes.
+- **A scan older than 10 days is never shown as a good result.** The configurator and the page of known vulnerabilities
+  say "scan out of date" in a neutral colour instead of "none known"; open advisories stay listed.
 - **canopen: a stopped, destroyed or failed node leaves nothing behind in the stack.** The boundary state kept the
   reference to the product's 0x2000 object after `Stop()`; it also held the address of the node and of its controller
   reference while started. It now copies the controller reference, holds only an in-use flag, and drops every reference
@@ -31,6 +70,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Added
 
+- **A check that ESP-IDF has one version** (`tools/vuln/idf_pin.py`): the containers of the workflows, the SBOMs, the
+  scan's scope list and the SOUP list. It runs with the scan's tests.
+- **The vulnerability scan also reads the Mbed TLS project's own advisory list** (`tools/vuln/mbedtls_list.py`). OSV
+  holds only a part of it: the scan now lists 23 open advisories for Mbed TLS 3.6.7 instead of 2. The data has the new
+  optional field `upstream_list`. The scan fails when the list cannot be read; a docs build from main keeps its data.
 - **CI: reproducible-build check** (`tools/preflight/reproducible.sh`): two builds that differ in paths, file times,
   time zone, locale, umask and parallelism must give the same Cortex-M objects and libraries, port SDK, SBOMs and
   OpenVEX statements, byte for byte.
@@ -793,7 +837,8 @@ generated from them.
   fdo2, isf15acp4, max22200, mcp9700, ntc_thermistor, pca9685, pcal9555, pf1550, sfm_flow_meter, tle92466ed,
   tmc5160, tmc9660 and ws2812_rmt.
 
-[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.5...HEAD
+[Unreleased]: https://github.com/kokeb-labs-platform/kb-core/compare/v0.1.0-rc.6...HEAD
+[0.1.0-rc.6]: https://github.com/kokeb-labs-platform/kb-core/releases/tag/v0.1.0-rc.6
 [0.1.0-rc.5]: https://github.com/kokeb-labs-platform/kb-core/releases/tag/v0.1.0-rc.5
 [0.1.0-rc.4]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.4
 [0.1.0-rc.3]: https://github.com/kokeb-labs/kb-core/releases/tag/v0.1.0-rc.3

@@ -61,7 +61,8 @@ def render_docs(doc: dict, today: str) -> str:
         "written by tools/vuln/scan.py. -->",
         "",
     ]
-    if age > doc["stale_after_days"]:
+    stale = age > doc["stale_after_days"]  # nothing good may stand beside a stale scan: no "none known"
+    if stale:
         out += ["> " + ln for ln in textwrap.wrap(
             f"**This data is {age} days old.** The scan ran on {doc['checked_at']}, more than {doc['stale_after_days']} days before this page was "
             "built. Treat the result as out of date: the scan may have failed, see the open issues of the "
@@ -72,13 +73,20 @@ def render_docs(doc: dict, today: str) -> str:
         "by the code that is pinned. A scan workflow repeats it, rebuilds this page and the configurator's data, "
         "and opens an issue when an advisory appears; it commits nothing. If the data is more than "
         f"{doc['stale_after_days']} days old the configurator and this page say so.") + [""]
-    if t["advisories"] == 0:
+    listed = [c for c in doc["components"] if "upstream_list" in c]
+    for c in listed:
+        u = c["upstream_list"]
+        out += _wrap(f"For `{c['name']}` the scan also reads the project's own list, [{u['name']}]({u['url']}) "
+                     f"({u['read']} advisories, revision `{u['commit'][:12]}`), because OSV holds only a part of it.") + [""]
+    if stale and not t["open"]:
+        out += [f"**Scan out of date.** On {doc['checked_at']} it listed no open advisory.", ""]
+    elif t["advisories"] == 0:
         out += [f"**None known** for any of the {t['components']} pinned components.", ""]
     else:
         out += _wrap(f"**{t['open']} open, {t['reviewed']} reviewed** of {t['advisories']} "
                      f"advisor{'y' if t['advisories'] == 1 else 'ies'} for {t['with_advisories']} of the "
-                     f"{t['components']} pinned components; **none known** for the others.") + [""]
-    out += _wrap("An advisory means the database lists the pinned commit as affected. It is not a verdict on whether "
+                     f"{t['components']} pinned components" + ("." if stale else "; **none known** for the others.")) + [""]
+    out += _wrap("An advisory means the database lists the pinned commit, or the project's own list the pinned version, as affected. It is not a verdict on whether "
                  "kb-core or a product built from it is exposed: read the advisory, then decide, and record the "
                  "decision in the [SOUP list](soup.md).")
     if t["reviewed"]:
@@ -89,14 +97,16 @@ def render_docs(doc: dict, today: str) -> str:
             "*fixed in the pinned version*, and does not count as open. An entry applies only while the scanned "
             "version equals the one it was reviewed for; if the pin moves, the advisory is open again. See "
             "[Known data issues](../configurator.md#known-data-issues).")
-    out += [""] + _wrap(
-        "*None known* is as good as the database's coverage: OSV matches a commit against the version ranges that "
-        "advisories name, so a fork, a vendored copy or a component without a public history can be affected without "
-        "being listed. The list of what is not scanned is below.")
+    if not stale:
+        out += [""] + _wrap(
+            "*None known* is as good as the database's coverage: OSV matches a commit against the version ranges that "
+            "advisories name, so a fork, a vendored copy or a component without a public history can be affected without "
+            "being listed. The list of what is not scanned is below.")
     out += ["", "## Components", "",
             "| Component | Kind | Version | Commit | Status | Open | Reviewed |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for c in doc["components"]:
-        out.append(f"| `{_cell(c['name'])}` | {c['kind']} | `{_cell(c['version'])}` | `{c['commit'][:12]}` | {c['status']} | "
+        status = "scan out of date" if stale and not c["open"] else c["status"]
+        out.append(f"| `{_cell(c['name'])}` | {c['kind']} | `{_cell(c['version'])}` | `{c['commit'][:12]}` | {status} | "
                    f"{c['open']} | {c['reviewed']} |")
     out.append("")
     noted = [c for c in doc["components"] if "note" in c]

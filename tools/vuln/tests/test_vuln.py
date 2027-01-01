@@ -9,6 +9,8 @@ import pathlib
 import sys
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 VULN = HERE.parent
@@ -29,6 +31,14 @@ def run(module, *argv):
     with contextlib.redirect_stdout(out):
         rc = module.main(list(map(str, argv)))
     return rc, out.getvalue()
+
+
+def clean_doc() -> dict:
+    """A scan without any advisory."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "v.json"
+        run(scan, "--root", ROOT, "--offline-fixture", FIX / "clean.json", "--out", out, "--date", "2026-11-21")
+        return json.loads(out.read_text(encoding="utf-8"))
 
 
 class ScanTests(unittest.TestCase):
@@ -55,9 +65,12 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(by["esp-idf"]["commit"], "2" * 40)
         self.assertEqual(by["driver-ads7952"]["status"], "advisories open")
         self.assertEqual(doc["totals"]["components"], len(doc["components"]))
-        self.assertEqual(doc["totals"]["advisories"], 4)
-        self.assertEqual(doc["totals"]["with_advisories"], 3)
-        self.assertIn("3 with advisories", text)
+        self.assertEqual(doc["totals"]["advisories"], 5)
+        self.assertEqual(doc["totals"]["with_advisories"], 4)
+        self.assertIn("4 with advisories", text)
+        self.assertEqual([a["id"] for a in by["mbedtls"]["advisories"]], ["CVE-2099-0100"])
+        self.assertEqual(by["mbedtls"]["upstream_list"]["read"], 2)
+        self.assertEqual([c["name"] for c in doc["components"] if "upstream_list" in c], ["mbedtls"])
 
     def test_none_known_is_stated(self):
         rc, text, out = self.scan("clean.json")
@@ -85,6 +98,48 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn("FAILED", text)
         self.assertFalse(out.exists())
+
+    def unreachable(self, *flags, stored=None, exc=None):
+        """main() against a network that raises `exc`; returns the status, the text and the file."""
+        out = self.tmp / "v.json"
+        out.unlink(missing_ok=True)
+        if stored is not None:
+            out.write_text(stored, encoding="utf-8")
+        with mock.patch.object(scan, "remote_tag_commit", lambda repo, tag: "1" * 40), \
+             mock.patch.object(scan, "remote_latest_tag", lambda repo: "v0.1.0"), \
+             mock.patch.object(scan.time, "sleep"), \
+             mock.patch.object(scan.urllib.request, "urlopen", side_effect=exc or urllib.error.URLError("no route")), \
+             mock.patch.dict(scan.os.environ, {"GITHUB_ACTIONS": "true"}):
+            rc, text = run(scan, "--root", ROOT, "--out", out, *flags)
+        return rc, text, out
+
+    def test_unreachable_service_keeps_the_stored_data_when_asked(self):
+        stored = (ROOT / scan.DEFAULT_OUT).read_text(encoding="utf-8")
+        busy = urllib.error.HTTPError("https://x", 503, "busy", None, None)
+        for exc in (None, TimeoutError("slow"), busy):
+            rc, text, out = self.unreachable("--keep-if-unreachable", stored=stored, exc=exc)
+            self.assertEqual(rc, 0, text)
+            self.assertEqual(out.read_text(encoding="utf-8"), stored)
+            self.assertIn("::warning", text)
+            self.assertIn(json.loads(stored)["checked_at"], text)
+
+    def test_unreachable_service_fails_without_the_flag_or_without_valid_stored_data(self):
+        stored = (ROOT / scan.DEFAULT_OUT).read_text(encoding="utf-8")
+        for flags, data in (((), stored), (("--keep-if-unreachable",), None), (("--keep-if-unreachable",), "{}")):
+            rc, text, _ = self.unreachable(*flags, stored=data)
+            self.assertEqual(rc, 2, text)
+            self.assertIn("FAILED", text)
+
+    def test_a_refused_question_is_never_hidden(self):
+        stored = (ROOT / scan.DEFAULT_OUT).read_text(encoding="utf-8")
+        bad = urllib.error.HTTPError("https://x", 400, "bad request", None, None)
+        rc, text, _ = self.unreachable("--keep-if-unreachable", stored=stored, exc=bad)
+        self.assertEqual(rc, 2, text)
+
+    def test_unreachable_git_host(self):
+        with mock.patch.object(scan.subprocess, "run", side_effect=scan.subprocess.TimeoutExpired("git", 1)):
+            self.assertRaises(scan.Unreachable, scan.remote_tag_commit, "a/b", "v1.0.0")
+            self.assertRaises(scan.Unreachable, scan.remote_latest_tag, "a/b")
 
     def test_unknown_advisory_in_fixture_fails(self):
         fx = json.loads((FIX / "osv.json").read_text())
@@ -127,7 +182,7 @@ def entry(vid, version=None, status="fixed_in_pinned_version", aliases=()):
 class ScopeTests(unittest.TestCase):
     def scan(self, fixture="clean.json"):
         fx = scan.Fixture(FIX / fixture)
-        return scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, latest=fx.latest)
+        return scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, latest=fx.latest, mbedtls=fx.mbedtls)
 
     def test_scope_file_is_valid(self):
         doc = scan.load_scope(ROOT)
@@ -142,9 +197,9 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(by["freertos-kernel"]["commit"], "3" * 40)
         self.assertEqual(by["freertos-kernel"]["purl"], "pkg:github/FreeRTOS/FreeRTOS-Kernel@V10.5.1")
         self.assertIn("upstream tag", by["freertos-kernel"]["note"])
-        self.assertEqual(by["gcc-esp-elf"]["purl"], "pkg:github/gcc-mirror/gcc@releases%2Fgcc-14.2.0")  # a slash is encoded
-        self.assertEqual(by["cjson"]["commit"], "8f2beb57ddad1f94bed899790b00f46df893ccac")  # its own commit, no lookup
-        self.assertEqual(by["cjson"]["purl"], "pkg:github/DaveGamble/cJSON@8f2beb57ddad1f94bed899790b00f46df893ccac")
+        self.assertEqual(by["gcc-esp-elf"]["purl"], "pkg:github/gcc-mirror/gcc@releases%2Fgcc-14.4.0")  # a slash is encoded
+        self.assertEqual(by["cjson"]["commit"], "b2890c8d76bbb64e710585ebc0a917196b9c67e7")  # its own commit, no lookup
+        self.assertEqual(by["cjson"]["purl"], "pkg:github/DaveGamble/cJSON@b2890c8d76bbb64e710585ebc0a917196b9c67e7")
         self.assertEqual((by["kb-core"]["version"], by["kb-core"]["commit"]), ("v0.1.0-rc.2", "9" * 40))
         self.assertEqual(by["port-esp32"]["version"], "v0.1.0-rc.1")
         self.assertEqual(doc["not_scanned"], scan.load_scope(ROOT)["not_scanned"])
@@ -190,7 +245,7 @@ SCHEMA_REL = "catalog/schemas/vuln-scope.schema.json"
 class ReviewedTests(unittest.TestCase):
     def scan(self, entries):
         fx = scan.Fixture(FIX / "osv.json")
-        return scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, reviewed=entries, latest=fx.latest)
+        return scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, reviewed=entries, latest=fx.latest, mbedtls=fx.mbedtls)
 
     def threadx(self, doc):
         return next(c for c in doc["components"] if c["name"] == "threadx")
@@ -230,7 +285,7 @@ class ReviewedTests(unittest.TestCase):
         self.assertEqual(by["CVE-2099-0001"]["review"]["reviewed"], "2026-11-21")
         self.assertNotIn("review", by["CVE-2099-0002"])
         self.assertEqual((tx["count"], tx["open"], tx["reviewed"], tx["status"]), (2, 1, 1, "advisories open"))
-        self.assertEqual((doc["totals"]["advisories"], doc["totals"]["open"], doc["totals"]["reviewed"]), (4, 3, 1))
+        self.assertEqual((doc["totals"]["advisories"], doc["totals"]["open"], doc["totals"]["reviewed"]), (5, 4, 1))
         self.assertEqual(doc["status"], "advisories open")
 
     def test_all_reviewed_and_alias_match(self):
@@ -241,7 +296,8 @@ class ReviewedTests(unittest.TestCase):
         self.assertEqual(doc["status"], "advisories open")  # the two drivers are still open
         only = scan.Fixture(FIX / "osv.json")
         only.data["commits"] = {only.data["pins"]["third_party/threadx"]: ["CVE-2099-0001", "CVE-2099-0002"]}
-        doc = scan.scan(ROOT, "2026-11-21", only, only.resolve, only.pin, latest=only.latest,
+        only.data["mbedtls"] = scan.Fixture(FIX / "clean.json").data["mbedtls"]
+        doc = scan.scan(ROOT, "2026-11-21", only, only.resolve, only.pin, latest=only.latest, mbedtls=only.mbedtls,
                         reviewed=[entry("CVE-2099-0001"), entry("CVE-2099-0002")])
         self.assertEqual(doc["status"], "reviewed: fixed in the pinned version")
         self.assertEqual(doc["totals"]["open"], 0)
@@ -252,13 +308,13 @@ class ReviewedTests(unittest.TestCase):
         self.assertTrue(all("review" not in a for a in tx["advisories"]))
         self.assertEqual((tx["open"], tx["reviewed"], tx["status"]), (2, 0, "advisories open"))
         other = scan.Fixture(FIX / "osv.json")
-        doc = scan.scan(ROOT, "2026-11-21", other, other.resolve, other.pin, latest=other.latest,
+        doc = scan.scan(ROOT, "2026-11-21", other, other.resolve, other.pin, latest=other.latest, mbedtls=other.mbedtls,
                         reviewed=[{**entry("CVE-2099-0001"), "component": "esp-idf"}])
         self.assertTrue(all("review" not in a for a in self.threadx(doc)["advisories"]))
 
     def test_none_known_only_without_advisories(self):
         fx = scan.Fixture(FIX / "clean.json")
-        doc = scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, reviewed=[entry("CVE-2099-0001")], latest=fx.latest)
+        doc = scan.scan(ROOT, "2026-11-21", fx, fx.resolve, fx.pin, reviewed=[entry("CVE-2099-0001")], latest=fx.latest, mbedtls=fx.mbedtls)
         self.assertEqual(doc["status"], "none known")
         self.assertEqual((doc["totals"]["open"], doc["totals"]["reviewed"]), (0, 0))
 
@@ -406,6 +462,12 @@ class CollectTests(unittest.TestCase):
         self.assertNotIn("This data is", collect.render_docs(doc, fresh))
         page = collect.render_docs(doc, old)
         self.assertIn("This data is 11 days old", page)
+        for data in (doc, clean_doc()):
+            shown = collect.render_docs(data, (collect.datetime.date.fromisoformat(data["checked_at"])
+                                               + collect.datetime.timedelta(days=11)).isoformat())
+            self.assertNotIn("none known", shown.lower())
+            self.assertIn("scan out of date", shown.lower())
+            self.assertNotIn("\n\n\n", shown)
         self.assertTrue(all(len(x) <= 120 for x in page.splitlines() if not x.startswith("|")))
 
     def test_check_detects_stale_outputs(self):
@@ -413,7 +475,9 @@ class CollectTests(unittest.TestCase):
             site = pathlib.Path(t)
             (site / "vulnerabilities.json").write_text((DATA / "vulnerabilities.json").read_text())
             page = site / "page.md"
-            self.assertEqual(run(collect, "--site", site, "--docs", page)[0], 0)
+            # --check judges the page as of the day of the scan, so write it for that day: no result may depend on the clock
+            day = json.loads((DATA / "vulnerabilities.json").read_text())["checked_at"]
+            self.assertEqual(run(collect, "--site", site, "--docs", page, "--today", day)[0], 0)
             self.assertEqual(run(collect, "--site", site, "--docs", page, "--check")[0], 0)
             (site / "vulnerabilities.js").write_text("// edited\n")
             self.assertEqual(run(collect, "--site", site, "--docs", page, "--check")[0], 1)

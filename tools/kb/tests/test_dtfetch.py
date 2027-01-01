@@ -21,7 +21,7 @@ class PureTest(unittest.TestCase):
     def test_pin_from_vendor_record(self):
         p = dtfetch.current_pin()
         self.assertEqual(p["repository"], "https://github.com/zephyrproject-rtos/zephyr")
-        self.assertEqual(p["tag"], "v4.5.0")
+        self.assertEqual(p["tag"], "v4.5.1")
         self.assertRegex(p["commit"], r"^[0-9a-f]{40}$")
 
     def test_pin_refuses_incomplete(self):

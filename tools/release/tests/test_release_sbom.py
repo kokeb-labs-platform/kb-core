@@ -85,7 +85,7 @@ class Sbom(unittest.TestCase):
     def test_purls_are_encoded_and_unique(self):
         purls = [p["externalRefs"][0]["referenceLocator"] for p in self.spdx["packages"]]
         self.assertEqual(len(purls), len(set(purls)))
-        self.assertIn("pkg:github/gcc-mirror/gcc@releases%2Fgcc-14.2.0", purls)
+        self.assertIn("pkg:github/gcc-mirror/gcc@releases%2Fgcc-14.4.0", purls)
         self.assertTrue(all("/" not in p.split("@", 1)[1] for p in purls))
 
     def test_relationships(self):
