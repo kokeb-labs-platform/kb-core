@@ -4,9 +4,11 @@
 // every byte of a write and of an erase, which must leave the record from before or the new one.
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The kb-core authors
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <span>
 
 #include "kb/interfaces/host/host.hpp"
@@ -31,6 +33,69 @@ constexpr std::array<i::BlobSlot, 2U> kTwoKeys{{
     {.key = 9U, .copy_a = 256U, .copy_b = 384U, .copy_bytes = 128U},
 }};
 constexpr i::BlobKey kKey = 7U;
+
+// The layout rules through plain functions, not constexpr on purpose: GCC works out a constexpr
+// call with constant arguments at compile time, and these must run as the store runs them.
+bool ProgramUnitOk(uint32_t unit) {
+  return i::BlobProgramUnitValid(unit);
+}
+bool EraseUnitOk(uint32_t erase_unit, uint32_t unit) {
+  return i::BlobEraseUnitValid(erase_unit, unit);
+}
+// The erase unit equals the program unit unless a case says otherwise.
+bool LayoutOk(std::initializer_list<i::BlobSlot> slots, uint32_t unit, uint32_t erase = 0U) {
+  return i::BlobLayoutValid(std::span<const i::BlobSlot>{slots.begin(), slots.size()}, unit,
+                            (erase == 0U) ? unit : erase);
+}
+
+// A medium that answers the second read of copy A's header differently, or stores another header
+// than the one it was given: what a disturbed bus can do and one flipped byte cannot.
+struct Disturbed {
+  static constexpr uint32_t kProgramUnit = 8U;
+  static constexpr uint32_t kEraseUnit = 128U;
+  static constexpr uint8_t kBlank = 0xFFU;
+
+  Medium<kProgramUnit> inner;       ///< The memory behind it.
+  std::array<uint8_t, 20> second{}; ///< What the second header read of copy A returns,
+  bool replace_second{false};       ///< when set.
+  Status second_status{Status::Ok}; ///< The status of that read, when not Ok.
+  uint32_t header_reads{0U};        ///< Header reads of copy A so far.
+  std::array<uint8_t, 20> stored{}; ///< The header stored instead of the one programmed,
+  bool replace_stored{false};       ///< when set.
+
+  /// Counts the header reads from zero again, so the next second look is disturbed too.
+  void Rearm() noexcept {
+    header_reads = 0U;
+    second_status = Status::Ok;
+  }
+  Status Erase(uint32_t offset, uint32_t bytes) noexcept {
+    return inner.Erase(offset, bytes);
+  }
+  Status Program(uint32_t offset, std::span<const uint8_t> data) noexcept {
+    const bool header = ((offset % kEraseUnit) == 0U) && (data.size() == 24U);
+    if (!(replace_stored && header)) {
+      return inner.Program(offset, data);
+    }
+    std::array<uint8_t, 24> other{};
+    other.fill(kBlank);
+    std::ranges::copy(stored, other.begin());
+    return inner.Program(offset, other);
+  }
+  Status Read(uint32_t offset, std::span<uint8_t> out) noexcept {
+    Status status = inner.Read(offset, out);
+    if ((offset == 0U) && (out.size() == second.size())) {
+      ++header_reads;
+      if (header_reads == 2U) {
+        if (replace_second) {
+          std::ranges::copy(second, out.begin());
+        }
+        status = (second_status == Status::Ok) ? status : second_status;
+      }
+    }
+    return status;
+  }
+};
+static_assert(i::BlobMedium<Disturbed>);
 
 void Put32(std::array<uint8_t, 20>& h, std::size_t at, uint32_t v) {
   h[at] = static_cast<uint8_t>(v);
@@ -137,11 +202,9 @@ KB_TEST("blob: format constants and defaults") {
 }
 
 KB_TEST("blob: program unit, header region, serial-number order") {
-  KB_CHECK(!i::BlobProgramUnitValid(0U));
-  KB_CHECK(i::BlobProgramUnitValid(1U) && i::BlobProgramUnitValid(2U) &&
-           i::BlobProgramUnitValid(32U));
-  KB_CHECK(!i::BlobProgramUnitValid(3U) && !i::BlobProgramUnitValid(12U) &&
-           !i::BlobProgramUnitValid(64U) && !i::BlobProgramUnitValid(33U));
+  KB_CHECK(!ProgramUnitOk(0U));
+  KB_CHECK(ProgramUnitOk(1U) && ProgramUnitOk(2U) && ProgramUnitOk(32U));
+  KB_CHECK(!ProgramUnitOk(3U) && !ProgramUnitOk(12U) && !ProgramUnitOk(64U) && !ProgramUnitOk(33U));
   KB_CHECK_EQ(i::BlobHeaderRegion(1U), 20U);
   KB_CHECK_EQ(i::BlobHeaderRegion(4U), 20U);
   KB_CHECK_EQ(i::BlobHeaderRegion(8U), 24U);
@@ -155,53 +218,49 @@ KB_TEST("blob: program unit, header region, serial-number order") {
 
 KB_TEST("blob: layout rules at their boundaries") {
   using S = i::BlobSlot;
-  // The erase unit equals the program unit unless a case says otherwise.
-  const auto valid = [](std::initializer_list<S> slots, uint32_t unit, uint32_t erase = 0U) {
-    return i::BlobLayoutValid(std::span<const S>{slots.begin(), slots.size()}, unit,
-                              (erase == 0U) ? unit : erase);
-  };
   KB_CHECK(!i::BlobLayoutValid(std::span<const S>{}, 8U, 8U));
-  KB_CHECK(valid({{1U, 0U, 32U, 32U}}, 8U));            // copies touch, header region 24 < 32
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}}, 3U));           // not a power of two
-  KB_CHECK(!valid({{1U, 0U, 24U, 24U}}, 8U));           // no room after the header region
-  KB_CHECK(valid({{1U, 0U, 21U, 21U}}, 1U));            // one payload byte, unit 1
-  KB_CHECK(!valid({{1U, 0U, 20U, 20U}}, 1U));           // no payload byte
-  KB_CHECK(!valid({{1U, 0U, 36U, 36U}}, 8U));           // copy size not a whole number of units
-  KB_CHECK(!valid({{1U, 4U, 64U, 32U}}, 8U));           // copy A misaligned
-  KB_CHECK(!valid({{1U, 0U, 36U, 32U}}, 8U));           // copy B misaligned
-  KB_CHECK(!valid({{1U, 0U, 24U, 32U}}, 8U));           // A and B overlap
-  KB_CHECK(!valid({{1U, 32U, 0U, 40U}}, 8U));           // B before A, overlapping
-  KB_CHECK(valid({{1U, 40U, 0U, 40U}}, 8U));            // B before A, touching
-  KB_CHECK(!valid({{1U, 0xFFFFFFC0U, 0U, 0x80U}}, 8U)); // copy A wraps
-  KB_CHECK(!valid({{1U, 0U, 0xFFFFFFC0U, 0x80U}}, 8U)); // copy B wraps
-  KB_CHECK(valid({{1U, 0xFFFFFF7FU, 0U, 0x80U}}, 1U));  // copy A ends one byte below 2^32
-  KB_CHECK(!valid({{1U, 0xFFFFFF80U, 0U, 0x80U}}, 1U)); // copy A would end at 2^32
-  KB_CHECK(valid({{1U, 0U, 0xFFFFFF7FU, 0x80U}}, 1U));  // copy B ends one byte below 2^32
-  KB_CHECK(!valid({{1U, 0U, 0xFFFFFF80U, 0x80U}}, 1U)); // copy B would end at 2^32
-  KB_CHECK(valid({{1U, 0U, 32U, 32U}, {2U, 64U, 96U, 32U}}, 8U));
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}, {1U, 64U, 96U, 32U}}, 8U)); // same key
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}, {2U, 0U, 96U, 32U}}, 8U));  // A on A
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}, {2U, 64U, 0U, 32U}}, 8U));  // B on A
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}, {2U, 32U, 96U, 32U}}, 8U)); // A on B
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}, {2U, 64U, 32U, 32U}}, 8U)); // B on B
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}, {2U, 64U, 96U, 32U}, {3U, 100U, 200U, 32U}}, 4U));
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}, {2U, 64U, 96U, 0U}}, 8U)); // a later slot malformed
+  KB_CHECK(LayoutOk({{1U, 0U, 32U, 32U}}, 8U));            // copies touch, header region 24 < 32
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}}, 3U));           // not a power of two
+  KB_CHECK(!LayoutOk({{1U, 0U, 24U, 24U}}, 8U));           // no room after the header region
+  KB_CHECK(LayoutOk({{1U, 0U, 21U, 21U}}, 1U));            // one payload byte, unit 1
+  KB_CHECK(!LayoutOk({{1U, 0U, 20U, 20U}}, 1U));           // no payload byte
+  KB_CHECK(!LayoutOk({{1U, 0U, 36U, 36U}}, 8U));           // copy size not a whole number of units
+  KB_CHECK(!LayoutOk({{1U, 4U, 64U, 32U}}, 8U));           // copy A misaligned
+  KB_CHECK(!LayoutOk({{1U, 0U, 36U, 32U}}, 8U));           // copy B misaligned
+  KB_CHECK(!LayoutOk({{1U, 0U, 24U, 32U}}, 8U));           // A and B overlap
+  KB_CHECK(!LayoutOk({{1U, 32U, 0U, 40U}}, 8U));           // B before A, overlapping
+  KB_CHECK(LayoutOk({{1U, 40U, 0U, 40U}}, 8U));            // B before A, touching
+  KB_CHECK(!LayoutOk({{1U, 0xFFFFFFC0U, 0U, 0x80U}}, 8U)); // copy A wraps
+  KB_CHECK(!LayoutOk({{1U, 0U, 0xFFFFFFC0U, 0x80U}}, 8U)); // copy B wraps
+  KB_CHECK(LayoutOk({{1U, 0xFFFFFF7FU, 0U, 0x80U}}, 1U));  // copy A ends one byte below 2^32
+  KB_CHECK(!LayoutOk({{1U, 0xFFFFFF80U, 0U, 0x80U}}, 1U)); // copy A would end at 2^32
+  KB_CHECK(LayoutOk({{1U, 0U, 0xFFFFFF7FU, 0x80U}}, 1U));  // copy B ends one byte below 2^32
+  KB_CHECK(!LayoutOk({{1U, 0U, 0xFFFFFF80U, 0x80U}}, 1U)); // copy B would end at 2^32
+  KB_CHECK(LayoutOk({{1U, 0U, 32U, 32U}, {2U, 64U, 96U, 32U}}, 8U));
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}, {1U, 64U, 96U, 32U}}, 8U)); // same key
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}, {2U, 0U, 96U, 32U}}, 8U));  // A on A
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}, {2U, 64U, 0U, 32U}}, 8U));  // B on A
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}, {2U, 32U, 96U, 32U}}, 8U)); // A on B
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}, {2U, 64U, 32U, 32U}}, 8U)); // B on B
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}, {2U, 64U, 96U, 32U}, {3U, 100U, 200U, 32U}}, 4U));
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}, {2U, 64U, 96U, 0U}}, 8U)); // a later slot malformed
   // Erase units: each copy starts on one and is whole units long, so two copies never share one.
-  KB_CHECK(i::BlobEraseUnitValid(8U, 8U) && i::BlobEraseUnitValid(24U, 8U) &&
-           i::BlobEraseUnitValid(2048U, 8U));
-  KB_CHECK(!i::BlobEraseUnitValid(0U, 8U) && !i::BlobEraseUnitValid(12U, 8U) &&
-           !i::BlobEraseUnitValid(4U, 8U) && !i::BlobEraseUnitValid(8U, 0U));
-  KB_CHECK(valid({{1U, 0U, 64U, 64U}}, 8U, 64U));    // one unit each
-  KB_CHECK(valid({{1U, 0U, 128U, 128U}}, 8U, 64U));  // two units each
-  KB_CHECK(!valid({{1U, 0U, 64U, 128U}}, 8U, 128U)); // both copies in one 128-byte unit (overlap)
-  KB_CHECK(!valid({{1U, 0U, 32U, 32U}}, 8U, 64U));   // two copies in one 64-byte erase unit
+  KB_CHECK(EraseUnitOk(8U, 8U) && EraseUnitOk(24U, 8U) && EraseUnitOk(2048U, 8U));
+  KB_CHECK(!EraseUnitOk(0U, 8U) && !EraseUnitOk(12U, 8U) && !EraseUnitOk(4U, 8U) &&
+           !EraseUnitOk(8U, 0U));
+  KB_CHECK(LayoutOk({{1U, 0U, 64U, 64U}}, 8U, 64U));   // one unit each
+  KB_CHECK(LayoutOk({{1U, 0U, 128U, 128U}}, 8U, 64U)); // two units each
   KB_CHECK(
-      !valid({{1U, 0U, 128U, 96U}}, 8U, 64U)); // copies on units, but 96 bytes is not whole units
-  KB_CHECK(!valid({{1U, 0U, 96U, 32U}}, 8U, 64U));   // copies not a whole number of units long
-  KB_CHECK(!valid({{1U, 32U, 128U, 64U}}, 8U, 64U)); // copy A not on an erase unit
-  KB_CHECK(!valid({{1U, 0U, 160U, 64U}}, 8U, 64U));  // copy B not on an erase unit
-  KB_CHECK(!valid({{1U, 0U, 64U, 64U}}, 8U, 12U)); // erase unit not a multiple of the program unit
-  KB_CHECK(!valid({{1U, 0U, 64U, 64U}}, 8U, 4U));  // erase unit smaller than the program unit
+      !LayoutOk({{1U, 0U, 64U, 128U}}, 8U, 128U));    // both copies in one 128-byte unit (overlap)
+  KB_CHECK(!LayoutOk({{1U, 0U, 32U, 32U}}, 8U, 64U)); // two copies in one 64-byte erase unit
+  KB_CHECK(!LayoutOk({{1U, 0U, 128U, 96U}}, 8U,
+                     64U)); // copies on units, but 96 bytes is not whole units
+  KB_CHECK(!LayoutOk({{1U, 0U, 96U, 32U}}, 8U, 64U));   // copies not a whole number of units long
+  KB_CHECK(!LayoutOk({{1U, 32U, 128U, 64U}}, 8U, 64U)); // copy A not on an erase unit
+  KB_CHECK(!LayoutOk({{1U, 0U, 160U, 64U}}, 8U, 64U));  // copy B not on an erase unit
+  KB_CHECK(
+      !LayoutOk({{1U, 0U, 64U, 64U}}, 8U, 12U)); // erase unit not a multiple of the program unit
+  KB_CHECK(!LayoutOk({{1U, 0U, 64U, 64U}}, 8U, 4U)); // erase unit smaller than the program unit
   KB_CHECK(!i::BlobLayoutValid(std::span<const S>{}, 8U, 0U));
   constexpr std::array<S, 1U> shared{
       {{.key = 1U, .copy_a = 0U, .copy_b = 128U, .copy_bytes = 128U}}};
@@ -932,4 +991,75 @@ KB_TEST("blob: FakeBlobStore through BlobStoreRef and WriteGateRef") {
   KB_CHECK_EQ(store.Erase(2U, g), Status::Ok);
   KB_CHECK_EQ(store.Read(2U, out).Error(), Status::Empty);
   KB_CHECK_EQ(gate.Asks(), 9U);
+}
+
+KB_TEST("blob: two looks at a bad copy that differ in any field are a Fault; nothing is erased") {
+  const std::array<uint8_t, 2> data{0xAAU, 0xAAU};
+  const std::array<uint8_t, 20> first = Header(5U, 2U, 1U, data);
+  h::FakeWriteGate gate{};
+  std::array<uint8_t, 2> out{};
+  // Byte 4 is the sequence, 8 the length, 12 the kind, 16 the CRC; 20 stands for a blank header.
+  const std::array<std::size_t, 5> changes{4U, 8U, 12U, 16U, 20U};
+  for (const std::size_t at : changes) {
+    Disturbed m{};
+    Plant(m.inner, 0U, 5U, 1U, data, 2U);
+    m.inner.Corrupt(24U, 0x01U); // the payload: a marked copy that is not intact, so read again
+    m.second = first;
+    if (at < m.second.size()) {
+      m.second[at] = static_cast<uint8_t>(m.second[at] ^ 0x03U);
+    } else {
+      m.second.fill(Disturbed::kBlank);
+    }
+    m.replace_second = true;
+    i::TwoCopyBlobStore<Disturbed> store{m, kTwoKeys};
+    KB_CHECK_EQ(store.Write(kKey, data, i::WriteGateRef{gate}), Status::Fault);
+    m.Rearm();
+    KB_CHECK_EQ(store.Read(kKey, out).Error(), Status::Fault);
+    m.Rearm();
+    KB_CHECK_EQ(store.Erase(kKey, i::WriteGateRef{gate}), Status::Fault);
+    KB_CHECK_EQ(m.inner.Erases(), 0U);
+  }
+  // A second read that fails gives its own status.
+  Disturbed m{};
+  Plant(m.inner, 0U, 5U, 1U, data, 2U);
+  m.inner.Corrupt(24U, 0x01U);
+  m.second_status = Status::Timeout;
+  i::TwoCopyBlobStore<Disturbed> store{m, kTwoKeys};
+  KB_CHECK_EQ(store.Read(kKey, out).Error(), Status::Timeout);
+  // Two looks that agree are simply a damaged copy.
+  m.Rearm();
+  KB_CHECK_EQ(store.Read(kKey, out).Error(), Status::CrcMismatch);
+}
+
+KB_TEST("blob: an intact record read back that is not the one written is a Fault") {
+  const std::array<uint8_t, 2> data{0x11U, 0x22U};
+  const std::span<const uint8_t> written{data};
+  const std::span<const uint8_t> none{};
+  h::FakeWriteGate gate{};
+  const auto stores = [&gate](std::span<const uint8_t> payload,
+                              const std::array<uint8_t, 20>& header) {
+    Disturbed m{};
+    m.stored = header;
+    m.replace_stored = true;
+    i::TwoCopyBlobStore<Disturbed> store{m, kTwoKeys};
+    return store.Write(kKey, payload, i::WriteGateRef{gate});
+  };
+  KB_CHECK_EQ(stores(written, Header(1U, 2U, 1U, written)), Status::Ok);    // the record itself
+  KB_CHECK_EQ(stores(written, Header(9U, 2U, 1U, written)), Status::Fault); // another sequence
+  KB_CHECK_EQ(stores(none, Header(1U, 0U, 2U, none)), Status::Fault);       // another kind
+  KB_CHECK_EQ(stores(written, Header(1U, 1U, 1U, written.first(1U))), Status::Fault); // another CRC
+}
+
+KB_TEST("blob: a damaged copy B with copy A blank is a record lost, and Erase settles it") {
+  const std::array<uint8_t, 2> data{0x33U, 0x44U};
+  h::FakeWriteGate gate{};
+  std::array<uint8_t, 2> out{};
+  Medium<8U> m{};
+  Plant(m, 128U, 5U, 1U, data, 2U);
+  m.Corrupt(128U + 24U, 0x01U);
+  i::TwoCopyBlobStore<Medium<8U>> store{m, kTwoKeys};
+  KB_CHECK_EQ(store.Read(kKey, out).Error(), Status::CrcMismatch);
+  KB_CHECK_EQ(store.Erase(kKey, i::WriteGateRef{gate}), Status::Ok);
+  KB_CHECK_EQ(m.Erases(), 1U); // a tombstone was written, not skipped as "nothing there"
+  KB_CHECK_EQ(store.Read(kKey, out).Error(), Status::Empty);
 }
