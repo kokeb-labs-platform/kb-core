@@ -41,6 +41,8 @@ Every part that may be assembled, at every selectable version:
   authors and optional `bindings`, all read from `driver.yml` at that tag. Until a kb-core release records its
   binding facts, `kb catalog build --platforms configurator/data/platforms.json` adds `requires_owner` from that
   file's `bindings` map.
+- Optional on a kb-core version: `pins`, the driver pins of that version's own `drivers.lock.yml` (driver name to
+  version), read at its tag. The driver's `pinned` is the pin of the kb-core the catalogue was built from.
 - Optional on any version: `osv`, its known-vulnerability scan (`scanned_at`, `database`, `findings`); on a kb-core
   version: `bindings`, the drivers it has a handler binding for. The resolver reads neither; `kb sbom` and the site
   report the scans.
@@ -59,7 +61,7 @@ mcu: {family: esp32, target: esp32s3, port: {version: 0.5.0}}   # target and por
 rtos: freertos                    # optional: the family's default
 language: {standard: 20, compilers: {gcc: "12"}}   # optional: the project's C++ standard and compilers
 drivers:
-  - pcal9555                      # kb-core's pin, else the newest release, else the newest rc
+  - pcal9555                      # the pin of kb-core 0.4.0, else the newest release, else the newest rc
   - {name: tmc5160, version: 0.1.0-rc.2}
 buses:
   i2c0: {model: guarded, devices: [pcal9555]}
@@ -100,8 +102,10 @@ warnings are sorted by code, then subject.
    another is `KB-RES-020`.
 5. **Drivers**, subject the driver name: listed once (`KB-RES-010`); in the catalogue (`KB-RES-009`); a requested
    version is `X.Y.Z` or `X.Y.Z-rc.N` (`KB-RES-012`) and exists (`KB-RES-011`, also when a driver has no version at
-   all). The default version is kb-core's pin when that tag is catalogued, else the newest release, else the newest
-   rc. An rc warns (`KB-RES-W01`). The MCU gate: the version's `mcus` holds `any` or the family (`KB-RES-013`).
+   all). The default version is the pin of the **selected** kb-core version when that tag is catalogued, else the
+   newest release, else the newest rc. The pin comes from that version's `pins`, so an older kb-core gives the
+   drivers it shipped with, never today's; only a kb-core entry without `pins` uses the driver's `pinned`. An rc
+   warns (`KB-RES-W01`). The MCU gate: the version's `mcus` holds `any` or the family (`KB-RES-013`).
    `kb_core_min`, when set, is not above the selected kb-core (`KB-RES-014`).
 6. **Buses** ([ADR-0009](../adr/ADR-0009-handler-thread-models.md)), in name order, subject `<bus>/<device>`
    unless noted: the model is `owner` or `guarded` (`KB-RES-015`, `buses.<bus>.model`); an explicit `kind` is a

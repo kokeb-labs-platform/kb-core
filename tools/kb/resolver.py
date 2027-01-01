@@ -280,8 +280,17 @@ def _newest(versions, kind):
     return best
 
 
+def _pin_of(kb, driver):
+    """The pin of ``driver`` in the selected kb-core release ``kb``, or None when that release does not pin it.
+
+    A catalogue entry without ``pins`` (an older catalogue, an unknown kb-core) gives the catalogue-wide pin."""
+    if kb is not None and _is_obj(kb.get("pins")):
+        return kb["pins"].get(driver["name"])
+    return driver.get("pinned")
+
+
 def _default_version(versions, pinned):
-    """The version used when the image names none: kb-core's pin, else the newest release, else the newest rc."""
+    """The version used when the image names none: the pin, else the newest release, else the newest rc."""
     if pinned is not None:
         found = _find(versions, "version", pinned)
         if found is not None:
@@ -383,7 +392,7 @@ def resolve(catalog, image):
             c.error("KB-RES-012", name, f"'{ver_req}' is not X.Y.Z or X.Y.Z-rc.N")
             continue
         if ver_req is None:
-            ver = _default_version(drv["versions"], drv.get("pinned"))
+            ver = _default_version(drv["versions"], _pin_of(kb, drv))
         else:
             ver = _find(drv["versions"], "version", ver_req)
         if ver is None:

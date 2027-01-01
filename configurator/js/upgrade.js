@@ -8,7 +8,7 @@
   'use strict';
   const KB = g.KB;
   const catalog = g.KB_CATALOG;
-  const { latestVersion } = KB.resolver;
+  const { latestVersion, pinOf } = KB.resolver;
   const drivers = new Map(catalog.drivers.map((d) => [d.name, d]));
   let ui = null;
   let $, h, announce, download, defaultVia, defaultBus, pickVersion, visibleVersions;
@@ -41,7 +41,7 @@
       const drv = drivers.get(d.name);
       if (!drv || !drv.versions.length) continue;
       let v = drv.versions.find((x) => x.version === d.version);
-      if (!v) { v = pickVersion(drv) || latestVersion(drv); d.version = v.version; }
+      if (!v) { v = pickVersion(drv, sel.kb_core) || latestVersion(drv, pinOf(catalog, sel.kb_core, drv)); d.version = v.version; }
       if (!d.via || !v.bus.includes(d.via)) d.via = defaultVia(v);
       if (!d.bus) d.bus = defaultBus(d.via, d);
     }

@@ -74,7 +74,8 @@ every older link keeps its meaning:
 One closed disclosure, *Advanced*, holds everything a first project does not need:
 
 - **Open an existing project**, with the upgrade report and the downloads (see below), and *Offer release candidates*;
-- **Versions and name**: the kb-core and port versions (the newest by default), the image name, and *Show release
+- **Versions and name**: the kb-core and port versions (the newest by default; another kb-core moves each driver still
+  at its default to the version that release shipped with, a version you picked stays), the image name, and *Show release
   candidates*, which also lets a driver with only release candidates be added;
 - **Drivers, buses and thread models**: each chosen driver's version, bus kind and bus, and one thread model per bus
   ([ADR-0009](adr/ADR-0009-handler-thread-models.md)): an **owner task** that serves every device on it, or a
