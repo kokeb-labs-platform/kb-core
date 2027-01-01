@@ -63,6 +63,11 @@ struct Disturbed {
   std::array<uint8_t, 20> stored{}; ///< The header stored instead of the one programmed,
   bool replace_stored{false};       ///< when set.
 
+  /// Counts the header reads from zero again, so the next second look is disturbed too.
+  void Rearm() noexcept {
+    header_reads = 0U;
+    second_status = Status::Ok;
+  }
   Status Erase(uint32_t offset, uint32_t bytes) noexcept {
     return inner.Erase(offset, bytes);
   }
@@ -1008,9 +1013,9 @@ KB_TEST("blob: two looks at a bad copy that differ in any field are a Fault; not
     m.replace_second = true;
     i::TwoCopyBlobStore<Disturbed> store{m, kTwoKeys};
     KB_CHECK_EQ(store.Write(kKey, data, i::WriteGateRef{gate}), Status::Fault);
-    m.header_reads = 0U;
+    m.Rearm();
     KB_CHECK_EQ(store.Read(kKey, out).Error(), Status::Fault);
-    m.header_reads = 0U;
+    m.Rearm();
     KB_CHECK_EQ(store.Erase(kKey, i::WriteGateRef{gate}), Status::Fault);
     KB_CHECK_EQ(m.inner.Erases(), 0U);
   }
@@ -1022,8 +1027,7 @@ KB_TEST("blob: two looks at a bad copy that differ in any field are a Fault; not
   i::TwoCopyBlobStore<Disturbed> store{m, kTwoKeys};
   KB_CHECK_EQ(store.Read(kKey, out).Error(), Status::Timeout);
   // Two looks that agree are simply a damaged copy.
-  m.header_reads = 0U;
-  m.second_status = Status::Ok;
+  m.Rearm();
   KB_CHECK_EQ(store.Read(kKey, out).Error(), Status::CrcMismatch);
 }
 
