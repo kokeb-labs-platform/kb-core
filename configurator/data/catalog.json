@@ -2706,7 +2706,7 @@
    "folder": "driver-se05x",
    "i2c_addresses": null,
    "licence": {
-    "copyright": "Copyright (c) 2026 The driver-se05x authors",
+    "copyright": "Copyright (c) 2026 Kokeb Labs",
     "spdx": "MIT"
    },
    "name": "se05x",
@@ -2740,6 +2740,36 @@
    ],
    "url": "https://github.com/kokeb-labs-drivers/driver-se05x.git",
    "versions": [
+    {
+     "bus": [
+      "i2c"
+     ],
+     "commit": "6170b7b187fa070d815707886c20ed400e272333",
+     "date": "2027-01-02T02:05:28Z",
+     "kb_core_min": null,
+     "kind": "rc",
+     "language": {
+      "compilers": {
+       "clang": "13",
+       "gcc": "10"
+      },
+      "profile": "KB-CPP20",
+      "source": "driver.yml",
+      "standard": 20,
+      "tested": [
+       20
+      ]
+     },
+     "mcus": [
+      "any"
+     ],
+     "metadata_source": "tag",
+     "osv": null,
+     "peripheral": null,
+     "requires_owner": false,
+     "tag": "v0.1.0-rc.3",
+     "version": "0.1.0-rc.3"
+    },
     {
      "bus": [
       "i2c"
@@ -3924,6 +3954,15 @@
     "path": "components/ports/esp32",
     "releases": [
      {
+      "commit": "182c1eaea9ede0fd8f48a44cb874e9ee06dab15e",
+      "date": "2027-01-02T02:05:31Z",
+      "kb_core": "",
+      "kind": "rc",
+      "osv": null,
+      "tag": "v0.1.0-rc.3",
+      "version": "0.1.0-rc.3"
+     },
+     {
       "commit": "45362451cf22d5570db119ee78866812a1d7341a",
       "date": "2026-12-05T23:38:29Z",
       "kb_core": "",
@@ -4754,7 +4793,7 @@
   }
  ],
  "schema": 1,
- "source_date": "2027-01-01T02:33:39Z",
+ "source_date": "2027-01-02T02:05:31Z",
  "tag_index": {
   "categories": {
    "io": 4,
