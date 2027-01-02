@@ -16,7 +16,7 @@ runs the code of the driver tag on your machine.
 
 | File | What | Edited by |
 | --- | --- | --- |
-| `components/drivers/driver-ranges.yml` | The driver versions each handler supports | A person |
+| `components/drivers/handler-ranges.yml` | The driver versions each handler supports | A person |
 | `catalog/compat/<kb-core version>/<driver>.json` | The records, oldest first (`catalog/schemas/compat-record.schema.json`) | `test --write` only |
 
 ## Rules

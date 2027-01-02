@@ -9,7 +9,7 @@ usage: compat.py test --kb-core TAG --driver NAME --tag TAG [--write]
 test   clones both tags from GitHub, runs the driver's binding test with GCC and Clang, compiles the binding for a
        Cortex-M, and prints the record. --write adds it to catalog/compat/<kb-core version>/<driver>.json.
        Exit: 0 pass or incomplete, 1 fail, 2 the test could not be made (then there is no record).
-check  the ranges (components/drivers/driver-ranges.yml) and every record: form, file name, result. With --base also
+check  the ranges (components/drivers/handler-ranges.yml) and every record: form, file name, result. With --base also
        that no record of REF was edited or removed, and that the tags of each new record name its commits (network).
 
 Compilers: CXX_GCC (default g++-15, then g++), CXX_CLANG (default clang++), CXX_ARM (default arm-none-eabi-g++).
@@ -35,7 +35,7 @@ from kb import semver  # noqa: E402
 
 KB_CORE = "kokeb-labs-platform/kb-core"
 LOCK = "components/drivers/drivers.lock.yml"
-RANGES = "components/drivers/driver-ranges.yml"
+RANGES = "components/drivers/handler-ranges.yml"
 RECORDS = "catalog/compat"
 SCHEMA = "catalog/schemas/compat-record.schema.json"
 GATE = "CI gate / gate"
