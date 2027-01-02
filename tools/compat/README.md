@@ -3,9 +3,8 @@
 Tests a driver version with the handler of a kb-core that is already released, and checks the records of such tests
 ([ADR-0045](../../docs/adr/ADR-0045-driver-compatibility-after-release.md)). `daily-driver-compat.yml` runs it for new
 se05x tags, and a person can run it for any driver. `kb resolve` and the configurator read the ranges and the records
-from the catalogue ([Driver compatibility](../../docs/design/assembler.md#driver-compatibility)): after a new record, rebuild the
-catalogue in
-the same pull request (`tools/prepush/prepush.py --fix`).
+from the catalogue ([Driver compatibility](../../docs/design/assembler.md#driver-compatibility)): after a new record,
+rebuild the catalogue in the same pull request (`tools/prepush/prepush.py --fix`).
 
 ```text
 python3 tools/compat/compat.py test --kb-core v0.1.0-rc.6 --driver se05x --tag v0.1.0-rc.3           print the record

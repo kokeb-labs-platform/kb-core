@@ -11,8 +11,6 @@ name: Driver compatibility
 on:
   schedule:
     - cron: "23 6 * * *"  # every day 06:23 UTC
-  push:  # TEMPORARY probe, removed in the next commit
-    branches: [adr-0045-phase-3]
   workflow_dispatch:
     inputs:
       retest:

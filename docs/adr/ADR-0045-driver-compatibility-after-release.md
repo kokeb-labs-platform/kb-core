@@ -145,6 +145,7 @@ Differences from the plan above:
   does not count, so the first run tests se05x rc.3 with rc.5 and rc.6. A tag whose CI gate did not pass is left out.
 - **No test twice**: while the artifact of the same pairs waits for its intake, the daily run stops after the look.
   If one of several tests could not be made, that run is red and the test is tried again after the intake.
+- **Cost**, measured in a trial run on the branch: 6 seconds for the look, about a minute for each pair.
 - **What is signed** is a file with the one record and both names, rebuilt from the record when CI checks it. The signing
   job accepts only the tags and commits that this run looked for.
 - **What the signature does not prove**: that driver code did not falsify its own result, since it runs in the job that
