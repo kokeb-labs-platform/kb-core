@@ -14,32 +14,55 @@ namespace u = kb::utils;
 
 #if KB_UTILS_ATOMIC_RMW_MASKED == 1
 namespace {
-uint32_t g_depth = 0U; // masks held now
-uint32_t g_saves = 0U; // kb_port_irq_save calls
-uint32_t g_bad = 0U;   // restores with a state save did not return, or nested masks
+// The port's interrupt mask, as the masked body uses it.
+struct FakeMask {
+  uint32_t depth{0U}; // masks held now
+  uint32_t saves{0U}; // kb_port_irq_save calls
+  uint32_t bad{0U};   // restores with a state save did not return, or nested masks
+};
 constexpr uint32_t kState = 0xA5A50000U;
+
+FakeMask& Mask() noexcept {
+  static FakeMask mask{};
+  return mask;
+}
+
+void ResetMask() noexcept {
+  Mask().saves = 0U;
+  Mask().bad = 0U;
+}
+
+// True when `steps` masks were taken since ResetMask(), each one alone and restored.
+bool MaskedSteps(uint32_t steps) noexcept {
+  return (Mask().saves == steps) && (Mask().depth == 0U) && (Mask().bad == 0U);
+}
 } // namespace
 
 extern "C" uint32_t kb_port_irq_save(void) noexcept {
-  ++g_saves;
-  ++g_depth;
-  if (g_depth != 1U) {
-    ++g_bad;
+  FakeMask& mask = Mask();
+  ++mask.saves;
+  ++mask.depth;
+  if (mask.depth != 1U) {
+    ++mask.bad;
   }
-  return kState + g_saves;
+  return kState + mask.saves;
 }
 
 extern "C" void kb_port_irq_restore(uint32_t state) noexcept {
-  if ((g_depth != 1U) || (state != (kState + g_saves))) {
-    ++g_bad;
+  FakeMask& mask = Mask();
+  if ((mask.depth != 1U) || (state != (kState + mask.saves))) {
+    ++mask.bad;
   }
-  --g_depth;
+  --mask.depth;
 }
-#define KB_MASKED_STEPS(n) (g_saves == (n)) && (g_depth == 0U) && (g_bad == 0U)
-#define KB_MASK_RESET() (g_saves = 0U, g_bad = 0U)
 #else
-#define KB_MASKED_STEPS(n) true
-#define KB_MASK_RESET() static_cast<void>(0)
+namespace {
+// The native body takes no mask: nothing to reset, and any number of steps is right.
+void ResetMask() noexcept {}
+bool MaskedSteps(uint32_t /*steps*/) noexcept {
+  return true;
+}
+} // namespace
 #endif
 
 namespace {
@@ -47,7 +70,7 @@ enum class Mode : uint8_t { Idle = 1U, Busy = 2U, Done = 3U };
 } // namespace
 
 KB_TEST("atomic_rmw: FetchAdd and FetchSub return the old value, wrap like the type") {
-  KB_MASK_RESET();
+  ResetMask();
   std::atomic<uint8_t> small{255U};
   KB_CHECK_EQ(u::FetchAdd(small, 1U, std::memory_order_relaxed), 255U);
   KB_CHECK_EQ(small.load(), 0U);
@@ -59,11 +82,11 @@ KB_TEST("atomic_rmw: FetchAdd and FetchSub return the old value, wrap like the t
   std::atomic<int16_t> signed16{-3};
   KB_CHECK_EQ(u::FetchSub(signed16, 4, std::memory_order_relaxed), -3);
   KB_CHECK_EQ(signed16.load(), -7);
-  KB_CHECK(KB_MASKED_STEPS(4U));
+  KB_CHECK(MaskedSteps(4U));
 }
 
 KB_TEST("atomic_rmw: FetchAnd and FetchOr change only the given bits") {
-  KB_MASK_RESET();
+  ResetMask();
   std::atomic<uint32_t> bits{0xF0F0U};
   KB_CHECK_EQ(u::FetchAnd(bits, 0xFF00U, std::memory_order_acq_rel), 0xF0F0U);
   KB_CHECK_EQ(bits.load(), 0xF000U);
@@ -72,12 +95,12 @@ KB_TEST("atomic_rmw: FetchAnd and FetchOr change only the given bits") {
   std::atomic<uint16_t> half{0x00FFU};
   KB_CHECK_EQ(u::FetchOr(half, 0x0100U, std::memory_order_relaxed), 0x00FFU);
   KB_CHECK_EQ(half.load(), 0x01FFU);
-  KB_CHECK(KB_MASKED_STEPS(3U));
+  KB_CHECK(MaskedSteps(3U));
 }
 
 KB_TEST(
     "atomic_rmw: Exchange stores the new value and returns the old, for integers, bool and enums") {
-  KB_MASK_RESET();
+  ResetMask();
   std::atomic<uint32_t> word{7U};
   KB_CHECK_EQ(u::Exchange(word, 9U, std::memory_order_acq_rel), 7U);
   KB_CHECK_EQ(word.load(), 9U);
@@ -87,11 +110,11 @@ KB_TEST(
   std::atomic<Mode> mode{Mode::Idle};
   KB_CHECK(u::Exchange(mode, Mode::Busy, std::memory_order_acq_rel) == Mode::Idle);
   KB_CHECK(mode.load() == Mode::Busy);
-  KB_CHECK(KB_MASKED_STEPS(3U));
+  KB_CHECK(MaskedSteps(3U));
 }
 
 KB_TEST("atomic_rmw: CompareExchange swaps only on a match and reports what it found") {
-  KB_MASK_RESET();
+  ResetMask();
   std::atomic<uint8_t> state{1U};
   uint8_t expected = 1U;
   KB_CHECK(u::CompareExchange(state, expected, 2U, std::memory_order_acq_rel,
@@ -116,11 +139,11 @@ KB_TEST("atomic_rmw: CompareExchange swaps only on a match and reports what it f
   want = Mode::Busy;
   KB_CHECK(!u::CompareExchange(mode, want, Mode::Idle, std::memory_order_relaxed));
   KB_CHECK(want == Mode::Done);
-  KB_CHECK(KB_MASKED_STEPS(6U));
+  KB_CHECK(MaskedSteps(6U));
 }
 
 KB_TEST("atomic_rmw: a loop written for the weak form ends (the helper never fails spuriously)") {
-  KB_MASK_RESET();
+  ResetMask();
   std::atomic<uint32_t> word{0x10U};
   uint32_t current = word.load(std::memory_order_relaxed);
   uint32_t tries = 0U;
@@ -129,7 +152,7 @@ KB_TEST("atomic_rmw: a loop written for the weak form ends (the helper never fai
   }
   KB_CHECK_EQ(tries, 0U);
   KB_CHECK_EQ(word.load(), 0x11U);
-  KB_CHECK(KB_MASKED_STEPS(1U));
+  KB_CHECK(MaskedSteps(1U));
 }
 
 KB_TEST("atomic_rmw: FailureOrder derives the failure order as the standard does") {

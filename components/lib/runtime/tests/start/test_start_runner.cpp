@@ -75,9 +75,9 @@ KB_TEST("B3: a part that goes Faulted is probed again from scratch, backing off 
   KB_CHECK_EQ(targets.begins[Row(Part::Chip)], 1U); // still waiting
   // Each wait ends in a new attempt: BeginProbe() and a real Probe() call (the old handler kept a
   // probe cursor and answered from it, so it never asked the chip again).
-  const uint64_t attempts_at[] = {110U, 310U, 710U, 1110U};
+  constexpr std::array<uint64_t, 4U> kAttemptsAt{110U, 310U, 710U, 1110U};
   uint32_t n = 1U;
-  for (const uint64_t at : attempts_at) {
+  for (const uint64_t at : kAttemptsAt) {
     runner.Step(Ms(at - 1U), ViewOf(runner), targets);
     KB_CHECK_EQ(targets.begins[Row(Part::Chip)], n);
     runner.Step(Ms(at), ViewOf(runner), targets);
@@ -138,9 +138,11 @@ KB_TEST("review 2 m6: a part value outside the table reads NotFitted, never anot
   FakeTargets targets{};
   runner.Step(Ms(0U), ViewOf(runner), targets);
   KB_CHECK(runner.State(Part::Bus) == rt::RunState::Serving);
+  // NOLINTBEGIN(clang-analyzer-optin.core.EnumCastOutOfRange): outside the table
   KB_CHECK(runner.State(kb_test::Rt(static_cast<Part>(kPartCount))) == rt::RunState::NotFitted);
   KB_CHECK(runner.State(kb_test::Rt(static_cast<Part>(kPartCount + 1U))) ==
            rt::RunState::NotFitted);
+  // NOLINTEND(clang-analyzer-optin.core.EnumCastOutOfRange)
 }
 
 KB_TEST("runner: a probe that fails keeps the driver's status and detail") {
@@ -301,10 +303,10 @@ struct Targets {
     }
     return step;
   }
-  [[nodiscard]] kb::Presence Live(P /*p*/) const noexcept {
+  [[nodiscard]] static kb::Presence Live(P /*p*/) noexcept {
     return kb::Presence::Ok;
   }
-  [[nodiscard]] bool Fitted(P /*p*/) const noexcept {
+  [[nodiscard]] static bool Fitted(P /*p*/) noexcept {
     return true;
   }
 };

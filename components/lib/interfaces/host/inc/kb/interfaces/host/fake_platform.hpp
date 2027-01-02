@@ -49,14 +49,14 @@ public:
     } else {
       armed_ = true;
       window_ = window;
-      last_kick_ = Stamp();
+      last_kick_ = stamp();
     }
     return s;
   }
   /** @brief Watchdog::Kick. */
   void Kick() noexcept {
     ++kicks_;
-    last_kick_ = Stamp();
+    last_kick_ = stamp();
   }
   /** @brief Watchdog::ResetCause. */
   [[nodiscard]] kb::utils::ResetReason ResetCause() const noexcept {
@@ -84,14 +84,14 @@ public:
   }
 
 private:
-  [[nodiscard]] kb::Instant Stamp() const noexcept {
+  [[nodiscard]] kb::Instant stamp() const noexcept {
     return (clock_ != nullptr) ? clock_->Now() : kb::Instant{};
   }
 
   const FakeClock* clock_{nullptr};
   kb::Milliseconds max_{30000U};
-  kb::Milliseconds window_{};
-  kb::Instant last_kick_{};
+  kb::Milliseconds window_;
+  kb::Instant last_kick_;
   kb::utils::ResetReason cause_{kb::utils::ResetReason::PowerOn};
   uint32_t kicks_{0U};
   bool armed_{false};

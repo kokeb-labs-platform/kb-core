@@ -98,8 +98,8 @@ for e in json.load(open(sys.argv[1])):
 EOF
   local sdk=(); if have xcrun; then sdk=("--extra-arg=-isysroot$(xcrun --show-sdk-path)"); fi
   xargs -P "${JOBS:-8}" -n 1 "$CLANG_TIDY" -p "$work/clang" --config-file=_config/.clang-tidy --quiet "${sdk[@]}" <"$work/tidy-files.txt" \
-    >"$work/tidy-out.txt" 2>&1
-  grep -E "(warning|error):" "$work/tidy-out.txt" | grep -v "/drivers/\|/build" | sort -u | tee "$work/tidy-findings.txt"
+    >"$work/tidy-out.txt" 2>&1 || { echo "clang-tidy did not analyse every file:"; tail -20 "$work/tidy-out.txt"; return 1; }
+  grep -E "(warning|error):" "$work/tidy-out.txt" | grep -v "/drivers/\|/build\|/canopen/boundary/generated/" | sort -u | tee "$work/tidy-findings.txt"
   [ ! -s "$work/tidy-findings.txt" ]
 }
 if [ -x "$CLANG_TIDY" ] && [ -f "$work/clang/compile_commands.json" ]; then step clang-tidy tidy; else skipped+=("clang-tidy"); fi

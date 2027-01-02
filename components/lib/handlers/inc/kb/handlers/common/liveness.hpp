@@ -94,7 +94,7 @@ public:
   }
 
 private:
-  Seqlock<uint64_t> last_{};
+  Seqlock<uint64_t> last_;
   std::atomic<bool> parked_{false};
 };
 

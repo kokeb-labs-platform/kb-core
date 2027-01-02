@@ -20,7 +20,7 @@ using namespace start_test;
 namespace {
 
 constexpr uint32_t kRounds = 2000U;
-constexpr rt::FreshnessPolicy kNeverOld{~0ULL, ~0ULL};
+constexpr rt::FreshnessPolicy kNeverOld{.stale_after_us = ~0ULL, .fail_after_us = ~0ULL};
 
 struct CountingTargets {
   std::array<std::atomic<uint32_t>, 2> steps{};
@@ -32,7 +32,7 @@ struct CountingTargets {
     s.proven = true;
     return s;
   }
-  [[nodiscard]] bool Vacuous(std::size_t /*i*/) const noexcept {
+  [[nodiscard]] static bool Vacuous(std::size_t /*i*/) noexcept {
     return false;
   }
 };

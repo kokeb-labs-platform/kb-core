@@ -393,7 +393,8 @@ KB_TEST("B1: with the command ring full, the stop's stage 2 runs before any queu
   rt::SafeLineCell<2U> cell{};
   rt::Authority drive{};
   rt::RingCell<Cmd, Cmd, 4U> ring{};
-  OwnerStep owner{Worker{cell, drive, 50U}, rt::RingConsumer<Cmd, Cmd, 4U>{ring}};
+  OwnerStep owner{.worker = Worker{cell, drive, 50U},
+                  .commands = rt::RingConsumer<Cmd, Cmd, 4U>{ring}};
   owner.commands.Attach();
   rt::RingProducer<Cmd, Cmd, 4U> app{ring};
   app.Attach();

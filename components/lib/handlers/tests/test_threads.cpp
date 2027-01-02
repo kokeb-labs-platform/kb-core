@@ -747,7 +747,7 @@ KB_TEST("threads: a recovery storm on a guarded handler honours backoff and atte
   Bus bus{};
   GuardedDomain domain{bus};
   Script s{};
-  static StormChip chip{};
+  StormChip chip{};
   chip.state = &StateOf<G>;
   s.user = &chip;
   s.on_stage = &StormStage;
@@ -822,7 +822,7 @@ KB_TEST("threads: recoveries asked by one task while another task's requests run
   Bus bus{};
   OwnerDomain domain{bus};
   Script s{};
-  static StormChip chip{};
+  StormChip chip{};
   chip.state = &StateOf<OA8>;
   chip.spacing_us = 150U;
   s.user = &chip;

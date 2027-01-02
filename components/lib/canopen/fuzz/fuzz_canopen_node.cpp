@@ -56,7 +56,7 @@ private:
 // The host controller, with a check of every frame the node offers it.
 class CheckedController {
 public:
-  i::host::FakeCanController bus{};
+  i::host::FakeCanController bus{3U}; // transmit slots
   i::CanFrame last_sdo{};
   uint32_t sdo_replies{0U};
 
@@ -195,7 +195,7 @@ i::CanFrame AnyFrame(Input& in) {
   const uint8_t low = in.Next();
   const uint8_t high = in.Next();
   const auto dlc = static_cast<uint8_t>((static_cast<uint32_t>(high) >> 3U) & 0x0FU);
-  i::CanFrame frame = FrameFrom(in, (high & 0x07U) * 256U + low, dlc);
+  i::CanFrame frame = FrameFrom(in, ((high & 0x07U) * 256U) + low, dlc);
   const uint8_t kind = in.Next();
   frame.extended = (kind & 0x01U) != 0U;
   frame.remote = (kind & 0x02U) != 0U;

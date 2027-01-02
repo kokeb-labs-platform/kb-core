@@ -37,7 +37,7 @@
 // ESP-IDF's SMP FreeRTOS (portMUX spinlocks, pinned tasks); the test fake defines
 // KB_FREERTOS_FAKE_PINNED to run the same paths.
 #if defined(ESP_PLATFORM) || defined(KB_FREERTOS_FAKE_PINNED)
-#define KB_FREERTOS_PINNED 1
+#define KB_FREERTOS_PINNED
 #endif
 
 static_assert(sizeof(TickType_t) == sizeof(uint32_t), "kb::rtos needs a 32-bit FreeRTOS tick");
@@ -114,6 +114,8 @@ void TimerTrampoline(TimerHandle_t timer) {
 }
 
 #if defined(KB_FREERTOS_PINNED)
+// The one lock every caller shares.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 portMUX_TYPE g_critical = portMUX_INITIALIZER_UNLOCKED;
 #endif
 
@@ -196,8 +198,7 @@ void SpinInit(detail::SpinStorage& storage) noexcept {
 
 void SpinEnter(detail::SpinStorage& storage) noexcept {
 #if defined(KB_FREERTOS_PINNED)
-  // codeql::misra_deviation_next_line(DEV-KBC-001)
-  taskENTER_CRITICAL(static_cast<portMUX_TYPE*>(static_cast<void*>(storage.bytes.data())));
+  taskENTER_CRITICAL(AsBuffer<portMUX_TYPE>(storage.bytes.data()));
 #else
   taskENTER_CRITICAL();
   detail::SpinDepthEnter(storage);
@@ -206,8 +207,7 @@ void SpinEnter(detail::SpinStorage& storage) noexcept {
 
 void SpinExit(detail::SpinStorage& storage) noexcept {
 #if defined(KB_FREERTOS_PINNED)
-  // codeql::misra_deviation_next_line(DEV-KBC-001)
-  taskEXIT_CRITICAL(static_cast<portMUX_TYPE*>(static_cast<void*>(storage.bytes.data())));
+  taskEXIT_CRITICAL(AsBuffer<portMUX_TYPE>(storage.bytes.data()));
 #else
   if (detail::SpinDepthExit(storage)) {
     taskEXIT_CRITICAL();
@@ -388,9 +388,9 @@ void TimerDelete(detail::TimerStorage& storage) noexcept {
 // SMP kernel (configNUMBER_OF_CORES > 1) refuses a pinned request instead of ignoring it: this
 // backend does not map affinity for it. KB_FREERTOS_PINNED is defined at the top of the file.
 #if defined(KB_FREERTOS_PINNED)
-constexpr int kCores = static_cast<int>(portNUM_PROCESSORS);
+constexpr int kCores = portNUM_PROCESSORS;
 #elif defined(configNUMBER_OF_CORES) && (configNUMBER_OF_CORES > 1)
-#define KB_FREERTOS_VANILLA_SMP 1
+#define KB_FREERTOS_VANILLA_SMP
 #endif
 
 int CoreCount() noexcept {

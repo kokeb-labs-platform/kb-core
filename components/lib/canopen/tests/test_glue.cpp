@@ -43,17 +43,17 @@ struct Glue {
   CO_CANmodule_t module{};
 };
 
-// Every test starts by proving the controller is on the bus; otherwise the later checks say
-// nothing.
-#define GLUE_REQUIRE_STARTED(g) KB_REQUIRE((g).started)
+// "false" and "true" in the stack's own boolean type.
+constexpr bool_t kNo = 0U;
+constexpr bool_t kYes = 1U;
 
 } // namespace
 
 KB_TEST("glue: a frame without a free slot is queued and goes out in CO_CANmodule_process") {
   Glue g;
-  GLUE_REQUIRE_STARTED(g);
-  CO_CANtx_t* a = CO_CANtxBufferInit(&g.module, 0U, 0x181U, false, 8U, false);
-  CO_CANtx_t* b2 = CO_CANtxBufferInit(&g.module, 1U, 0x182U, false, 8U, false);
+  KB_REQUIRE(g.started); // on the bus; otherwise the later checks say nothing
+  CO_CANtx_t* a = CO_CANtxBufferInit(&g.module, 0U, 0x181U, kNo, 8U, kNo);
+  CO_CANtx_t* b2 = CO_CANtxBufferInit(&g.module, 1U, 0x182U, kNo, 8U, kNo);
   KB_REQUIRE(a != nullptr && b2 != nullptr);
   KB_CHECK(CO_CANsend(&g.module, a) == CO_ERROR_NO);  // takes the only slot
   KB_CHECK(CO_CANsend(&g.module, b2) == CO_ERROR_NO); // no slot: queued
@@ -73,9 +73,9 @@ KB_TEST("glue: a frame without a free slot is queued and goes out in CO_CANmodul
 
 KB_TEST("glue: a send over a frame that never left is an overflow and keeps the count") {
   Glue g;
-  GLUE_REQUIRE_STARTED(g);
-  CO_CANtx_t* a = CO_CANtxBufferInit(&g.module, 0U, 0x181U, false, 8U, false);
-  CO_CANtx_t* b2 = CO_CANtxBufferInit(&g.module, 1U, 0x182U, false, 8U, false);
+  KB_REQUIRE(g.started); // on the bus; otherwise the later checks say nothing
+  CO_CANtx_t* a = CO_CANtxBufferInit(&g.module, 0U, 0x181U, kNo, 8U, kNo);
+  CO_CANtx_t* b2 = CO_CANtxBufferInit(&g.module, 1U, 0x182U, kNo, 8U, kNo);
   KB_REQUIRE(a != nullptr && b2 != nullptr);
   static_cast<void>(CO_CANsend(&g.module, a));
   static_cast<void>(CO_CANsend(&g.module, b2));
@@ -86,14 +86,14 @@ KB_TEST("glue: a send over a frame that never left is an overflow and keeps the 
 
 KB_TEST("glue: re-initialising a waiting transmit object takes it out of the count") {
   Glue g;
-  GLUE_REQUIRE_STARTED(g);
-  CO_CANtx_t* a = CO_CANtxBufferInit(&g.module, 0U, 0x181U, false, 8U, false);
-  CO_CANtx_t* b2 = CO_CANtxBufferInit(&g.module, 1U, 0x182U, false, 8U, false);
+  KB_REQUIRE(g.started); // on the bus; otherwise the later checks say nothing
+  CO_CANtx_t* a = CO_CANtxBufferInit(&g.module, 0U, 0x181U, kNo, 8U, kNo);
+  CO_CANtx_t* b2 = CO_CANtxBufferInit(&g.module, 1U, 0x182U, kNo, 8U, kNo);
   KB_REQUIRE(a != nullptr && b2 != nullptr);
   static_cast<void>(CO_CANsend(&g.module, a));
   static_cast<void>(CO_CANsend(&g.module, b2));
   KB_CHECK_EQ(g.module.CANtxCount, 1U);
-  KB_REQUIRE(CO_CANtxBufferInit(&g.module, 1U, 0x282U, false, 8U, false) == b2);
+  KB_REQUIRE(CO_CANtxBufferInit(&g.module, 1U, 0x282U, kNo, 8U, kNo) == b2);
   KB_CHECK_EQ(g.module.CANtxCount, 0U);
   KB_CHECK(!b2->bufferFull);
 }
@@ -101,9 +101,9 @@ KB_TEST("glue: re-initialising a waiting transmit object takes it out of the cou
 KB_TEST(
     "glue: clearing pending SYNC PDOs reports late only for a frame it dropped from the queue") {
   Glue g;
-  GLUE_REQUIRE_STARTED(g);
-  CO_CANtx_t* a = CO_CANtxBufferInit(&g.module, 0U, 0x181U, false, 8U, true);
-  CO_CANtx_t* b2 = CO_CANtxBufferInit(&g.module, 1U, 0x182U, false, 8U, true);
+  KB_REQUIRE(g.started); // on the bus; otherwise the later checks say nothing
+  CO_CANtx_t* a = CO_CANtxBufferInit(&g.module, 0U, 0x181U, kNo, 8U, kYes);
+  CO_CANtx_t* b2 = CO_CANtxBufferInit(&g.module, 1U, 0x182U, kNo, 8U, kYes);
   KB_REQUIRE(a != nullptr && b2 != nullptr);
   // The controller holds one frame, the stack one: only the stack's can be taken back.
   static_cast<void>(CO_CANsend(&g.module, a));
@@ -125,7 +125,7 @@ KB_TEST(
 
 KB_TEST("glue: the receive objects match identifier, mask and the remote bit") {
   Glue g;
-  GLUE_REQUIRE_STARTED(g);
+  KB_REQUIRE(g.started); // on the bus; otherwise the later checks say nothing
   // The module keeps this address, so the object outlives it, like the stack's own (all static).
   struct Sink {
     uint32_t hits{0U};

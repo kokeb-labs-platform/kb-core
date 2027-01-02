@@ -131,7 +131,7 @@ std::array<uint8_t, 20> Header(uint32_t seq, uint32_t length, uint32_t kind,
 template <typename M>
 void Plant(M& m, uint32_t offset, uint32_t seq, uint32_t kind, std::span<const uint8_t> payload,
            uint32_t length_field) {
-  constexpr uint32_t region = i::BlobHeaderRegion(M::kProgramUnit);
+  constexpr uint32_t kRegion = i::BlobHeaderRegion(M::kProgramUnit);
   std::array<uint8_t, 160> buf{};
   buf.fill(M::kBlank);
   const std::array<uint8_t, 20> h = Header(seq, length_field, kind, payload);
@@ -139,9 +139,9 @@ void Plant(M& m, uint32_t offset, uint32_t seq, uint32_t kind, std::span<const u
     buf[k] = h[k];
   }
   for (std::size_t k = 0U; k < payload.size(); ++k) {
-    buf[region + k] = payload[k];
+    buf[kRegion + k] = payload[k];
   }
-  const std::size_t used = region + payload.size();
+  const std::size_t used = kRegion + payload.size();
   const std::size_t rounded = ((used + M::kProgramUnit) - 1U) / M::kProgramUnit * M::kProgramUnit;
   KB_REQUIRE(m.Program(offset, std::span<const uint8_t>{buf}.first(rounded)) == Status::Ok);
 }
@@ -262,10 +262,10 @@ KB_TEST("blob: layout rules at their boundaries") {
       !LayoutOk({{1U, 0U, 64U, 64U}}, 8U, 12U)); // erase unit not a multiple of the program unit
   KB_CHECK(!LayoutOk({{1U, 0U, 64U, 64U}}, 8U, 4U)); // erase unit smaller than the program unit
   KB_CHECK(!i::BlobLayoutValid(std::span<const S>{}, 8U, 0U));
-  constexpr std::array<S, 1U> shared{
+  constexpr std::array<S, 1U> kShared{
       {{.key = 1U, .copy_a = 0U, .copy_b = 128U, .copy_bytes = 128U}}};
-  KB_CHECK(i::BlobLayoutValid(shared, 8U, 128U));
-  KB_CHECK(!i::BlobLayoutValid(shared, 8U, 256U)); // both copies in one 256-byte unit
+  KB_CHECK(i::BlobLayoutValid(kShared, 8U, 128U));
+  KB_CHECK(!i::BlobLayoutValid(kShared, 8U, 256U)); // both copies in one 256-byte unit
 }
 
 KB_TEST("blob: the fake erases whole units; a layout with both copies in one unit is refused") {
@@ -288,17 +288,17 @@ KB_TEST("blob: the fake erases whole units; a layout with both copies in one uni
   KB_CHECK_EQ(m.Erase(4U, 8U), Status::InvalidArgument);    // not whole program units
   // Both copies of key 7 (128 bytes each) in one 256-byte erase unit: the store refuses the layout
   // and touches nothing, where erasing one copy would have wiped the other.
-  constexpr std::array<i::BlobSlot, 1U> one_unit{
+  constexpr std::array<i::BlobSlot, 1U> kOneUnit{
       {{.key = 7U, .copy_a = 0U, .copy_b = 128U, .copy_bytes = 128U}}};
   M shared{};
-  i::TwoCopyBlobStore<M> store{shared, one_unit};
+  i::TwoCopyBlobStore<M> store{shared, kOneUnit};
   h::FakeWriteGate gate{};
   KB_CHECK(!store.Ready());
   KB_CHECK_EQ(store.Write(7U, bytes, i::WriteGateRef{gate}), Status::NotReady);
   KB_CHECK_EQ(shared.Erases() + shared.Programs(), 0U);
   // The same copies on a medium that erases 128 bytes are fine.
   h::FakeBlobMedium<1024U, 8U, 128U> fine{};
-  i::TwoCopyBlobStore<h::FakeBlobMedium<1024U, 8U, 128U>> ok{fine, one_unit};
+  i::TwoCopyBlobStore<h::FakeBlobMedium<1024U, 8U, 128U>> ok{fine, kOneUnit};
   KB_CHECK(ok.Ready());
 }
 
@@ -346,9 +346,9 @@ KB_TEST("blob: a medium whose blank byte is 0x00 works the same") {
 
 KB_TEST("blob: a store with a bad layout answers NotReady and has no capacity") {
   Medium<8U> m{};
-  constexpr std::array<i::BlobSlot, 1U> bad{
+  constexpr std::array<i::BlobSlot, 1U> kBad{
       {{.key = 1U, .copy_a = 0U, .copy_b = 8U, .copy_bytes = 64U}}};
-  i::TwoCopyBlobStore<Medium<8U>> store{m, bad};
+  i::TwoCopyBlobStore<Medium<8U>> store{m, kBad};
   h::FakeWriteGate gate{};
   std::array<uint8_t, 4> out{};
   KB_CHECK(!store.Ready());
@@ -859,7 +859,7 @@ namespace {
 template <typename M, typename Act>
 bool EveryCut(const M& before, Act act, int old_value, int new_value, uint32_t& total,
               int old_alt = 1000) {
-  constexpr uint32_t pad = i::BlobHeaderRegion(M::kProgramUnit) - 20U;
+  constexpr uint32_t kPad = i::BlobHeaderRegion(M::kProgramUnit) - 20U;
   M full = before;
   bool ok = true;
   {
@@ -881,7 +881,7 @@ bool EveryCut(const M& before, Act act, int old_value, int new_value, uint32_t& 
     i::TwoCopyBlobStore<M> store{m, kTwoKeys};
     const int v = Value(store);
     const bool old = (v == old_value) || (v == old_alt);
-    if (n < (total - pad)) {
+    if (n < (total - kPad)) {
       ok = ok && old;
     } else if (n < total) {
       ok = ok && (old || (v == new_value));

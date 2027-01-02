@@ -24,8 +24,7 @@ template <std::size_t N>
 concept MonitorSize = requires { typename h::LivenessMonitor<N>; };
 
 struct NullSink {
-  // cppcheck-suppress functionStatic ; the FaultSink contract calls it on an object
-  [[nodiscard]] kb::Result<uint32_t> Append(const kb::utils::FaultRecord& /*r*/) noexcept {
+  [[nodiscard]] static kb::Result<uint32_t> Append(const kb::utils::FaultRecord& /*r*/) noexcept {
     return kb::Result<uint32_t>::Success(0U);
   }
 };

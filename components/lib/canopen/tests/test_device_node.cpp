@@ -22,7 +22,8 @@ using kb::Status;
 namespace {
 
 // Counts every call of the global allocation functions; the zero-heap test compares it before and
-// after.
+// after. A plain global, because the replaced operator new counts here.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 std::size_t g_allocations = 0U;
 
 } // namespace
@@ -61,7 +62,7 @@ struct Manufacturer {
   uint32_t writes{0U};
   c::DeviceNode* node{nullptr}; // when set, Write calls node->Step (a re-entrant call)
   Status reenter_result{Status::Ok};
-  c::OdAccess Read(uint32_t& out) noexcept {
+  c::OdAccess Read(uint32_t& out) const noexcept {
     if (read_result == c::OdAccess::Ok) {
       out = value;
     }
@@ -249,10 +250,10 @@ KB_TEST("device node: expedited upload of 0x1000 and the 0x1018 identity") {
     uint8_t sub;
     uint32_t expected;
   };
-  const std::array<Case, 4U> cases{{{0x1000U, 0U, kDeviceType},
-                                    {0x1018U, 1U, kVendor},
-                                    {0x1018U, 2U, kProduct},
-                                    {0x1018U, 3U, kRevision}}};
+  const std::array<Case, 4U> cases{{{.index = 0x1000U, .sub = 0U, .expected = kDeviceType},
+                                    {.index = 0x1018U, .sub = 1U, .expected = kVendor},
+                                    {.index = 0x1018U, .sub = 2U, .expected = kProduct},
+                                    {.index = 0x1018U, .sub = 3U, .expected = kRevision}}};
   for (const Case& each : cases) {
     rig.Upload(each.index, each.sub);
     KB_REQUIRE(rig.Pump(1000U) == Status::Ok);
@@ -743,10 +744,11 @@ KB_TEST(
     uint32_t power_on; // as the node answers it after a start
     uint32_t written;
   };
-  constexpr std::array<Object, 4U> kObjects{{{0x1005U, 0U, 0x80U, 0x100U},
-                                             {0x1006U, 0U, 0U, 10000U},
-                                             {0x1014U, 0U, 0x80U + kNode, 0x80000085U},
-                                             {0x1016U, 1U, 0U, 0x000A0064U}}};
+  constexpr std::array<Object, 4U> kObjects{
+      {{.index = 0x1005U, .sub = 0U, .power_on = 0x80U, .written = 0x100U},
+       {.index = 0x1006U, .sub = 0U, .power_on = 0U, .written = 10000U},
+       {.index = 0x1014U, .sub = 0U, .power_on = 0x80U + kNode, .written = 0x80000085U},
+       {.index = 0x1016U, .sub = 1U, .power_on = 0U, .written = 0x000A0064U}}};
   const auto write_all = [&kObjects](Rig<>& rig) {
     for (const Object& object : kObjects) {
       rig.Download(object.index, object.sub, object.written);

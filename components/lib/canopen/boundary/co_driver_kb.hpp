@@ -16,14 +16,15 @@
 #include "kb/interfaces/can_controller.hpp"
 #include "kb/interfaces/refs.hpp"
 
-struct CO_CANmodule; // CO_driver_target.h
+// NOLINTNEXTLINE(readability-identifier-naming): the stack's tag, from CO_driver_target.h
+struct CO_CANmodule;
 
 namespace kb::canopen::boundary {
 
 /** @brief What the stack's CAN module (CANptr) refers to: the controller and the counters of the
  * glue. */
 struct CanPort {
-  std::optional<kb::iface::CanControllerRef> can{}; ///< The controller; empty with no node started.
+  std::optional<kb::iface::CanControllerRef> can; ///< The controller; empty with no node started.
   uint32_t tx_refused{0U};       ///< Sends the controller refused (each stays queued in the stack).
   uint32_t owner_violations{0U}; ///< Stack calls outside the owner scope (debug builds).
   bool owner_active{false};      ///< True inside the node's Start and Step.

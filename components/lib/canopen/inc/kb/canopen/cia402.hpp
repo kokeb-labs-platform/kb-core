@@ -148,20 +148,20 @@ struct OptionRow {
 // out until a drive needs them: a write of one is refused (OutOfRange), never silently mapped to
 // another stop.
 inline constexpr std::array<OptionRow, 14U> kOptionRows{{
-    {OptionObject::QuickStop, 0, StopKind::Coast},
-    {OptionObject::QuickStop, 1, StopKind::SlowRamp},
-    {OptionObject::QuickStop, 2, StopKind::QuickRamp},
-    {OptionObject::QuickStop, 5, StopKind::SlowRamp},
-    {OptionObject::QuickStop, 6, StopKind::QuickRamp},
-    {OptionObject::Shutdown, 0, StopKind::Coast},
-    {OptionObject::Shutdown, 1, StopKind::SlowRamp},
-    {OptionObject::DisableOperation, 0, StopKind::Coast},
-    {OptionObject::DisableOperation, 1, StopKind::SlowRamp},
-    {OptionObject::Halt, 1, StopKind::SlowRamp},
-    {OptionObject::Halt, 2, StopKind::QuickRamp},
-    {OptionObject::FaultReaction, 0, StopKind::Coast},
-    {OptionObject::FaultReaction, 1, StopKind::SlowRamp},
-    {OptionObject::FaultReaction, 2, StopKind::QuickRamp},
+    {.object = OptionObject::QuickStop, .code = 0, .kind = StopKind::Coast},
+    {.object = OptionObject::QuickStop, .code = 1, .kind = StopKind::SlowRamp},
+    {.object = OptionObject::QuickStop, .code = 2, .kind = StopKind::QuickRamp},
+    {.object = OptionObject::QuickStop, .code = 5, .kind = StopKind::SlowRamp},
+    {.object = OptionObject::QuickStop, .code = 6, .kind = StopKind::QuickRamp},
+    {.object = OptionObject::Shutdown, .code = 0, .kind = StopKind::Coast},
+    {.object = OptionObject::Shutdown, .code = 1, .kind = StopKind::SlowRamp},
+    {.object = OptionObject::DisableOperation, .code = 0, .kind = StopKind::Coast},
+    {.object = OptionObject::DisableOperation, .code = 1, .kind = StopKind::SlowRamp},
+    {.object = OptionObject::Halt, .code = 1, .kind = StopKind::SlowRamp},
+    {.object = OptionObject::Halt, .code = 2, .kind = StopKind::QuickRamp},
+    {.object = OptionObject::FaultReaction, .code = 0, .kind = StopKind::Coast},
+    {.object = OptionObject::FaultReaction, .code = 1, .kind = StopKind::SlowRamp},
+    {.object = OptionObject::FaultReaction, .code = 2, .kind = StopKind::QuickRamp},
 }};
 
 } // namespace detail
@@ -239,7 +239,7 @@ namespace detail {
 
 /** @brief The set bit of a state; 0 for a value that is no State (so it is in no from-set). */
 [[nodiscard]] constexpr uint8_t Bit(State s) noexcept {
-  const unsigned n = static_cast<unsigned>(s);
+  const auto n = static_cast<unsigned>(s);
   return (n < kStateCount) ? static_cast<uint8_t>(1U << n) : static_cast<uint8_t>(0U);
 }
 
@@ -265,9 +265,12 @@ struct Transition {
 // reset from any state, because the node can restart anywhere: it disables the drive, so a reset
 // from OperationEnabled never leaves it driving. T13 is a fault from every state that is not
 // already in the fault reaction.
-inline constexpr uint8_t kBeforeFault = static_cast<uint8_t>(
-    kAllStates & static_cast<uint8_t>(~(Bit(State::FaultReactionActive) | Bit(State::Fault))));
+inline constexpr uint8_t kBeforeFault =
+    static_cast<uint8_t>(uint32_t{kAllStates} & ~(uint32_t{Bit(State::FaultReactionActive)} |
+                                                  uint32_t{Bit(State::Fault)}));
 
+// One row per transition, in the order of the struct: naming the fields would take six lines a row.
+// NOLINTBEGIN(modernize-use-designated-initializers)
 inline constexpr std::array<Transition, 21U> kTransitions{{
     {0U, kAllStates, Trigger::Reset, State::NotReadyToSwitchOn, Action::Disable, Guard::Always},
     {1U, Bit(State::NotReadyToSwitchOn), Trigger::InitDone, State::SwitchOnDisabled, Action::None,
@@ -311,6 +314,7 @@ inline constexpr std::array<Transition, 21U> kTransitions{{
     {16U, Bit(State::QuickStopActive), Trigger::EnableOperation, State::OperationEnabled,
      Action::Enable, Guard::QuickStopStays},
 }};
+// NOLINTEND(modernize-use-designated-initializers)
 
 } // namespace detail
 
@@ -372,14 +376,14 @@ struct StatePattern {
 };
 
 inline constexpr std::array<StatePattern, kStateCount> kStatePatterns{{
-    {State::NotReadyToSwitchOn, 0x004FU, 0x0000U},  // x0xx 0000
-    {State::SwitchOnDisabled, 0x004FU, 0x0040U},    // x1xx 0000
-    {State::ReadyToSwitchOn, 0x006FU, 0x0021U},     // x01x 0001
-    {State::SwitchedOn, 0x006FU, 0x0023U},          // x01x 0011
-    {State::OperationEnabled, 0x006FU, 0x0027U},    // x01x 0111
-    {State::QuickStopActive, 0x006FU, 0x0007U},     // x00x 0111
-    {State::FaultReactionActive, 0x004FU, 0x000FU}, // x0xx 1111
-    {State::Fault, 0x004FU, 0x0008U},               // x0xx 1000
+    {.state = State::NotReadyToSwitchOn, .mask = 0x004FU, .value = 0x0000U},  // x0xx 0000
+    {.state = State::SwitchOnDisabled, .mask = 0x004FU, .value = 0x0040U},    // x1xx 0000
+    {.state = State::ReadyToSwitchOn, .mask = 0x006FU, .value = 0x0021U},     // x01x 0001
+    {.state = State::SwitchedOn, .mask = 0x006FU, .value = 0x0023U},          // x01x 0011
+    {.state = State::OperationEnabled, .mask = 0x006FU, .value = 0x0027U},    // x01x 0111
+    {.state = State::QuickStopActive, .mask = 0x006FU, .value = 0x0007U},     // x00x 0111
+    {.state = State::FaultReactionActive, .mask = 0x004FU, .value = 0x000FU}, // x0xx 1111
+    {.state = State::Fault, .mask = 0x004FU, .value = 0x0008U},               // x0xx 1000
 }};
 
 } // namespace detail
@@ -448,7 +452,7 @@ enum class Mode : int8_t {
 /** @brief The bit of a mode in the supported-drive-modes object 0x6502 (bit n-1 for mode n), 0 for
  * no mode. */
 [[nodiscard]] constexpr uint32_t SupportedModesBit(Mode mode) noexcept {
-  const int8_t value = static_cast<int8_t>(mode);
+  const auto value = static_cast<int8_t>(mode);
   uint32_t bit = 0U;
   if (IsKnownMode(value) && (value != 0)) {
     bit = 1U << static_cast<unsigned>(value - 1);

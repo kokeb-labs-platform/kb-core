@@ -140,7 +140,7 @@ private:
   const OdBinding* od_;
   bool started_{false};
   bool application_reset_{false};
-  kb::Instant last_{};
+  kb::Instant last_;
   NodeStatus status_{};
 };
 

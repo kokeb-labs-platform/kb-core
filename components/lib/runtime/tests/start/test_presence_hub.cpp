@@ -23,7 +23,8 @@ using Status = rt::ContextStatus<Table>;
 using Domain = rt::DomainStatus<Table>;
 using Set = kb::PartSet<Part, kPartCount>;
 
-constexpr rt::FreshnessPolicy kPolicy{50000U, 200000U}; // late after 50 ms, silent after 200 ms
+constexpr rt::FreshnessPolicy kPolicy{
+    .stale_after_us = 50000U, .fail_after_us = 200000U}; // late after 50 ms, silent after 200 ms
 
 // The cells of the test, as an image of D0 sees them.
 struct Board {
@@ -31,7 +32,7 @@ struct Board {
   rt::SnapshotCell<Domain> peer{};
   Hub hub{Hub::ContextCells{nullptr, &owner, nullptr, nullptr}, Hub::DomainCells{nullptr, &peer},
           kPolicy};
-  Runner runner{};
+  Runner runner;
   FakeTargets targets{};
 
   // One owner step at `t` (the hub's view in, the status cell out) and one safety step.
@@ -127,7 +128,7 @@ KB_TEST("hub: the domain status copies every row, the first included; a zeroed r
   using Eight = std::array<uint8_t, 8U>;
   KB_CHECK(std::bit_cast<Eight>(rt::PartRow{}) == Eight{});
   // A zeroed SafeRound is a valid row: round 0, Working, nothing late, context 0 (ADR-0041).
-  const rt::SafeRound zero = std::bit_cast<rt::SafeRound>(Eight{});
+  const auto zero = std::bit_cast<rt::SafeRound>(Eight{});
   KB_CHECK_EQ(zero.covered, 0U);
   KB_CHECK(zero.state == rt::SafeState::Working);
   KB_CHECK_EQ(zero.overdue, 0U);
@@ -197,8 +198,8 @@ KB_TEST("review 2 M3: a requester in another domain sees its stop confirmed in t
   Board b{};
   KB_CHECK(b.hub.PeerSafeStatus(Dom::D1, 0U, 2U) == rt::SafeState::Working); // never heard
   Domain d{};
-  d.safe[0] = rt::SafeRound{2U, rt::SafeState::Safe, {}};
-  d.safe[1] = rt::SafeRound{0U, rt::SafeState::Safe, {}};
+  d.safe[0] = rt::SafeRound{.covered = 2U, .state = rt::SafeState::Safe, .overdue = {}};
+  d.safe[1] = rt::SafeRound{.covered = 0U, .state = rt::SafeState::Safe, .overdue = {}};
   b.peer.Publish(d);
   b.hub.Refresh(Ms(0U));
   KB_CHECK(b.hub.PeerSafeStatus(Dom::D1, 0U, 1U) == rt::SafeState::Safe);
@@ -206,6 +207,7 @@ KB_TEST("review 2 M3: a requester in another domain sees its stop confirmed in t
   KB_CHECK(b.hub.PeerSafeStatus(Dom::D1, 0U, 3U) == rt::SafeState::Working); // not covered yet
   KB_CHECK(b.hub.PeerSafeStatus(Dom::D1, 1U, 1U) == rt::SafeState::Working);
   KB_CHECK(b.hub.PeerSafeStatus(Dom::D1, 2U, 0U) == rt::SafeState::Working); // no such requester
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): outside the table
   KB_CHECK(b.hub.PeerSafeStatus(kb_test::Rt(static_cast<Dom>(2U)), 0U, 1U) ==
            rt::SafeState::Working); // no such domain
   d.safe[0].state = rt::SafeState::Unconfirmed;
@@ -226,6 +228,7 @@ KB_TEST("review 2 M3: a requester in another domain sees its stop confirmed in t
 KB_TEST("review 2 m6: a part value outside the table reads NotFitted, never another row") {
   Board b{};
   b.hub.Refresh(Ms(0U));
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): outside the table
   const kb::PresenceEntry<Part> e = b.hub.Entry(kb_test::Rt(static_cast<Part>(kPartCount)));
   KB_CHECK(e.presence == kb::Presence::NotFitted);
   KB_CHECK(e.cause == kb::Status::InvalidArgument);
@@ -282,10 +285,10 @@ struct Targets2 {
     flash_probes += (u == Unit::Flash) ? 1U : 0U;
     return rt::MakeProbeStep(rt::ProbeState::Ready);
   }
-  [[nodiscard]] kb::Presence Live(Unit /*u*/) const noexcept {
+  [[nodiscard]] static kb::Presence Live(Unit /*u*/) noexcept {
     return kb::Presence::Ok;
   }
-  [[nodiscard]] bool Fitted(Unit /*u*/) const noexcept {
+  [[nodiscard]] static bool Fitted(Unit /*u*/) noexcept {
     return true;
   }
 };
@@ -426,13 +429,13 @@ static_assert(rt::IsValid<Table4>());
 // Parts of Table3 that all start at once.
 struct Targets3 {
   void BeginProbe(Q /*p*/) noexcept {}
-  rt::ProbeStep Probe(Q /*p*/, kb::Instant /*now*/) noexcept {
+  static rt::ProbeStep Probe(Q /*p*/, kb::Instant /*now*/) noexcept {
     return rt::MakeProbeStep(rt::ProbeState::Ready);
   }
-  [[nodiscard]] kb::Presence Live(Q /*p*/) const noexcept {
+  [[nodiscard]] static kb::Presence Live(Q /*p*/) noexcept {
     return kb::Presence::Ok;
   }
-  [[nodiscard]] bool Fitted(Q /*p*/) const noexcept {
+  [[nodiscard]] static bool Fitted(Q /*p*/) noexcept {
     return true;
   }
 };
@@ -613,6 +616,7 @@ KB_TEST("G4: PeerSafeRow: own domain, a silent peer, no such domain, no such req
   KB_CHECK_EQ(peer.first_target, 5U);
   KB_CHECK_EQ(b.hub.PeerSafeRow(Dom::D1, 2U).first_context, kNoneByte); // no such requester
   KB_CHECK_EQ(b.hub.PeerSafeRow(Dom::D1, 2U).overdue, 0U);
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): outside the table
   KB_CHECK_EQ(b.hub.PeerSafeRow(kb_test::Rt(static_cast<Dom>(2U)), 1U).overdue,
               0U);                                         // no such domain
   KB_CHECK_EQ(b.hub.PeerSafeRow(Dom::D0, 0U).overdue, 1U); // its own: SafeRow()
@@ -841,9 +845,11 @@ KB_TEST("G9: a value outside the table reads Failed with no age") {
   b.owner.Publish(Status{});
   b.peer.Publish(Domain{});
   b.hub.Refresh(Ms(1U));
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): outside the table
   const rt::Freshness peer = b.hub.PeerFreshness(static_cast<Dom>(2U));
   KB_CHECK(peer.quality == kb::Quality::Failed);
   KB_CHECK_EQ(peer.age_us, rt::kNoAge);
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): outside the table
   const rt::Freshness ctx = b.hub.ContextFreshness(static_cast<Ctx>(4U));
   KB_CHECK(ctx.quality == kb::Quality::Failed);
   KB_CHECK_EQ(ctx.age_us, rt::kNoAge);

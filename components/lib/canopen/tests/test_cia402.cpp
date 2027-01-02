@@ -39,7 +39,7 @@ constexpr std::array<co::Trigger, 13U> kTriggers{co::Trigger::None,
                                                  co::Trigger::ReactionDone,
                                                  co::Trigger::StopDone};
 
-constexpr bool Bit(uint16_t word, unsigned n) {
+constexpr bool Bit(uint32_t word, unsigned n) {
   return ((word >> n) & 1U) != 0U;
 }
 
@@ -85,6 +85,8 @@ using T = co::Trigger;
 using A = co::Action;
 
 // Transitions 1 to 16 with one from-state; T0 and T13 (any state) are added by Expected().
+// One row per transition, in the order of the struct: naming the fields would take six lines a row.
+// NOLINTBEGIN(modernize-use-designated-initializers)
 constexpr std::array<Row, 19U> kRows{{
     {1U, S::NotReadyToSwitchOn, T::InitDone, S::SwitchOnDisabled, A::None, false, false},
     {2U, S::SwitchOnDisabled, T::Shutdown, S::ReadyToSwitchOn, A::None, false, false},
@@ -107,23 +109,26 @@ constexpr std::array<Row, 19U> kRows{{
     {15U, S::Fault, T::FaultReset, S::SwitchOnDisabled, A::None, false, false},
     {16U, S::QuickStopActive, T::EnableOperation, S::OperationEnabled, A::Enable, true, false},
 }};
+// NOLINTEND(modernize-use-designated-initializers)
 
 constexpr int16_t kStays = 5;  // 0x605A: slow-down ramp, stay in QuickStopActive
 constexpr int16_t kLeaves = 2; // 0x605A: quick-stop ramp, then SwitchOnDisabled
 
 co::Step Expected(co::State state, co::Trigger trigger, bool stays) {
   if (trigger == T::Reset) {
-    return co::Step{true, 0U, S::NotReadyToSwitchOn, A::Disable};
+    return co::Step{
+        .taken = true, .transition = 0U, .to = S::NotReadyToSwitchOn, .action = A::Disable};
   }
   if ((trigger == T::FaultDetected) && (state != S::FaultReactionActive) && (state != S::Fault)) {
-    return co::Step{true, 13U, S::FaultReactionActive, A::FaultReaction};
+    return co::Step{
+        .taken = true, .transition = 13U, .to = S::FaultReactionActive, .action = A::FaultReaction};
   }
   const auto* row = std::find_if(std::begin(kRows), std::end(kRows), [&](const Row& r) {
     return (r.from == state) && (r.trigger == trigger) && ((!r.needs_stay) || stays) &&
            ((!r.needs_leave) || (!stays));
   });
   if (row != std::end(kRows)) {
-    return co::Step{true, row->id, row->to, row->action};
+    return co::Step{.taken = true, .transition = row->id, .to = row->to, .action = row->action};
   }
   return co::Step{};
 }
@@ -177,7 +182,7 @@ KB_TEST("controlword: the standard words decode to their commands") {
 KB_TEST("controlword: every 16-bit word and previous bit 7 agree with the bit-by-bit reference") {
   for (const co::State s : kStates) {
     for (uint32_t cw = 0U; cw <= 0xFFFFU; ++cw) {
-      const uint16_t word = static_cast<uint16_t>(cw);
+      const auto word = static_cast<uint16_t>(cw);
       const co::Trigger low = co::DecodeControlword(s, word, 0U);
       const co::Trigger high = co::DecodeControlword(s, word, 0x0080U);
       if ((low != RefDecode(s, word, 0U)) || (high != RefDecode(s, word, 0x0080U))) {
@@ -263,8 +268,8 @@ KB_TEST("transitions: all of 0 to 16 are reachable, and the ladder up, down and 
       }
     }
   }
-  for (std::size_t i = 0U; i < seen.size(); ++i) {
-    KB_CHECK(seen[i]);
+  for (const bool row_seen : seen) {
+    KB_CHECK(row_seen);
   }
 
   // A master brings the drive up with 0x06, 0x07, 0x0F and takes it down with 0x07, 0x06, 0x00.
@@ -336,7 +341,8 @@ KB_TEST("a fault state takes no command except the reset edge, and a quick stop 
 
 KB_TEST("a value that is no state takes no transition and stays itself") {
   for (unsigned v = 8U; v < 256U; ++v) {
-    const co::State bad = static_cast<co::State>(v);
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): the value under test
+    const auto bad = static_cast<co::State>(v);
     for (const co::Trigger t : kTriggers) {
       const co::Step step = co::Next(bad, t, kLeaves);
       KB_CHECK(!step.taken);
@@ -357,14 +363,9 @@ KB_TEST("statusword: the state bits of every state, with and without each flag")
 
   for (const co::State s : kStates) {
     const uint16_t base = co::Statusword(s, {});
-    const co::StatusFlags only[] = {{true, false, false, false, false},
-                                    {false, true, false, false, false},
-                                    {false, false, true, false, false},
-                                    {false, false, false, true, false},
-                                    {false, false, false, false, true}};
-    const uint16_t bits[] = {0x0010U, 0x0080U, 0x0200U, 0x0400U, 0x0800U};
-    for (std::size_t i = 0U; i < 5U; ++i) {
-      KB_CHECK_EQ(co::Statusword(s, only[i]), static_cast<uint16_t>(base | bits[i]));
+    constexpr std::array<uint16_t, 5U> kBits{0x0010U, 0x0080U, 0x0200U, 0x0400U, 0x0800U};
+    for (unsigned i = 0U; i < kBits.size(); ++i) {
+      KB_CHECK_EQ(co::Statusword(s, FlagsOf(1U << i)), static_cast<uint16_t>(base | kBits[i]));
     }
     KB_CHECK_EQ(co::Statusword(s, FlagsOf(31U)), static_cast<uint16_t>(base | kAllFlags));
   }
@@ -373,6 +374,7 @@ KB_TEST("statusword: the state bits of every state, with and without each flag")
 KB_TEST(
     "statusword: a value that is no state reads as the not-ready bits, never an enabled drive") {
   for (unsigned v = 8U; v < 256U; ++v) {
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): the value under test
     KB_CHECK_EQ(co::Statusword(static_cast<co::State>(v), {}), 0U);
   }
 }
@@ -407,35 +409,35 @@ KB_TEST("statusword: a master reads back the state from every flag combination, 
 
 KB_TEST("option codes: each supported code gives its stop, each other code is refused") {
   struct Want {
-    co::OptionObject object;
     int16_t code;
+    co::OptionObject object;
     co::StopKind kind;
   };
-  const Want supported[] = {
-      {co::OptionObject::QuickStop, 0, co::StopKind::Coast},
-      {co::OptionObject::QuickStop, 1, co::StopKind::SlowRamp},
-      {co::OptionObject::QuickStop, 2, co::StopKind::QuickRamp},
-      {co::OptionObject::QuickStop, 5, co::StopKind::SlowRamp},
-      {co::OptionObject::QuickStop, 6, co::StopKind::QuickRamp},
-      {co::OptionObject::Shutdown, 0, co::StopKind::Coast},
-      {co::OptionObject::Shutdown, 1, co::StopKind::SlowRamp},
-      {co::OptionObject::DisableOperation, 0, co::StopKind::Coast},
-      {co::OptionObject::DisableOperation, 1, co::StopKind::SlowRamp},
-      {co::OptionObject::Halt, 1, co::StopKind::SlowRamp},
-      {co::OptionObject::Halt, 2, co::StopKind::QuickRamp},
-      {co::OptionObject::FaultReaction, 0, co::StopKind::Coast},
-      {co::OptionObject::FaultReaction, 1, co::StopKind::SlowRamp},
-      {co::OptionObject::FaultReaction, 2, co::StopKind::QuickRamp},
-  };
-  const co::OptionObject objects[] = {co::OptionObject::QuickStop, co::OptionObject::Shutdown,
-                                      co::OptionObject::DisableOperation, co::OptionObject::Halt,
-                                      co::OptionObject::FaultReaction};
+  constexpr std::array<Want, 14U> kSupported{{
+      {.code = 0, .object = co::OptionObject::QuickStop, .kind = co::StopKind::Coast},
+      {.code = 1, .object = co::OptionObject::QuickStop, .kind = co::StopKind::SlowRamp},
+      {.code = 2, .object = co::OptionObject::QuickStop, .kind = co::StopKind::QuickRamp},
+      {.code = 5, .object = co::OptionObject::QuickStop, .kind = co::StopKind::SlowRamp},
+      {.code = 6, .object = co::OptionObject::QuickStop, .kind = co::StopKind::QuickRamp},
+      {.code = 0, .object = co::OptionObject::Shutdown, .kind = co::StopKind::Coast},
+      {.code = 1, .object = co::OptionObject::Shutdown, .kind = co::StopKind::SlowRamp},
+      {.code = 0, .object = co::OptionObject::DisableOperation, .kind = co::StopKind::Coast},
+      {.code = 1, .object = co::OptionObject::DisableOperation, .kind = co::StopKind::SlowRamp},
+      {.code = 1, .object = co::OptionObject::Halt, .kind = co::StopKind::SlowRamp},
+      {.code = 2, .object = co::OptionObject::Halt, .kind = co::StopKind::QuickRamp},
+      {.code = 0, .object = co::OptionObject::FaultReaction, .kind = co::StopKind::Coast},
+      {.code = 1, .object = co::OptionObject::FaultReaction, .kind = co::StopKind::SlowRamp},
+      {.code = 2, .object = co::OptionObject::FaultReaction, .kind = co::StopKind::QuickRamp},
+  }};
+  constexpr std::array<co::OptionObject, 5U> kObjects{
+      co::OptionObject::QuickStop, co::OptionObject::Shutdown, co::OptionObject::DisableOperation,
+      co::OptionObject::Halt, co::OptionObject::FaultReaction};
   std::size_t accepted = 0U;
-  for (const co::OptionObject object : objects) {
+  for (const co::OptionObject object : kObjects) {
     for (int16_t code = -3; code <= 10; ++code) {
       const kb::Result<co::StopKind> r = co::StopKindFor(object, code);
       bool listed = false;
-      for (const Want& w : supported) {
+      for (const Want& w : kSupported) {
         if ((w.object == object) && (w.code == code)) {
           listed = true;
           KB_REQUIRE(r.IsOk());
@@ -450,7 +452,7 @@ KB_TEST("option codes: each supported code gives its stop, each other code is re
       }
     }
   }
-  KB_CHECK_EQ(accepted, std::size(supported));
+  KB_CHECK_EQ(accepted, kSupported.size());
   KB_CHECK(!co::StopKindFor(co::OptionObject::QuickStop, -32768).IsOk());
   KB_CHECK(!co::StopKindFor(co::OptionObject::QuickStop, 32767).IsOk());
 }
@@ -497,9 +499,11 @@ KB_TEST("modes: the supported-modes bitmap has one bit per mode, bit n-1 for mod
   KB_CHECK_EQ(co::SupportedModesBit(co::Mode::CyclicSyncPosition), 0x080U);
   KB_CHECK_EQ(co::SupportedModesBit(co::Mode::CyclicSyncVelocity), 0x100U);
   KB_CHECK_EQ(co::SupportedModesBit(co::Mode::CyclicSyncTorque), 0x200U);
+  // NOLINTBEGIN(clang-analyzer-optin.core.EnumCastOutOfRange): values that are no mode
   KB_CHECK_EQ(co::SupportedModesBit(static_cast<co::Mode>(5)), 0U);
   KB_CHECK_EQ(co::SupportedModesBit(static_cast<co::Mode>(11)), 0U);
   KB_CHECK_EQ(co::SupportedModesBit(static_cast<co::Mode>(-1)), 0U);
+  // NOLINTEND(clang-analyzer-optin.core.EnumCastOutOfRange)
 }
 
 KB_TEST("modes: 0 and 1 to 4 and 6 to 10 are known values, others are not") {

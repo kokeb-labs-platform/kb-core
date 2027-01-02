@@ -67,7 +67,8 @@ bool Take(Receiver& in, Setpoint& v, rt::CommandAck& ack) noexcept {
 
 // A cell that already holds a command (a sender that ran before).
 void Seed(Cell& cell, uint32_t seq, uint32_t epoch = kE1) noexcept {
-  cell.Publish(rt::Command<Setpoint>{seq, epoch, Setpoint{9.0F, 9U}});
+  cell.Publish(rt::Command<Setpoint>{
+      .seq = seq, .epoch = epoch, .payload = Setpoint{.amps = 9.0F, .mode = 9U}});
 }
 
 } // namespace
@@ -78,7 +79,7 @@ KB_TEST("command: Submit gives Pending with the sequence, the receiver takes it 
   Receiver in{cell};
   out.Attach(kE1, kNoAck);
   in.Attach();
-  const kb::Outcome o = out.Submit(Setpoint{1.5F, 2U});
+  const kb::Outcome o = out.Submit(Setpoint{.amps = 1.5F, .mode = 2U});
   KB_CHECK(o.Kind() == kb::OutcomeKind::Pending);
   KB_CHECK_EQ(o.Ticket(), 1U);
   Setpoint v{};
@@ -95,7 +96,7 @@ KB_TEST("command: Submit before Attach is refused and publishes nothing") {
   Cell cell{};
   Sender out{cell};
   Receiver in{cell};
-  const kb::Outcome o = out.Submit(Setpoint{1.0F, 1U});
+  const kb::Outcome o = out.Submit(Setpoint{.amps = 1.0F, .mode = 1U});
   KB_CHECK(o.Kind() == kb::OutcomeKind::Refused);
   KB_CHECK(o.Code() == Status::NotReady);
   Setpoint v{};
@@ -159,8 +160,8 @@ KB_TEST("command: latest wins; the superseded ticket reads Lost, the latest read
   Receiver in{cell};
   out.Attach(kE1, kNoAck);
   in.Attach();
-  const uint32_t first = out.Submit(Setpoint{1.0F, 1U}).Ticket();
-  const uint32_t second = out.Submit(Setpoint{2.0F, 2U}).Ticket();
+  const uint32_t first = out.Submit(Setpoint{.amps = 1.0F, .mode = 1U}).Ticket();
+  const uint32_t second = out.Submit(Setpoint{.amps = 2.0F, .mode = 2U}).Ticket();
   KB_CHECK_EQ(first, 1U);
   KB_CHECK_EQ(second, 2U);
   Setpoint v{};
@@ -186,7 +187,7 @@ KB_TEST("command: the sequence wraps through 0 and never sends 0") {
   KB_CHECK_EQ(out.Submit(Setpoint{0.0F, 2U}).Ticket(), 0xFFFFFFFFU);
   KB_CHECK(Take(in, v, ack));
   KB_CHECK_EQ(ack.applied_seq, 0xFFFFFFFFU);
-  const uint32_t wrapped = out.Submit(Setpoint{0.0F, 3U}).Ticket();
+  const uint32_t wrapped = out.Submit(Setpoint{.amps = 0.0F, .mode = 3U}).Ticket();
   KB_CHECK_EQ(wrapped, 1U); // not 0
   KB_CHECK(Take(in, v, ack));
   KB_CHECK_EQ(ack.applied_seq, 1U);
@@ -234,7 +235,7 @@ KB_TEST("command: a restarted sender at a lower sequence, old ack present: each 
   restarted.Attach(kE2, kNoAck);
   rt::CommandAck ack = old_ack;
   for (uint32_t k = 1U; k <= 5U; ++k) {
-    const uint32_t ticket = restarted.Submit(Setpoint{0.0F, 100U + k}).Ticket();
+    const uint32_t ticket = restarted.Submit(Setpoint{.amps = 0.0F, .mode = 100U + k}).Ticket();
     KB_CHECK_EQ(ticket, k);
     // Before the receiver applies it: the old ack must not read Done or Lost.
     KB_CHECK(restarted.Poll(ticket, ack).state == CompletionState::Pending);
@@ -311,7 +312,7 @@ KB_TEST("command: a restarted receiver skips the waiting command; its sender sta
   Receiver in{cell};
   out.Attach(kE1, kNoAck);
   in.Attach();
-  const uint32_t ticket = out.Submit(Setpoint{0.0F, 1U}).Ticket();
+  const uint32_t ticket = out.Submit(Setpoint{.amps = 0.0F, .mode = 1U}).Ticket();
   Receiver restarted{cell}; // the owner context restarted before it took the command
   restarted.Attach();
   Setpoint v{};
@@ -319,7 +320,7 @@ KB_TEST("command: a restarted receiver skips the waiting command; its sender sta
   KB_CHECK(!Take(restarted, v, ack));
   KB_CHECK(out.Poll(ticket, Ack(0U)).state == CompletionState::Pending);
   // A command sent after the restart is taken.
-  const uint32_t next = out.Submit(Setpoint{0.0F, 2U}).Ticket();
+  const uint32_t next = out.Submit(Setpoint{.amps = 0.0F, .mode = 2U}).Ticket();
   KB_CHECK(Take(restarted, v, ack));
   KB_CHECK_EQ(ack.applied_seq, next);
   KB_CHECK_EQ(v.mode, 2U);
@@ -370,7 +371,7 @@ KB_TEST("command: a torn read keeps the last command and takes the next clean on
   // The sender is in the middle of the next write: the sequence word is odd.
   rt::Store(cell.seq, rt::Load(cell.seq, std::memory_order_relaxed) + 1U,
             std::memory_order_relaxed);
-  v = Setpoint{3.0F, 3U};
+  v = Setpoint{.amps = 3.0F, .mode = 3U};
   ack = Ack(55U);
   KB_CHECK(!Take(in, v, ack));
   KB_CHECK_EQ(ack.applied_seq, 55U); // untouched
@@ -394,16 +395,16 @@ KB_TEST("command: a full round trip through an observation cell") {
   Receiver in{cell};
   out.Attach(kE1, kNoAck);
   in.Attach();
-  const uint32_t ticket = out.Submit(Setpoint{2.5F, 1U}).Ticket();
+  const uint32_t ticket = out.Submit(Setpoint{.amps = 2.5F, .mode = 1U}).Ticket();
   rt::SnapshotReader<Obs> view{obs_cell};
-  const rt::FreshnessPolicy policy{1000U, 2000U};
+  const rt::FreshnessPolicy policy{.stale_after_us = 1000U, .fail_after_us = 2000U};
   KB_CHECK(out.Poll(ticket, view.Read(kb::Instant{10U}, policy).value.ack).state ==
            CompletionState::Pending);
   Setpoint v{};
   rt::CommandAck ack{};
   KB_CHECK(Take(in, v, ack));
   ack.Complete(Status::Ok);
-  obs_cell.Publish(Obs{v.amps, ack});
+  obs_cell.Publish(Obs{.actual = v.amps, .ack = ack});
   const kb::Completion done = out.Poll(ticket, view.Read(kb::Instant{20U}, policy).value.ack);
   KB_CHECK(done.IsDoneOk());
 }
@@ -444,7 +445,7 @@ KB_TEST(
   KB_CHECK_EQ(restarted.Attach(kE1, ack), 2U);
   uint32_t applied = 0U;
   for (uint32_t k = 1U; k <= 5U; ++k) {
-    const uint32_t ticket = restarted.Submit(Setpoint{0.0F, 200U + k}).Ticket();
+    const uint32_t ticket = restarted.Submit(Setpoint{.amps = 0.0F, .mode = 200U + k}).Ticket();
     KB_CHECK(restarted.Poll(ticket, ack).state == CompletionState::Pending);
     KB_CHECK(in.Take(v, ack));
     ++applied;
@@ -474,12 +475,12 @@ KB_TEST("command: residual, cell and ack wiped and the epoch repeated: the first
   const rt::CommandAck wiped{};
   Sender reborn{cell};
   KB_CHECK_EQ(reborn.Attach(kE1, wiped), kE1);
-  const uint32_t ticket = reborn.Submit(Setpoint{0.0F, 99U}).Ticket();
+  const uint32_t ticket = reborn.Submit(Setpoint{.amps = 0.0F, .mode = 99U}).Ticket();
   KB_CHECK_EQ(ticket, 1U);
   KB_CHECK(!Take(in, v, ack)); // the same (sequence, epoch) as the last one taken
   KB_CHECK(reborn.Poll(ticket, wiped).state == CompletionState::Pending); // never Done or Lost
   // The next command differs in sequence and is heard.
-  const uint32_t next = reborn.Submit(Setpoint{0.0F, 100U}).Ticket();
+  const uint32_t next = reborn.Submit(Setpoint{.amps = 0.0F, .mode = 100U}).Ticket();
   KB_CHECK(Take(in, v, ack));
   KB_CHECK_EQ(v.mode, 100U);
   KB_CHECK_EQ(ack.applied_seq, next);
@@ -491,7 +492,7 @@ KB_TEST("command: an ack published before the command is applied reads Pending, 
   Receiver in{cell};
   out.Attach(kE1, kNoAck);
   in.Attach();
-  const uint32_t ticket = out.Submit(Setpoint{0.0F, 1U}).Ticket();
+  const uint32_t ticket = out.Submit(Setpoint{.amps = 0.0F, .mode = 1U}).Ticket();
   Setpoint v{};
   rt::CommandAck ack{};
   KB_CHECK(in.Take(v, ack));

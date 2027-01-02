@@ -95,7 +95,7 @@ static_assert(kSpinDepthBytes <= kSpinBytes, "the spin depth must fit kSpinBytes
 [[nodiscard]] inline uint32_t SpinDepthRead(const SpinStorage& storage) noexcept {
   uint32_t open = 0U;
   for (std::size_t i = 0U; i < kSpinDepthBytes; ++i) {
-    const uint32_t byte = std::to_integer<uint32_t>(storage.bytes[i]);
+    const auto byte = std::to_integer<uint32_t>(storage.bytes[i]);
     open |= byte << (8U * static_cast<uint32_t>(i));
   }
   return open;

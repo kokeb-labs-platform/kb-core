@@ -48,7 +48,7 @@ struct ReaderResult {
 };
 
 // A policy under which a reading never ages out during the run.
-constexpr rt::FreshnessPolicy kNeverOld{~0ULL, ~0ULL};
+constexpr rt::FreshnessPolicy kNeverOld{.stale_after_us = ~0ULL, .fail_after_us = ~0ULL};
 
 ReaderResult Follow(const rt::SnapshotCell<Pattern>& cell, const std::atomic<bool>& done) noexcept {
   ReaderResult r{};

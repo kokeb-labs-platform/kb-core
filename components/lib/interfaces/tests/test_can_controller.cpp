@@ -167,6 +167,7 @@ KB_TEST("can: the check rejects a mode or policy that is not an enumerator") {
   KB_CHECK_EQ(can.Configure(c, kNodeFilters, i::CanRxSinkRef{sink}), Status::InvalidArgument);
   KB_CHECK_EQ(can.Start(), Status::NotReady);
   c.bus_off = i::CanBusOffPolicy::Automatic;
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): a value that is no mode
   c.mode = static_cast<i::CanMode>(9U);
   KB_CHECK_EQ(can.Configure(c, kNodeFilters, i::CanRxSinkRef{sink}), Status::InvalidArgument);
 }
