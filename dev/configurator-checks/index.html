@@ -958,6 +958,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#driver-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Driver states
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#codes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1405,6 +1416,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#driver-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Driver states
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#codes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1496,6 +1518,12 @@ site's default is <code>owner</code>, except <code>guarded</code> for I2C and AD
 <p>A selection belongs to a tested set when kb-core, the port and every driver are at that set's versions (a subset
 of the set is allowed) and the set has a passing configuration for the same MCU family, target and RTOS. A
 selection with a driver that did not resolve belongs to none.</p>
+<h2 id="driver-states">Driver states<a class="headerlink" href="#driver-states" title="Permanent link">&para;</a></h2>
+<p>The page shows what is known about each driver version with the selected kb-core
+(<a href="../adr/ADR-0045-driver-compatibility-after-release/">ADR-0045</a>), on its chip in the <em>Selected</em> tray, in the version list
+and in <em>Advanced</em>: <strong>shipped</strong>, <strong>verified since</strong>, <strong>untested</strong>, <strong>refused</strong> or <strong>no range declared</strong>. The rules are the
+shared resolver's (<a href="../design/assembler/#driver-compatibility">Driver compatibility</a>). A refused version blocks the
+downloads until another version is chosen or a reason is written in <em>Advanced</em>; the chip then says <em>refused, overridden</em>.</p>
 <h2 id="codes">Codes<a class="headerlink" href="#codes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1628,6 +1656,36 @@ selection with a driver that did not resolve belongs to none.</p>
 <td></td>
 </tr>
 <tr>
+<td><code>CFG-DRV-020</code></td>
+<td>error</td>
+<td>Refused: the selected kb-core does not support the version, or its test failed</td>
+<td><code>KB-RES-034</code></td>
+</tr>
+<tr>
+<td><code>CFG-DRV-021</code></td>
+<td>warning</td>
+<td>Untested: in the range of the selected kb-core, no passing record</td>
+<td><code>KB-RES-W05</code></td>
+</tr>
+<tr>
+<td><code>CFG-DRV-022</code></td>
+<td>warning</td>
+<td>Refused, and used because the selection gives a written reason</td>
+<td><code>KB-RES-W06</code></td>
+</tr>
+<tr>
+<td><code>CFG-DRV-023</code></td>
+<td>info</td>
+<td>Verified since the release: in the range, and a passing record exists</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CFG-DRV-024</code></td>
+<td>info</td>
+<td>The selected kb-core declares no range for the driver</td>
+<td></td>
+</tr>
+<tr>
 <td><code>CFG-HND-001</code></td>
 <td>error</td>
 <td>The selected kb-core release has a handler binding for the driver</td>
@@ -1745,6 +1803,12 @@ selection with a driver that did not resolve belongs to none.</p>
 <td><code>CFG-SET-002</code></td>
 <td>info</td>
 <td>The selection belongs to the named tested set</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CFG-SET-003</code></td>
+<td>info</td>
+<td>No tested set, but every driver is the version the kb-core release shipped with</td>
 <td></td>
 </tr>
 <tr>

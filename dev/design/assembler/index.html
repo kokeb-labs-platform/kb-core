@@ -1410,6 +1410,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#driver-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Driver compatibility
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#versions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1846,6 +1857,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#driver-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Driver compatibility
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#versions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2039,6 +2061,9 @@ specification and has its own vectors in <code>tests/resolver/vectors/upgrade/</
   file's <code>bindings</code> map.</li>
 <li>Optional on a kb-core version: <code>pins</code>, the driver pins of that version's own <code>drivers.lock.yml</code> (driver name to
   version), read at its tag. The driver's <code>pinned</code> is the pin of the kb-core the catalogue was built from.</li>
+<li>Optional on a kb-core version: <code>ranges</code>, the driver versions each handler supports (<code>handler-ranges.yml</code> at its tag),
+  and <code>compat</code>, the last compatibility record of each tested driver version (<code>result</code>, <code>run</code>, <code>sha256</code>), read from
+  <code>catalog/compat/</code> of the checkout the catalogue is built from. See <a href="#driver-compatibility">Driver compatibility</a>.</li>
 <li>Optional on any version: <code>osv</code>, its known-vulnerability scan (<code>scanned_at</code>, <code>database</code>, <code>findings</code>); on a kb-core
   version: <code>bindings</code>, the drivers it has a handler binding for. The resolver reads neither; <code>kb sbom</code> and the site
   report the scans.</li>
@@ -2060,6 +2085,8 @@ specification and has its own vectors in <code>tests/resolver/vectors/upgrade/</
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nt">buses</span><span class="p">:</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nt">i2c0</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="nv">guarded</span><span class="p p-Indicator">,</span><span class="nt"> devices</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pcal9555</span><span class="p p-Indicator">]}</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nt">spi1</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="nv">owner</span><span class="p p-Indicator">,</span><span class="nt"> devices</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">tmc5160</span><span class="p p-Indicator">]}</span><span class="w">   </span><span class="c1"># kind from the name, or kind: spi</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nt">overrides</span><span class="p">:</span><span class="w">                        </span><span class="c1"># optional: use a version this kb-core refuses</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">driver</span><span class="p">:</span><span class="w"> </span><span class="nv">tmc5160</span><span class="p p-Indicator">,</span><span class="nt"> version</span><span class="p">:</span><span class="w"> </span><span class="nv">0.1.0-rc.2</span><span class="p p-Indicator">,</span><span class="nt"> reason</span><span class="p">:</span><span class="w"> </span><span class="s">"Why</span><span class="nv"> </span><span class="s">it</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">safe</span><span class="nv"> </span><span class="s">here,</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">one</span><span class="nv"> </span><span class="s">line."</span><span class="p p-Indicator">}</span>
 </span></code></pre></div>
 <h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <p>Resolution has two phases. <strong>Shape</strong> checks the image alone; if it finds anything, resolution stops with those
@@ -2116,6 +2143,11 @@ warnings are sorted by code, then subject.</p>
 <td><code>KB-RES-001</code>, the path</td>
 </tr>
 <tr>
+<td><code>overrides[i]</code></td>
+<td><code>{driver, version, reason}</code>, all three, one per driver; <code>reason</code> is one line of 1 to 300 characters, not blank</td>
+<td><code>KB-RES-001</code>, <code>overrides[i]</code> or the field's path</td>
+</tr>
+<tr>
 <td><code>language</code></td>
 <td><code>{standard, compilers?}</code>: 17, 20, 23 or 26; <code>compilers</code>: <code>gcc</code>, <code>clang</code>, <code>msvc</code>, <code>arm_gcc</code>, <code>esp_idf</code></td>
 <td><code>KB-RES-001</code>, <code>KB-RES-022</code></td>
@@ -2148,14 +2180,88 @@ warnings are sorted by code, then subject.</p>
    a <code>requires_owner</code> chip is not on a guarded bus (<code>KB-RES-018</code>); a known kind is one of the driver version's
    buses (<code>KB-RES-019</code>). A device on more than one bus is <code>KB-RES-017</code>, subject the device: one chip, one bus, one
    thread model.</li>
-<li><strong>Language</strong> (<a href="../../language-floor/">Language floor</a>), only when the image has a <code>language</code> block: kb-core's
+<li>
+<p><strong>Language</strong> (<a href="../../language-floor/">Language floor</a>), only when the image has a <code>language</code> block: kb-core's
    floor (<code>standard</code> above the image's is <code>KB-RES-024</code>, subject <code>kb-core</code>) and each driver version's floor (subject
    the driver name) are checked; a compiler the image names whose floor in the part is newer is <code>KB-RES-025</code>. Each
    such error carries <code>alternative</code>: the newest catalogued version (a release, else an rc; never dev) that fits, or
    <code>null</code>. A driver named <strong>without</strong> a version whose default does not fit takes that alternative instead and warns
    <code>KB-RES-W04</code> (with the same <code>alternative</code>); only when nothing fits is it an error. A part with no language block
-   is read as C++20 with the KB-CPP20 compiler floors. Compiler versions are quoted strings such as <code>"12.2"</code>.</li>
+   is read as C++20 with the KB-CPP20 compiler floors. Compiler versions are quoted strings such as <code>"12.2"</code>.</p>
+</li>
+<li>
+<p><strong>Driver compatibility</strong>, subject the driver name: the state of each driver version with the selected kb-core, below.</p>
+</li>
 </ol>
+<h3 id="driver-compatibility">Driver compatibility<a class="headerlink" href="#driver-compatibility" title="Permanent link">&para;</a></h3>
+<p><a href="../../adr/ADR-0045-driver-compatibility-after-release/">ADR-0045</a>: a kb-core release is a tested default. The first rule
+that applies gives the state (<code>state</code> in <code>tools/kb/compat.py</code>, <code>compatOf</code> in <code>configurator/resolver.mjs</code>):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>The driver version</th>
+<th>State in the lock</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>is the pin of that kb-core</td>
+<td><code>shipped</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>2</td>
+<td>has a last record that failed</td>
+<td><code>refused</code></td>
+<td><code>KB-RES-034</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>is not the pin, and that kb-core has no <code>ranges</code> (v0.1.0-rc.6 and older: the pin only)</td>
+<td><code>refused</code></td>
+<td><code>KB-RES-034</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>belongs to a driver for which that kb-core has no range (or, without <code>ranges</code>, no pin)</td>
+<td><code>undeclared</code></td>
+<td>accepted, as before ADR-0045; <code>kb resolve</code> prints a note</td>
+</tr>
+<tr>
+<td>5</td>
+<td>is outside the range</td>
+<td><code>refused</code></td>
+<td><code>KB-RES-034</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>is in the range, and its last record passed in a workflow run</td>
+<td><code>verified</code></td>
+<td>accepted; <code>kb resolve</code> prints a note</td>
+</tr>
+<tr>
+<td>7</td>
+<td>is in the range, without such a record (none, <code>incomplete</code>, or made by hand)</td>
+<td><code>untested</code></td>
+<td>accepted, <code>KB-RES-W05</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A range <code>&gt;=LOWER &lt;UPPER</code> leaves out the candidates of <code>UPPER</code>: <code>&lt;0.2.0</code> refuses 0.2.0-rc.1.</li>
+<li><strong>Override.</strong> <code>overrides</code> in the image names the driver, the exact version and a reason. The refused version is then
+  accepted with <code>KB-RES-W06</code>, and the lock keeps the state <code>refused</code> with the reason. An override of another version,
+  or of
+  a version that is not refused, does nothing and warns <code>KB-RES-W07</code>.</li>
+<li><strong>Lock.</strong> Each driver gets <code>compat</code>: <code>state</code>, <code>record</code> (the SHA-256 of the record that decided it, else <code>null</code>; of the
+  record's JSON with sorted keys and no spaces) and <code>override</code> when one was used.</li>
+<li>A kb-core entry without <code>pins</code> (an older catalogue) gives no state, and the lock has no <code>compat</code>.</li>
+<li>Records are per driver. Several verified drivers were not tested together.</li>
+<li>A schema-2 image takes only kb-core's own pins (<a href="../image-lock/">Image and lock</a>), so it has no states.</li>
+</ul>
 <h3 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h3>
 <p>Tags are <code>vX.Y.Z</code> or <code>vX.Y.Z-rc.N</code> only. Order: by <code>X</code>, <code>Y</code>, <code>Z</code>, then a release after every rc of the same
 <code>X.Y.Z</code>, rcs by <code>N</code>. In a driver's catalogue entry the version is the tag without <code>v</code> (<code>0.1.0-rc.1</code>); its
@@ -2232,11 +2338,14 @@ while planning; the result is the same rows, codes, new image, lock and report b
    the first that passes the gates is taken; each newer one that fails is recorded as <em>held back</em> with the code of
    its first failing gate. No candidate: the current version stays.</li>
 <li><strong>Driver gates</strong>, in this order, the resolver's own rules: MCU family (<code>KB-RES-013</code>), <code>kb_core_min</code> against the
-   new kb-core (<code>KB-RES-014</code>), a <code>requires_owner</code> chip on a guarded bus (<code>KB-RES-018</code>), the bus kind in use
+   new kb-core (<code>KB-RES-014</code>), a version the new kb-core refuses and the image does not override (<code>KB-RES-034</code>), a
+   <code>requires_owner</code> chip on a guarded bus (<code>KB-RES-018</code>), the bus kind in use
    (<code>KB-RES-019</code>), and, when the image has a <code>language</code> block, its standard and compilers (<code>KB-RES-024</code>,
    <code>KB-RES-025</code>; kb-core's candidates pass this gate too).</li>
 <li><strong>New image.</strong> The image with every version explicit (kb-core, an extracted port, each driver, drivers sorted by
-   name), everything else unchanged; it is resolved again and its lock and files are the plan's. Its warnings
+   name), everything else unchanged, except that an override no longer needed is removed. When the new kb-core refuses the
+   version a driver would stay at, the driver takes that kb-core's own pin, a release candidate or an older version
+   too; it is resolved again and its lock and files are the plan's. Its warnings
    (<code>KB-RES-W01</code>, <code>KB-RES-W03</code>) join the plan's.</li>
 <li><strong>Rows</strong>, one per component (kb-core, an extracted port, each driver): <code>from</code> and <code>to</code> with their kinds,
    <code>change</code> (<code>none</code>, <code>major</code>, <code>minor</code>, <code>patch</code>, <code>prerelease</code> when only the rc number or the kind changes, or
@@ -2381,6 +2490,10 @@ changes with their release pages, held-back versions, fixed and remaining vulner
 <td>Availability only: the driver needs another RTOS</td>
 </tr>
 <tr>
+<td><code>KB-RES-034</code></td>
+<td>The selected kb-core refuses the driver version: out of its range, or its test failed</td>
+</tr>
+<tr>
 <td><code>KB-RES-W01</code></td>
 <td>A release-candidate pin is selected</td>
 </tr>
@@ -2391,6 +2504,18 @@ changes with their release pages, held-back versions, fixed and remaining vulner
 <tr>
 <td><code>KB-RES-W04</code></td>
 <td>An older driver version is used: the default one needs a newer C++ standard or compiler</td>
+</tr>
+<tr>
+<td><code>KB-RES-W05</code></td>
+<td>The driver version is untested with the selected kb-core</td>
+</tr>
+<tr>
+<td><code>KB-RES-W06</code></td>
+<td>A refused driver version is used: the image overrides it</td>
+</tr>
+<tr>
+<td><code>KB-RES-W07</code></td>
+<td>An override without effect: another version is selected, or kb-core does not refuse it</td>
 </tr>
 </tbody>
 </table>

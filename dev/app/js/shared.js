@@ -24,9 +24,9 @@
     return v && v.language && typeof v.language === 'object' ? { language: v.language } : {};
   }
 
-  // The driver pins of one kb-core release when the catalogue records them (from_site does the same).
-  function pinsOf(r) {
-    return r.pins && typeof r.pins === 'object' ? { pins: { ...r.pins } } : {};
+  // What one kb-core release records about drivers (as from_site).
+  function driverFactsOf(r) {
+    return Object.fromEntries(['pins', 'ranges', 'compat'].filter((k) => r[k] && typeof r[k] === 'object').map((k) => [k, r[k]]));
   }
 
   // kb-core's catalogue: the subset of the site catalogue the shared rules (resolver and upgrade planner) read. The
@@ -40,7 +40,7 @@
         license: 'MIT',
         authors: ['The kb-core authors'],
         versions: site.kb_core.releases.map((r) => ({
-          version: r.version, tag: r.tag, commit: r.commit, kind: r.kind, osv: osvOf(r), ...langOf(r), ...pinsOf(r),
+          version: r.version, tag: r.tag, commit: r.commit, kind: r.kind, osv: osvOf(r), ...langOf(r), ...driverFactsOf(r),
         })),
       },
       parts: site.kb_core.parts.slice(),
@@ -85,6 +85,8 @@
     if (image.rtos) out.rtos = image.rtos;
     if (image.cxx) out.language = { standard: image.cxx };
     out.drivers = (image.drivers || []).map((d) => ({ name: d.name, version: d.version }));
+    const overrides = (image.drivers || []).filter((d) => d.override).map((d) => ({ driver: d.name, version: d.version, reason: d.override }));
+    if (overrides.length) out.overrides = overrides;
     const buses = {};
     for (const d of image.drivers || []) {
       if (!d.bus) continue;

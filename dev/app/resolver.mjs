@@ -6,7 +6,7 @@
 // Copyright (c) 2026 The kb-core authors
 
 const VERSION_RE = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.(0|[1-9][0-9]*))?$/;
-const IMAGE_KEYS = ["buses", "drivers", "image", "kb_core", "language", "mcu", "rtos", "schema"];
+const IMAGE_KEYS = ["buses", "drivers", "image", "kb_core", "language", "mcu", "overrides", "rtos", "schema"];
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const BUS_RE = /^[a-z][a-z0-9_]{0,31}$/;
 const BUS_KIND_RE = /^(i2c|spi|uart|can|adc|pio|gpio)[0-9]*$/;
@@ -22,6 +22,8 @@ export const DEFAULT_LANGUAGE = Object.freeze({
 });
 export const STANDARDS = [17, 20, 23, 26];
 const COMPILERS = ["arm_gcc", "clang", "esp_idf", "gcc", "msvc"];
+// An override's reason: one line of 1 to 300 printable characters, not only blanks.
+const REASON_RE = /^(?=.*[^ \u00a0])[^\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff]{1,300}$/u;
 const COMPILER_RE = /^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){0,2}$/;
 
 export const LOCK_FILE = "kb-image.lock.yml";
@@ -47,6 +49,34 @@ export function compareVersions(a, b) {
     if (ka[i] !== kb[i]) return ka[i] > kb[i] ? 1 : -1;
   }
   return 0;
+}
+
+/** True when `version` is in `range` (">=LOWER <UPPER"). A candidate of the upper end is outside: 0.2.0-rc.1 is
+ * already 0.2 (tools/kb/compat.py in_range). */
+function inRange(version, range) {
+  const [low, high] = range.slice(2).split(" <");
+  return compareVersions(version, low) >= 0 && compareVersions(version.split("-")[0], high) < 0;
+}
+
+/**
+ * {state, why, record} of a driver version with the kb-core catalogue entry `kb`, or null when nothing is known (no
+ * kb-core, or a catalogue without per-release pins). The same rules as state() in tools/kb/compat.py (ADR-0045):
+ * `why` is set for "refused" only; `record` is the SHA-256 of the record that decided the state, or null.
+ */
+export function compatOf(kb, name, version) {
+  if (kb === null || !isObj(kb.pins)) return null;
+  const found = (state, why = null, record = null) => ({ state, why, record });
+  const pin = has(kb.pins, name) ? kb.pins[name] : null;
+  const records = isObj(kb.compat) && has(kb.compat, name) ? kb.compat[name] : {};
+  const record = has(records, version) ? records[version] : null;
+  if (version === pin) return found("shipped");
+  if (record !== null && record.result === "fail") return found("refused", "its test with this kb-core failed", record.sha256);
+  if (!isObj(kb.ranges)) return pin === null ? found("undeclared") : found("refused", "this release supports only its own pin");
+  if (!has(kb.ranges, name)) return found("undeclared");
+  if (!inRange(version, kb.ranges[name])) return found("refused", `its handler supports ${kb.ranges[name]}`);
+  // A record made by hand names no run and is not evidence; an incomplete one is not a pass.
+  if (record !== null && record.result === "pass" && record.run !== null) return found("verified", null, record.sha256);
+  return found("untested");
 }
 
 // --- helpers ----------------------------------------------------------------------------------------------------
@@ -75,6 +105,60 @@ function unknownKeys(c, obj, allowed, prefix) {
   for (const key of sortedKeys(obj)) {
     if (!allowed.includes(key)) c.error("KB-RES-022", `${prefix}${key}`, `unknown field '${prefix}${key}'`);
   }
+}
+
+function checkOverridesShape(overrides, c) {
+  if (!Array.isArray(overrides)) {
+    c.error("KB-RES-001", "overrides", "overrides must be a list");
+    return;
+  }
+  const seen = new Set();
+  overrides.forEach((item, i) => {
+    const where = `overrides[${i}]`;
+    if (!isObj(item)) {
+      c.error("KB-RES-001", where, `${where} must be a mapping with driver, version and reason`);
+      return;
+    }
+    unknownKeys(c, item, ["driver", "reason", "version"], `${where}.`);
+    for (const key of ["driver", "version"]) {
+      if (!isStr(item[key])) c.error("KB-RES-001", `${where}.${key}`, `${where}.${key} must be a string`);
+    }
+    if (!(isStr(item.reason) && REASON_RE.test(item.reason))) {
+      c.error("KB-RES-001", `${where}.reason`, `${where}.reason must say why, in one line of at most 300 characters`);
+    }
+    if (isStr(item.driver)) {
+      if (seen.has(item.driver)) c.error("KB-RES-001", where, `${item.driver} has two overrides`);
+      seen.add(item.driver);
+    }
+  });
+}
+
+/** The reason the image gives for using this refused driver version, or null. An override names one version. */
+function overrideOf(image, name, version) {
+  for (const item of has(image, "overrides") ? image.overrides : []) {
+    if (item.driver === name && item.version === version) return item.reason;
+  }
+  return null;
+}
+
+/** The lock's `compat` of a selected driver version (ADR-0045), or null when nothing is known; reports the state. */
+function checkCompat(c, kb, image, name, version) {
+  const found = compatOf(kb, name, version);
+  if (found === null) return null;
+  const out = { state: found.state, record: found.record };
+  if (found.state === "untested") {
+    c.warn("KB-RES-W05", name, `${name} ${version} is in the range of kb-core ${kb.version} but has no passing test with it`);
+  }
+  if (found.state === "refused") {
+    const reason = overrideOf(image, name, version);
+    if (reason !== null) {
+      c.warn("KB-RES-W06", name, `kb-core ${kb.version} refuses ${name} ${version} (${found.why}); used anyway: ${reason}`);
+      return { ...out, override: reason };
+    }
+    const use = has(kb.pins, name) ? `use ${kb.pins[name]}, or ` : "";
+    c.error("KB-RES-034", name, `kb-core ${kb.version} refuses ${name} ${version}: ${found.why}; ${use}add an override with a written reason`);
+  }
+  return out;
 }
 
 function checkLanguageShape(lang, c) {
@@ -233,6 +317,7 @@ function checkShape(image, c) {
       });
     }
   }
+  if (has(image, "overrides")) checkOverridesShape(image.overrides, c);
   if (has(image, "buses")) {
     const buses = image.buses;
     if (!isObj(buses)) {
@@ -428,7 +513,14 @@ export function resolve(catalog, image) {
     if (kb !== null && kmin !== null && kmin !== undefined && compareVersions(kmin, kb.version) > 0) {
       c.error("KB-RES-014", name, `${name} ${ver.version} needs kb-core ${kmin} or newer, not ${kb.version}`);
     }
-    selected.set(name, [drv, ver]);
+    selected.set(name, [drv, ver, checkCompat(c, kb, image, name, ver.version)]);
+  }
+  for (const item of has(image, "overrides") ? image.overrides : []) {
+    const name = item.driver;
+    const known = selected.has(name) && selected.get(name)[1].version === item.version ? selected.get(name)[2] : null;
+    if (kb !== null && (known === null || known.state !== "refused")) {
+      c.warn("KB-RES-W07", name, `the override of ${name} ${item.version} has no effect: another version is selected, or kb-core ${kb.version} does not refuse it; remove it`);
+    }
   }
 
   // Buses and thread models (ADR-0009)
@@ -486,12 +578,13 @@ export function resolve(catalog, image) {
   const cmake = { KB_MCU: famReq.toUpperCase(), KB_RTOS: rtosName.toUpperCase(), KB_PARTS: parts.join(";") };
   const driversLock = [];
   for (const name of [...selected.keys()].sort(cmpStr)) {
-    const [drv, ver] = selected.get(name);
+    const [drv, ver, known] = selected.get(name);
     cmake[`KB_ENABLE_${name.toUpperCase()}`] = "ON";
     driversLock.push({
       name, version: ver.version, repo: drv.repo, folder: drv.folder, tag: ver.tag, commit: ver.commit,
       kind: ver.kind, license: has(ver, "license") ? ver.license : "NOASSERTION",
       authors: has(ver, "authors") ? [...ver.authors] : [],
+      ...(known === null ? {} : { compat: known }),
     });
   }
   const lock = {
@@ -791,12 +884,16 @@ export const HELD_TEXT = {
   "KB-RES-019": "does not support the bus kind in use",
   "KB-RES-024": "needs a newer C++ standard than the image's language block",
   "KB-RES-025": "needs a newer compiler than the image's language block",
+  "KB-RES-034": "refused by the selected kb-core",
 };
 
 const WARNING_TEXT = {
   "KB-RES-W01": "release candidate",
   "KB-RES-W03": "kb-core development revision",
   "KB-RES-W04": "older driver version for the language block",
+  "KB-RES-W05": "untested with this kb-core",
+  "KB-RES-W06": "refused by this kb-core, overridden",
+  "KB-RES-W07": "override without effect",
   "KB-UPG-W01": "breaking change",
   "KB-UPG-W02": "newer version held back",
   "KB-UPG-W03": "known vulnerabilities remain",
@@ -1062,6 +1159,10 @@ export function plan(catalog, image, options = {}) {
       busesOf.get(dev).push(bus);
     }
   }
+  const refused = (name, version) => {
+    const found = compatOf(kbNew, name, version);
+    return found !== null && found.state === "refused";
+  };
   const chosen = new Map();
   for (const d of cur.drivers) {
     const name = d.name;
@@ -1070,12 +1171,19 @@ export function plan(catalog, image, options = {}) {
       if (!v.mcus.includes("any") && !v.mcus.includes(fam)) return "KB-RES-013";
       const kmin = v.kb_core_min;
       if (kbNew !== null && kmin !== null && kmin !== undefined && compareVersions(kmin, kbNew.version) > 0) return "KB-RES-014";
+      if (refused(name, v.version) && overrideOf(current, name, v.version) === null) return "KB-RES-034";
       for (const bus of busesOf.get(name) || []) if (v.requires_owner && bus.model === "guarded") return "KB-RES-018";
       for (const bus of busesOf.get(name) || []) if (bus.kind !== null && !v.bus.includes(bus.kind)) return "KB-RES-019";
       return langGate(v);
     };
     const [dCur, dRelock] = currentOf(name, d);
-    const [nv, held] = pick(entry.versions, dCur, allowRc, target(name), gate, name, c);
+    const [picked, held] = pick(entry.versions, dCur, allowRc, target(name), gate, name, c);
+    let nv = picked;
+    if (nv !== null && gate(nv) === "KB-RES-034") {
+      // Only the current version can fail here: the new kb-core refuses it, so take the one it shipped with.
+      const pin = has(kbNew.pins, name) ? findVersion(entry.versions, kbNew.pins[name]) : null;
+      if (pin !== null && gate(pin) === null) nv = pin;
+    }
     if (nv !== null) {
       chosen.set(name, nv.version);
       rows.push(upgradeRow(name, "driver", d.repo, entry.versions, dCur, nv, held, dRelock));
@@ -1087,6 +1195,10 @@ export function plan(catalog, image, options = {}) {
   newImage.kb_core = { version: kbNew.version };
   if (portNew !== null) newImage.mcu.port = { version: portNew.version };
   if (has(newImage, "drivers")) newImage.drivers = [...chosen.keys()].sort(cmpStr).map((n) => ({ name: n, version: chosen.get(n) }));
+  if (has(newImage, "overrides")) { // only those still needed
+    newImage.overrides = newImage.overrides.filter((o) => chosen.get(o.driver) === o.version && refused(o.driver, o.version));
+    if (!newImage.overrides.length) delete newImage.overrides;
+  }
   const after = resolve(catalog, newImage);
   if (!after.ok) { // every gate above mirrors a resolver rule, so this means the two drifted apart
     c.errors.push(...after.errors);
@@ -1137,6 +1249,10 @@ export function imageText(image) {
         lines.push(`  - ${flow(p)}`);
       }
     }
+  }
+  if (has(image, "overrides")) {
+    lines.push("overrides:");
+    for (const o of image.overrides) lines.push(`  - ${flow(["driver", "version", "reason"].map((k) => [k, q(o[k])]))}`);
   }
   if (has(image, "buses")) {
     const keys = sortedKeys(image.buses);

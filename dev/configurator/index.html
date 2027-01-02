@@ -1708,7 +1708,9 @@ every older link keeps its meaning:</p>
 <li><strong>Drivers, buses and thread models</strong>: each chosen driver's version, bus kind and bus, and one thread model per bus
   (<a href="../adr/ADR-0009-handler-thread-models/">ADR-0009</a>): an <strong>owner task</strong> that serves every device on it, or a
   <strong>guarded facade</strong> that locks around each call. A driver that must be serviced continuously (bno08x) makes its bus
-  an owner bus when you add it;</li>
+  an owner bus when you add it. Each driver shows its <a href="../configurator-checks/#driver-states">state</a> with the selected
+  kb-core; for a <em>refused</em> version a text field takes your reason to use it anyway. The reason goes into <code>kb-image.yml</code>
+  and the lock, never into the share link;</li>
 <li><strong>Inside and tested</strong>: the <em>Architecture</em> map, the <em>Evidence</em> of the kb-core release (also on
   <a href="../assurance/evidence/">Test evidence</a>) and <em>Versions</em>, read from the release's CI artifacts;</li>
 <li><strong>Preview files</strong>: every generated file, with <em>Copy</em> and <em>Download</em>. The zip stays the main output.</li>
@@ -1764,7 +1766,8 @@ checks, and a one-line summary in a live region says what changed.</p>
   have no evidence of their own yet, so the chips are kb-core's (<code>kb-evidence/1</code>) and each row says
   <em>kb-core evidence</em>. When the evidence data gains a per-driver block the row says <em>driver evidence</em>
   (<a href="../assurance/#per-driver-evidence-planned">the data shape</a>).</li>
-<li><strong>Blockers.</strong> Only the resolver's errors (an incompatible target, a bus clash, a missing version): at the top of the
+<li><strong>Blockers.</strong> Only the resolver's errors (an incompatible target, a bus clash, a missing or refused version): at the
+  top of the
   panel, each with <em>Go to cause</em> (it opens <em>Advanced</em> where needed and moves keyboard focus), and a <em>blocker</em> mark on
   the cause's chip in the <em>Selected</em> tray. Warnings and notes sit in a closed <em>Details</em> disclosure. While blockers
   remain the SBOM and the zip are not offered.</li>
@@ -1817,7 +1820,7 @@ not.</p>
 </tr>
 <tr>
 <td><code>evidence/status.md</code></td>
-<td>The tested version set or an <em>untested combination</em> warning, the known-vulnerability scan of each component (or <em>not scanned</em>), the compatibility rows and the findings</td>
+<td>The tested version set, or that the drivers are the ones the release shipped with, or an <em>untested combination</em> warning, the known-vulnerability scan of each component (or <em>not scanned</em>), the compatibility rows and the findings</td>
 </tr>
 <tr>
 <td>Starter project (<code>.zip</code>)</td>
@@ -1883,7 +1886,8 @@ change, the scan keeps listing the eight advisories and shows them as reviewed.<
 driver repositories: for every <code>vX.Y.Z</code> and <code>vX.Y.Z-rc.N</code> tag it reads <code>driver.yml</code>, the README's summary and
 <em>At a glance</em> table, <code>LICENSE</code>, <code>docs/hardware.yml</code> and the chip figures at that tag's commit, never from a working
 tree. The figures are drawn from the models at that tag in the brand of this site, so a rebuild needs <code>kokeb-docs</code>
-(<a href="../figures/">figures</a>). A tag whose commit differs between a local clone and GitHub stops the build. Known-vulnerability results
+(<a href="../figures/">figures</a>). A tag whose commit differs between a local clone and GitHub stops the build.
+Known-vulnerability results
 come from the scan in CI (osv-scanner); a component without a scan shows <em>not scanned</em>. Bus counts and free pins
 of targets and boards are approximate where the catalogue says so; check the board's schematic.</p>
 <h2 id="tags-and-availability">Tags and availability<a class="headerlink" href="#tags-and-availability" title="Permanent link">&para;</a></h2>

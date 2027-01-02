@@ -1940,7 +1940,10 @@ an invalid field is reported and left out; the command then exits 1.</p>
 </tbody>
 </table>
 <p>Warnings (<code>warning KB-RES-WNN ...</code>) go to standard error and do not change the exit code. Without <code>-o</code> the lock is
-written to standard output. Copy the files to the root of your project's git repository and run <code>sh kb-fetch.sh</code>:
+written to standard output. A driver version that is <em>verified since</em> the release, or whose range kb-core does not
+declare, gives a <code>note:</code> line; an untested one a warning; a refused one an error, unless the image
+<a href="../design/assembler/#driver-compatibility">overrides it</a> with a written reason. Copy the files to the root of your
+project's git repository and run <code>sh kb-fetch.sh</code>:
 it adds kb-core, the port and every driver as submodules under <code>external/</code> at their tags, checks each commit
 against the lock and refuses a moved tag. <code>sh kb-fetch.sh --verify</code> (in CI, for example) only checks that every
 submodule is still at its pinned commit. <code>kb_image.cmake</code> and the presets point each <code>KB_DRIVER_&lt;NAME&gt;_DIR</code> at

@@ -19,7 +19,7 @@
     'CFG-RTOS-001': 'KB-RES-008', 'CFG-RTOS-002': 'KB-RES-007', 'CFG-RTOS-003': 'KB-RES-006',
     'CFG-KB-001': 'KB-RES-001', 'CFG-KB-002': 'KB-RES-002', 'CFG-KB-003': 'KB-RES-W03', 'CFG-PORT-002': 'KB-RES-020', 'CFG-RC-001': 'KB-RES-W01',
     'CFG-DRV-001': 'KB-RES-009', 'CFG-DRV-002': 'KB-RES-010', 'CFG-DRV-003': 'KB-RES-011',
-    'CFG-DRV-010': 'KB-RES-013', 'CFG-DRV-011': 'KB-RES-014', 'CFG-BUS-001': 'KB-RES-019',
+    'CFG-DRV-010': 'KB-RES-013', 'CFG-DRV-011': 'KB-RES-014', 'CFG-DRV-020': 'KB-RES-034', 'CFG-DRV-021': 'KB-RES-W05', 'CFG-DRV-022': 'KB-RES-W06', 'CFG-BUS-001': 'KB-RES-019',
     'CFG-THR-001': 'KB-RES-015', 'CFG-THR-002': 'KB-RES-018',
   };
 
@@ -180,7 +180,7 @@
       } else if (kbRelease) {
         info('CFG-HND-002', `The handler binding of ${d.name} cannot be checked against a development revision of kb-core.`, d.name);
       }
-      chosen.push({ sel, d, v });
+      chosen.push({ sel, d, v, compat: KB.compat && KB.compat.check(kbRelease, sel, d.name, v.version, { err, warn, info }) });
     }
 
     // -- buses -------------------------------------------------------------------------------------------------
@@ -301,8 +301,10 @@
       chosen.every((c) => set.drivers[c.d.name] === c.v.version) &&
       (!portRelease || set.port[portName] === portRelease.version) &&
       set.configs.some((cfg) => cfg.mcu === mcu.family && cfg.target === mcu.target && cfg.rtos === image.rtos && cfg.result === 'pass'));
+    const shipped = KB.compat && !unresolved && KB.compat.shippedSet(kbRelease, chosen);
     if (tested.length) info('CFG-SET-002', `This combination is in tested set ${tested.map((s) => s.id).join(', ')}.`, 'tested');
-    else warn('CFG-SET-001', 'Untested combination: no tested version set holds exactly these versions on this MCU, target and RTOS.', 'tested');
+    else if (shipped) info('CFG-SET-003', shipped, 'tested');
+    else warn('CFG-SET-001', 'Untested combination: no tested version set holds exactly these versions on this MCU, target and RTOS. Drivers are verified singly, not together.', 'tested');
     const components = [];
     if (kbRelease) components.push({ name: 'kb-core', osv: kbRelease.osv });
     if (portRelease) components.push({ name: `port-${portName}`, osv: portRelease.osv });
@@ -344,6 +346,7 @@
         buses: resolvedBuses,
         pins: { min: minPins, optional, budget },
         tested_sets: tested.map((s) => s.id),
+        shipped_set: shipped,
       },
       context: { family, target, board, rtos, kbRelease, portRelease, portInTree, chosen, components, unscanned },
     };

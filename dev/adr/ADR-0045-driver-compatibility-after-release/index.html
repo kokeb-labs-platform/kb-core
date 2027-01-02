@@ -2798,6 +2798,15 @@ Differences from the plan above:</p>
 <li>rc.5 and rc.6 were released before the ranges, so by point 3 they support their pin only. Their records cannot change a
   state; the first release that can have a <em>verified since</em> driver is the next one.</li>
 </ul>
+<p><strong>Phase 2 as built</strong> (<a href="../../design/assembler/#driver-compatibility">Driver compatibility</a>). The ADR left open:</p>
+<ul>
+<li><strong>A driver without a range</strong>, in a release that has the ranges file (all but se05x today), resolves as before. It has a
+  fifth state, <em>no range declared</em>, in the lock (<code>undeclared</code>) and on the site, and does not count as tested.</li>
+<li><strong>rc.6 and older support their pins only, for every driver.</strong> Any other version is refused, unless the image
+  overrides it.</li>
+<li>A failing record refuses a version even when it was made by hand; only a pass needs a workflow run.</li>
+<li>An override does not name the kb-core version, so it also holds after a kb-core upgrade, with its warning.</li>
+</ul>
 <h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A driver fix can reach users of an existing kb-core release, with evidence and without a new release.</li>
