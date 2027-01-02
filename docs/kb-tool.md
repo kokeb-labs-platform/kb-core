@@ -47,7 +47,8 @@ python3 tools/kb/kb.py resolve kb-image.yml --catalog catalog.json -o out/
 Warnings (`warning KB-RES-WNN ...`) go to standard error and do not change the exit code. Without `-o` the lock is
 written to standard output. A driver version that is *verified since* the release, or whose range kb-core does not
 declare, gives a `note:` line; an untested one a warning; a refused one an error, unless the image
-[overrides it](design/assembler.md#driver-compatibility) with a written reason. Copy the files to the root of your project's git repository and run `sh kb-fetch.sh`:
+[overrides it](design/assembler.md#driver-compatibility) with a written reason. Copy the files to the root of your
+project's git repository and run `sh kb-fetch.sh`:
 it adds kb-core, the port and every driver as submodules under `external/` at their tags, checks each commit
 against the lock and refuses a moved tag. `sh kb-fetch.sh --verify` (in CI, for example) only checks that every
 submodule is still at its pinned commit. `kb_image.cmake` and the presets point each `KB_DRIVER_<NAME>_DIR` at

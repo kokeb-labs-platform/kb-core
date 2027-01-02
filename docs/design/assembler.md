@@ -147,7 +147,8 @@ that applies gives the state (`state` in `tools/kb/compat.py`, `compatOf` in `co
 
 - A range `>=LOWER <UPPER` leaves out the candidates of `UPPER`: `<0.2.0` refuses 0.2.0-rc.1.
 - **Override.** `overrides` in the image names the driver, the exact version and a reason. The refused version is then
-  accepted with `KB-RES-W06`, and the lock keeps the state `refused` with the reason. An override of another version, or of
+  accepted with `KB-RES-W06`, and the lock keeps the state `refused` with the reason. An override of another version,
+  or of
   a version that is not refused, does nothing and warns `KB-RES-W07`.
 - **Lock.** Each driver gets `compat`: `state`, `record` (the SHA-256 of the record that decided it, else `null`; of the
   record's JSON with sorted keys and no spaces) and `override` when one was used.
@@ -224,12 +225,14 @@ while planning; the result is the same rows, codes, new image, lock and report b
    the first that passes the gates is taken; each newer one that fails is recorded as *held back* with the code of
    its first failing gate. No candidate: the current version stays.
 5. **Driver gates**, in this order, the resolver's own rules: MCU family (`KB-RES-013`), `kb_core_min` against the
-   new kb-core (`KB-RES-014`), a version the new kb-core refuses and the image does not override (`KB-RES-034`), a `requires_owner` chip on a guarded bus (`KB-RES-018`), the bus kind in use
+   new kb-core (`KB-RES-014`), a version the new kb-core refuses and the image does not override (`KB-RES-034`), a
+   `requires_owner` chip on a guarded bus (`KB-RES-018`), the bus kind in use
    (`KB-RES-019`), and, when the image has a `language` block, its standard and compilers (`KB-RES-024`,
    `KB-RES-025`; kb-core's candidates pass this gate too).
 6. **New image.** The image with every version explicit (kb-core, an extracted port, each driver, drivers sorted by
    name), everything else unchanged, except that an override no longer needed is removed. When the new kb-core refuses the
-   version a driver would stay at, the driver takes that kb-core's own pin, a release candidate or an older version too; it is resolved again and its lock and files are the plan's. Its warnings
+   version a driver would stay at, the driver takes that kb-core's own pin, a release candidate or an older version
+   too; it is resolved again and its lock and files are the plan's. Its warnings
    (`KB-RES-W01`, `KB-RES-W03`) join the plan's.
 7. **Rows**, one per component (kb-core, an extracted port, each driver): `from` and `to` with their kinds,
    `change` (`none`, `major`, `minor`, `patch`, `prerelease` when only the rc number or the kind changes, or

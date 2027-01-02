@@ -3,7 +3,8 @@
 Tests a driver version with the handler of a kb-core that is already released, and checks the records of such tests
 ([ADR-0045](../../docs/adr/ADR-0045-driver-compatibility-after-release.md)). Today a person runs it, for
 se05x. `kb resolve` and the configurator read the ranges and the records from the catalogue
-([Driver compatibility](../../docs/design/assembler.md#driver-compatibility)): after a new record, rebuild the catalogue in
+([Driver compatibility](../../docs/design/assembler.md#driver-compatibility)): after a new record, rebuild the
+catalogue in
 the same pull request (`tools/prepush/prepush.py --fix`).
 
 ```text
