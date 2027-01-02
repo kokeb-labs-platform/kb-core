@@ -12,7 +12,7 @@
 
 namespace u = kb::utils;
 
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
 namespace {
 // The port's interrupt mask, as the masked body uses it.
 struct FakeMask {
