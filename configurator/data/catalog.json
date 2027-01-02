@@ -4356,6 +4356,20 @@
      "ws2812_rmt"
     ],
     "commit": "d97e47a6ec8aa6ca0d52cbff966d6d27f09389bb",
+    "compat": {
+     "se05x": {
+      "0.1.0-rc.2": {
+       "result": "incomplete",
+       "run": null,
+       "sha256": "36ceea2682afac816ea95dbd2dc46ba13f5e3d87e625a6c049fed856377e24f2"
+      },
+      "0.1.0-rc.3": {
+       "result": "incomplete",
+       "run": null,
+       "sha256": "addfce85cbed51f39298bb861fc2bd39c631d5b79ac938d1a11f97389334e220"
+      }
+     }
+    },
     "date": "2027-01-01T02:33:39Z",
     "kind": "rc",
     "language": {
@@ -4428,6 +4442,32 @@
      "ws2812_rmt"
     ],
     "commit": "e8dab90832e8f7c0480db519bd98f7642c1a1874",
+    "compat": {
+     "mcp9700": {
+      "0.1.0-rc.1": {
+       "result": "incomplete",
+       "run": null,
+       "sha256": "c0bfc23023f253193e0ba88f596e2d2d9860e90631818630f1d2ab475171fb4f"
+      },
+      "0.1.0-rc.3": {
+       "result": "fail",
+       "run": null,
+       "sha256": "8b27b06e9b2840d5c7043bb88f692f44b97257eaec45e0441629f54ae282f62a"
+      }
+     },
+     "se05x": {
+      "0.1.0-rc.2": {
+       "result": "incomplete",
+       "run": null,
+       "sha256": "36ceea2682afac816ea95dbd2dc46ba13f5e3d87e625a6c049fed856377e24f2"
+      },
+      "0.1.0-rc.3": {
+       "result": "incomplete",
+       "run": null,
+       "sha256": "addfce85cbed51f39298bb861fc2bd39c631d5b79ac938d1a11f97389334e220"
+      }
+     }
+    },
     "date": "2026-12-20T07:34:55Z",
     "kind": "rc",
     "language": {

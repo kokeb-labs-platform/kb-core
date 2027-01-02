@@ -10,6 +10,8 @@ vector and must agree with its expectation byte for byte.
 - `vectors/catalogs/*.json`: small catalogues with made-up commits, shaped like `kb catalog build` output;
   `upgrade.json` has several versions per part, release candidates, `kb_core_min` and bus gates and `osv` scans.
   `release-pins.json` has `pins` per kb-core version that differ from the catalogue-wide `pinned`.
+  `driver-compat.json` has one kb-core version with `ranges` and `compat` records and an older one without ranges
+  (ADR-0045): vectors 045 to 059 and upgrade 027 to 031 use it.
 - `vectors/upgrade/NNN-<case>.json`: the upgrade planner (`kb outdated`, `kb upgrade`, the site's upgrade view):
   `description`, `catalog`, `image`, an optional `lock`, `options` (`to`, `allow_rc`) and `expect`: `ok`, codes and
   subjects, `rows`, the new `image` and `lock`, and every emitted file. `tools/kb/tests/test_upgrade.py` and

@@ -1,0 +1,38 @@
+{
+  "catalog": "../catalogs/driver-compat.json",
+  "description": "A named target the kb-core refuses is an error.",
+  "expect": {
+    "errors": [
+      {
+        "code": "KB-RES-034",
+        "subject": "bmp581"
+      }
+    ],
+    "image": null,
+    "lock": null,
+    "ok": false,
+    "rows": [],
+    "warnings": []
+  },
+  "image": {
+    "drivers": [
+      {
+        "name": "bmp581",
+        "version": "0.2.0"
+      }
+    ],
+    "image": "compat",
+    "kb_core": {
+      "version": "0.5.0"
+    },
+    "mcu": {
+      "family": "host"
+    },
+    "schema": 1
+  },
+  "options": {
+    "to": {
+      "bmp581": "0.3.0"
+    }
+  }
+}

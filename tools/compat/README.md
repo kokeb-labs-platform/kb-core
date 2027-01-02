@@ -1,8 +1,10 @@
 # compat
 
 Tests a driver version with the handler of a kb-core that is already released, and checks the records of such tests
-([ADR-0045](../../docs/adr/ADR-0045-driver-compatibility-after-release.md)). This is phase 1: a person runs it, for
-se05x. `kb resolve` and the configurator do not read the ranges or the records yet.
+([ADR-0045](../../docs/adr/ADR-0045-driver-compatibility-after-release.md)). Today a person runs it, for
+se05x. `kb resolve` and the configurator read the ranges and the records from the catalogue
+([Driver compatibility](../../docs/design/assembler.md#driver-compatibility)): after a new record, rebuild the catalogue in
+the same pull request (`tools/prepush/prepush.py --fix`).
 
 ```text
 python3 tools/compat/compat.py test --kb-core v0.1.0-rc.6 --driver se05x --tag v0.1.0-rc.3           print the record
@@ -25,8 +27,8 @@ runs the code of the driver tag on your machine.
   replaces it.
 - **Result**: `fail` when a check failed, `incomplete` when none failed but one was not run, else `pass`. Only `pass` may
   ever mean *verified since*.
-- **`run` is `null` for a record made by hand.** Nothing signs such a record, so a later phase must not accept it as
-  evidence. It shows the path works.
+- **`run` is `null` for a record made by hand.** Nothing signs such a record, so a pass is not evidence and the
+  version stays *untested*. A fail still refuses the version.
 - **No record** is made when the driver's own CI gate did not pass on the commit, or when CMake cannot configure the
   build: that is usually the machine and not the driver. The command then exits with 2, and a person looks.
 - **The Cortex-M check** compiles the binding header for a Cortex-M4. It does not link or run anything.

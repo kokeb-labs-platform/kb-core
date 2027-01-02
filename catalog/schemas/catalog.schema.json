@@ -165,6 +165,35 @@
         }
       }
     },
+    "compatRecord": {
+      "type": "object",
+      "required": [
+        "result",
+        "run",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            "incomplete"
+          ]
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The workflow run that wrote it; null: made by hand, never evidence"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
     "kbVersion": {
       "type": "object",
       "required": [
@@ -207,6 +236,33 @@
             "$ref": "#/$defs/lowerName"
           },
           "description": "Drivers this kb-core version has a handler binding for (kb/handlers/bindings/<chip>.hpp); absent: not recorded"
+        },
+        "ranges": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/lowerName"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^>=[0-9]+\\.[0-9]+\\.[0-9]+(-rc\\.[0-9]+)? <[0-9]+\\.[0-9]+\\.[0-9]+$"
+          },
+          "description": "The driver versions each handler of this version supports (its handler-ranges.yml, ADR-0045), driver name to range. Absent: made before the ranges, so it supports its pins only."
+        },
+        "compat": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/lowerName"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/version"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/compatRecord"
+            }
+          },
+          "description": "The last compatibility record of each tested driver version (catalog/compat/, ADR-0045): driver name, driver version, record. Absent: none."
         },
         "pins": {
           "type": "object",

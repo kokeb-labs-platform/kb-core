@@ -9,7 +9,7 @@
 import copy
 import json
 
-from . import emit, resolver, semver
+from . import compat, emit, resolver, semver
 
 #: Upgrade codes with their one-line meaning (docs/design/assembler.md, "Upgrade codes").
 CODES = {
@@ -35,12 +35,16 @@ HELD_TEXT = {
     "KB-RES-019": "does not support the bus kind in use",
     "KB-RES-024": "needs a newer C++ standard than the image's language block",
     "KB-RES-025": "needs a newer compiler than the image's language block",
+    "KB-RES-034": "refused by the selected kb-core",
 }
 
 WARNING_TEXT = {
     "KB-RES-W01": "release candidate",
     "KB-RES-W03": "kb-core development revision",
     "KB-RES-W04": "older driver version for the language block",
+    "KB-RES-W05": "untested with this kb-core",
+    "KB-RES-W06": "refused by this kb-core, overridden",
+    "KB-RES-W07": "override without effect",
     "KB-UPG-W01": "breaking change",
     "KB-UPG-W02": "newer version held back",
     "KB-UPG-W03": "known vulnerabilities remain",
@@ -339,6 +343,10 @@ def plan(catalog, image, lock=None, to=None, allow_rc=False):
     for bus in cur["buses"]:
         for dev in bus["devices"]:
             buses_of.setdefault(dev, []).append(bus)
+
+    def refused(name, version):
+        return (compat.state(kb_new, name, version) or {}).get("state") == "refused"
+
     chosen = {}
     for d in cur["drivers"]:
         name = d["name"]
@@ -350,6 +358,8 @@ def plan(catalog, image, lock=None, to=None, allow_rc=False):
             kmin = v.get("kb_core_min")
             if kb_new is not None and kmin is not None and semver.compare(kmin, kb_new["version"]) > 0:
                 return "KB-RES-014"
+            if refused(name, v["version"]) and resolver.override_of(current, name, v["version"]) is None:
+                return "KB-RES-034"
             for bus in buses_of.get(name, []):
                 if v.get("requires_owner") and bus["model"] == "guarded":
                     return "KB-RES-018"
@@ -360,6 +370,10 @@ def plan(catalog, image, lock=None, to=None, allow_rc=False):
 
         d_cur, d_relock = current_of(name, d)
         new, held = _pick(entry["versions"], d_cur, allow_rc, to.get(name), gate, name, c)
+        if new is not None and gate(new) == "KB-RES-034":
+            # Only the current version can fail here: the new kb-core refuses it, so take the one it shipped with.
+            pin = _find(entry["versions"], kb_new["pins"].get(name))
+            new = pin if pin is not None and gate(pin) is None else new
         if new is not None:
             chosen[name] = new["version"]
             rows.append(_row(name, "driver", d["repo"], entry["versions"], d_cur, new, held, d_relock))
@@ -372,6 +386,11 @@ def plan(catalog, image, lock=None, to=None, allow_rc=False):
         new_image["mcu"]["port"] = {"version": port_new["version"]}
     if "drivers" in new_image:
         new_image["drivers"] = [{"name": n, "version": chosen[n]} for n in sorted(chosen)]
+    if "overrides" in new_image:  # only those still needed
+        kept = [o for o in new_image.pop("overrides")
+                if chosen.get(o["driver"]) == o["version"] and refused(o["driver"], o["version"])]
+        if kept:
+            new_image["overrides"] = kept
     after = resolver.resolve(catalog, new_image)
     if not after["ok"]:  # every gate above mirrors a resolver rule, so this means the two drifted apart
         c.errors.extend(after["errors"])
@@ -440,6 +459,10 @@ def image_text(image):
                 if "version" in d:
                     pairs.append(("version", _q(d["version"])))
                 lines.append(f"  - {_flow(pairs)}")
+    if "overrides" in image:
+        lines.append("overrides:")
+        for o in image["overrides"]:
+            lines.append(f"  - {_flow([(k, _q(o[k])) for k in ('driver', 'version', 'reason')])}")
     if "buses" in image:
         if not image["buses"]:
             lines.append("buses: {}")

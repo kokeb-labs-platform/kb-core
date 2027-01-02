@@ -41,6 +41,14 @@ A selection belongs to a tested set when kb-core, the port and every driver are 
 of the set is allowed) and the set has a passing configuration for the same MCU family, target and RTOS. A
 selection with a driver that did not resolve belongs to none.
 
+## Driver states
+
+The page shows what is known about each driver version with the selected kb-core
+([ADR-0045](adr/ADR-0045-driver-compatibility-after-release.md)), on its chip in the *Selected* tray, in the version list
+and in *Advanced*: **shipped**, **verified since**, **untested**, **refused** or **no range declared**. The rules are the
+shared resolver's ([Driver compatibility](design/assembler.md#driver-compatibility)). A refused version blocks the
+downloads until another version is chosen or a reason is written in *Advanced*; the chip then says *refused, overridden*.
+
 ## Codes
 
 | Code | Severity | Rule | Shared rule |
@@ -65,6 +73,11 @@ selection with a driver that did not resolve belongs to none.
 | `CFG-DRV-010` | error | The version's `mcus` is `any` or holds the family (the MCU gate) | `KB-RES-013` |
 | `CFG-DRV-011` | error | The version's `kb_core_min` is not newer than the selected kb-core | `KB-RES-014` |
 | `CFG-DRV-012` | info | `kb_core_min` is set but no kb-core is chosen | |
+| `CFG-DRV-020` | error | Refused: the selected kb-core does not support the version, or its test failed | `KB-RES-034` |
+| `CFG-DRV-021` | warning | Untested: in the range of the selected kb-core, no passing record | `KB-RES-W05` |
+| `CFG-DRV-022` | warning | Refused, and used because the selection gives a written reason | `KB-RES-W06` |
+| `CFG-DRV-023` | info | Verified since the release: in the range, and a passing record exists | |
+| `CFG-DRV-024` | info | The selected kb-core declares no range for the driver | |
 | `CFG-HND-001` | error | The selected kb-core release has a handler binding for the driver | |
 | `CFG-HND-002` | info | Against a development revision of kb-core, the binding cannot be checked | |
 | `CFG-BUS-001` | error | `via` is one of the version's bus values and a known bus kind | `KB-RES-019` |
@@ -85,6 +98,7 @@ selection with a driver that did not resolve belongs to none.
 | `CFG-GPIO-003` | info | The board's free GPIO is not known; the needed range is given | |
 | `CFG-SET-001` | warning | Untested combination: no tested version set holds the selection | |
 | `CFG-SET-002` | info | The selection belongs to the named tested set | |
+| `CFG-SET-003` | info | No tested set, but every driver is the version the kb-core release shipped with | |
 | `CFG-CVE-001` | error or warning | A known vulnerability in a selected version: error for high or critical, warning otherwise | |
 | `CFG-CVE-002` | info | A selected component has not been scanned for known vulnerabilities | |
 

@@ -51,7 +51,7 @@ sys.path.insert(0, str(HERE))
 from jsonschema_lite import validate  # noqa: E402
 
 sys.path.insert(0, str(CONF.parent / "tools"))
-from kb import language, repolayout  # noqa: E402
+from kb import compat, language, repolayout  # noqa: E402
 import tags as kb_tags  # noqa: E402
 
 sys.path.insert(0, str(CONF.parent / "tools" / "examples"))
@@ -502,6 +502,9 @@ def build_releases(repo: str, clone: Path | None, online: bool, extra: dict | No
             entry["bindings"] = kb_core_bindings(src)
             entry["language"] = kb_language(src.text("kb.yml"), f"{repo}@{tag}")
             entry["pins"] = release_pins(src.text(lock_path(CONF.parent)), f"{repo}@{tag}")
+            # The ranges are the release's own; its records grow after it, so they come from this checkout (ADR-0045).
+            ranges = src.text(f"{repolayout.path('drivers', str(CONF.parent))}/{compat.RANGES_FILE}")
+            entry.update(compat.catalogue_fields(ranges, compat.last_records(str(CONF.parent), tag[1:])))
         releases.append(entry)
     return releases, dates
 

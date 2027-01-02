@@ -31,6 +31,18 @@ def _report(entries, stream, label):
         print(f"{label} {e['code']} {e['subject']}: {e['message']}", file=stream)
 
 
+NOTES = {"verified": "verified since the release of kb-core {kb}: its handler's tests pass with this version",
+         "undeclared": "kb-core {kb} declares no range for this driver, so nothing is known about this version"}
+
+
+def _compat_notes(lock):
+    """The driver states that are neither an error nor a warning (ADR-0045)."""
+    for d in lock["drivers"]:
+        note = NOTES.get((d.get("compat") or {}).get("state"))
+        if note:
+            print(f"note: {d['name']} {d['version']}: {note.format(kb=lock['kb_core']['version'])}", file=sys.stderr)
+
+
 def cmd_catalog_build(args):
     kb_dir = args.kb_core_dir
     pinned = catalog.pins(kb_dir) if kb_dir else {}
@@ -95,6 +107,7 @@ def cmd_resolve(args):
     if not result["ok"]:
         print(f"kb: {args.image} does not resolve ({len(result['errors'])} error(s))", file=sys.stderr)
         return EXIT_RESOLVE
+    _compat_notes(result["lock"])
     files = emit.files(result["lock"], args.layout)
     if args.output_dir is None:
         sys.stdout.write(files[emit.LOCK_FILE])

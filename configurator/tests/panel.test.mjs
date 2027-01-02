@@ -16,14 +16,14 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 const newest = site.kb_core.releases.find((r) => r.kind !== 'dev') || site.kb_core.releases[0];
 
 function run(drivers, family = 'esp32', target = 'esp32s3', rtos = 'freertos') {
-  const hash = `#v=1&f=${family}&t=${target}&b=&r=${rtos}&k=${newest.version}&p=&n=t&d=${drivers.map((d) => `${d}~0.1.0-rc.1~${d === 'ws2812_rmt' ? 'pio' : 'i2c'}~${d === 'ws2812_rmt' ? 'pio0' : 'i2c0'}`).join(',')}&m=${drivers.map((d) => (d === 'ws2812_rmt' ? 'pio0~o' : 'i2c0~g')).join(',')}`;
+  const hash = `#v=1&f=${family}&t=${target}&b=&r=${rtos}&k=${newest.version}&p=&n=t&d=${drivers.map((d) => `${d}~${newest.pins[d]}~${d === 'ws2812_rmt' ? 'pio' : 'i2c'}~${d === 'ws2812_rmt' ? 'pio0' : 'i2c0'}`).join(',')}&m=${drivers.map((d) => (d === 'ws2812_rmt' ? 'pio0~o' : 'i2c0~g')).join(',')}`;
   const image = KB.state.decode(hash);
   const result = KB.shared.run(site, image);
   return { catalog: site, image, result, output: KB.generate.generate(site, image, result) };
 }
 const day = (s) => new Date(`${s}T12:00:00Z`);
 const fx = (checked, extra = []) => ({ schema: 'kb-vulns/1', checked_at: checked, stale_after_days: 10, components: [
-  { name: 'driver-bmp581', version: 'v0.1.0-rc.1', status: 'none known', count: 0, advisories: [] },
+  { name: 'driver-bmp581', version: `v${newest.pins.bmp581}`, status: 'none known', count: 0, advisories: [] },
   { name: 'esp-idf', version: 'v5.5.7', status: 'advisories found', count: 1,
     advisories: [{ id: 'GHSA-aaaa', severity: 'high', summary: 'x', url: 'https://osv.dev/vulnerability/GHSA-aaaa' },
       { id: 'GHSA-bad', severity: 'low', summary: 'y', url: 'javascript:alert(1)' }] }, ...extra] });

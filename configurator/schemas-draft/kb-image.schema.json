@@ -37,7 +37,8 @@
         "version": {"type": "string"},
         "via": {"type": "string", "description": "The driver bus value this image uses (one of the driver's bus list), e.g. i2c or modbus."},
         "bus": {"type": "string", "pattern": "^[a-z][a-z0-9]*?\\d+$", "description": "The bus instance, <instance kind><index>, e.g. i2c0, spi1, uart1, rmt0, adc0."},
-        "handler": {"type": "boolean", "default": true, "description": "Wrap the driver in kb-core's handler (KB_ENABLE_<NAME>)."}
+        "handler": {"type": "boolean", "default": true, "description": "Wrap the driver in kb-core's handler (KB_ENABLE_<NAME>)."},
+        "override": {"type": "string", "description": "The written reason to use this version although kb-core refuses it (ADR-0045); `overrides` in kb-image.yml."}
       }
     }},
     "buses": {"type": "object", "additionalProperties": {

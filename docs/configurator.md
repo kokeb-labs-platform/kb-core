@@ -80,7 +80,9 @@ One closed disclosure, *Advanced*, holds everything a first project does not nee
 - **Drivers, buses and thread models**: each chosen driver's version, bus kind and bus, and one thread model per bus
   ([ADR-0009](adr/ADR-0009-handler-thread-models.md)): an **owner task** that serves every device on it, or a
   **guarded facade** that locks around each call. A driver that must be serviced continuously (bno08x) makes its bus
-  an owner bus when you add it;
+  an owner bus when you add it. Each driver shows its [state](configurator-checks.md#driver-states) with the selected
+  kb-core; for a *refused* version a text field takes your reason to use it anyway. The reason goes into `kb-image.yml`
+  and the lock, never into the share link;
 - **Inside and tested**: the *Architecture* map, the *Evidence* of the kb-core release (also on
   [Test evidence](assurance/evidence.md)) and *Versions*, read from the release's CI artifacts;
 - **Preview files**: every generated file, with *Copy* and *Download*. The zip stays the main output.
@@ -139,7 +141,7 @@ checks, and a one-line summary in a live region says what changed.
   have no evidence of their own yet, so the chips are kb-core's (`kb-evidence/1`) and each row says
   *kb-core evidence*. When the evidence data gains a per-driver block the row says *driver evidence*
   ([the data shape](assurance/README.md#per-driver-evidence-planned)).
-- **Blockers.** Only the resolver's errors (an incompatible target, a bus clash, a missing version): at the top of the
+- **Blockers.** Only the resolver's errors (an incompatible target, a bus clash, a missing or refused version): at the top of the
   panel, each with *Go to cause* (it opens *Advanced* where needed and moves keyboard focus), and a *blocker* mark on
   the cause's chip in the *Selected* tray. Warnings and notes sit in a closed *Details* disclosure. While blockers
   remain the SBOM and the zip are not offered.
@@ -169,7 +171,7 @@ not.
 | `kb-fetch.sh` | Adds kb-core, the port and every driver to your repository as git submodules under `external/` at their tags, checks every commit, refuses a moved tag, records no branch, never recurses; `--verify` re-checks them in CI ([layout](design/assembler.md#layout)) |
 | `evidence/sbom.cdx.json`, `evidence/sbom.spdx.json` | CycloneDX 1.6 and SPDX 2.3 SBOMs of exactly the selection, identifiers derived from the lock, plus the SDK and RTOS as SOUP |
 | `evidence/licences.md` | Each component's SPDX licence and copyright holder |
-| `evidence/status.md` | The tested version set or an *untested combination* warning, the known-vulnerability scan of each component (or *not scanned*), the compatibility rows and the findings |
+| `evidence/status.md` | The tested version set, or that the drivers are the ones the release shipped with, or an *untested combination* warning, the known-vulnerability scan of each component (or *not scanned*), the compatibility rows and the findings |
 | Starter project (`.zip`) | All of the above plus an ESP-IDF or CMake project skeleton with a board layer |
 
 The lock, the presets, `kb_image.cmake` and `kb-fetch.sh` are written by the same resolver code as `kb resolve`, so

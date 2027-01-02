@@ -1,0 +1,35 @@
+{
+  "catalog": "catalogs/driver-compat.json",
+  "description": "Refused: a candidate of the range's upper end is out of range.",
+  "expect": {
+    "errors": [
+      {
+        "code": "KB-RES-034",
+        "subject": "bmp581"
+      }
+    ],
+    "ok": false,
+    "warnings": [
+      {
+        "code": "KB-RES-W01",
+        "subject": "bmp581"
+      }
+    ]
+  },
+  "image": {
+    "drivers": [
+      {
+        "name": "bmp581",
+        "version": "0.3.0-rc.1"
+      }
+    ],
+    "image": "compat",
+    "kb_core": {
+      "version": "0.5.0"
+    },
+    "mcu": {
+      "family": "host"
+    },
+    "schema": 1
+  }
+}

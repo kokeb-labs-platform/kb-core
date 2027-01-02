@@ -1,0 +1,30 @@
+{
+  "catalog": "catalogs/driver-compat.json",
+  "description": "A release made before the ranges supports its pin only, whatever a later record says.",
+  "expect": {
+    "errors": [
+      {
+        "code": "KB-RES-034",
+        "subject": "bmp581"
+      }
+    ],
+    "ok": false,
+    "warnings": []
+  },
+  "image": {
+    "drivers": [
+      {
+        "name": "bmp581",
+        "version": "0.2.1"
+      }
+    ],
+    "image": "compat",
+    "kb_core": {
+      "version": "0.4.0"
+    },
+    "mcu": {
+      "family": "host"
+    },
+    "schema": 1
+  }
+}

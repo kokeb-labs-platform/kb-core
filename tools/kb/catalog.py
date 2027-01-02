@@ -11,7 +11,7 @@ import os
 import re
 import subprocess
 
-from . import language, platforms, repolayout, semver, yamlio
+from . import compat, language, platforms, repolayout, semver, yamlio
 
 BUSES = ("adc", "can", "canopen", "gpio", "i2c", "modbus", "onewire", "pio", "spi", "uart")
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -206,15 +206,19 @@ def kb_language(text, where):
 
 def kb_core_versions(kb_dir, include_head):
     """kb-core's own release and rc tags, plus the working revision as kind dev when asked. Each carries the driver
-    pins of its own drivers.lock.yml (``pins``); a revision without that file has no ``pins``."""
-    lock = f"{repolayout.path('drivers', kb_dir)}/drivers.lock.yml"
+    pins of its own drivers.lock.yml (``pins``); a revision without that file has no ``pins``. Its ranges are read at
+    the tag too, its compatibility records from this checkout, because they grow after the release (ADR-0045)."""
+    drivers = repolayout.path("drivers", kb_dir)
+    lock = f"{drivers}/drivers.lock.yml"
+    ranges = f"{drivers}/{compat.RANGES_FILE}"
     versions = []
     for tag, commit in local_tags(kb_dir):
         text = _git(kb_dir, "show", f"{commit}:{lock}")
         versions.append({
             "version": tag[1:], "tag": tag, "commit": commit, "kind": semver.tag_kind(tag),
             "language": kb_language(_git(kb_dir, "show", f"{commit}:kb.yml"), f"{kb_dir}@{tag}:kb.yml"),
-            **({} if text is None else {"pins": lock_pins(yamlio.loads(text, f"{kb_dir}@{tag}:{lock}"))})})
+            **({} if text is None else {"pins": lock_pins(yamlio.loads(text, f"{kb_dir}@{tag}:{lock}"))}),
+            **_compat_fields(_git(kb_dir, "show", f"{commit}:{ranges}"), compat.last_records(kb_dir, tag[1:]), tag)})
     if include_head:
         text = open(os.path.join(kb_dir, "cmake", "kb_version.cmake"), encoding="utf-8").read()
         parts = [re.search(rf"set\(KB_VERSION_{k} (\d+)\)", text) for k in ("MAJOR", "MINOR", "PATCH")]
@@ -225,9 +229,19 @@ def kb_core_versions(kb_dir, include_head):
         if not any(v["version"] == version for v in versions):
             kb_yml = os.path.join(kb_dir, "kb.yml")
             text = open(kb_yml, encoding="utf-8").read() if os.path.isfile(kb_yml) else None
+            path = os.path.join(kb_dir, ranges)
+            ranges_text = open(path, encoding="utf-8").read() if os.path.isfile(path) else None
             versions.append({"version": version, "tag": None, "commit": commit, "kind": "dev",
-                             "language": kb_language(text, f"{kb_dir}/kb.yml"), "pins": pins(kb_dir)})
+                             "language": kb_language(text, f"{kb_dir}/kb.yml"), "pins": pins(kb_dir),
+                             **_compat_fields(ranges_text, {}, "HEAD")})
     return versions
+
+
+def _compat_fields(ranges_text, records, where):
+    try:
+        return compat.catalogue_fields(ranges_text, records)
+    except ValueError as exc:
+        raise CatalogError(f"{compat.RANGES_FILE} at {where}: {exc}") from None
 
 
 def lock_pins(doc):
@@ -313,7 +327,7 @@ def from_site(site):
         return {"language": entry["language"]} if isinstance(entry.get("language"), dict) else {}
 
     def pinned(entry):
-        return {"pins": dict(entry["pins"])} if isinstance(entry.get("pins"), dict) else {}
+        return {k: entry[k] for k in ("pins", "ranges", "compat") if isinstance(entry.get(k), dict)}
 
     def releases(items):
         return [{"version": r["version"], "tag": r["tag"], "commit": r["commit"], "kind": r["kind"], "osv": _osv(r),

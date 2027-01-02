@@ -174,8 +174,10 @@ const catalogData = JSON.parse(readFileSync(join(root, 'data', 'catalog.json'), 
 const kbNewest = catalogData.kb_core.releases[0];
 const driverCount = catalogData.drivers.length;  // the checks follow the catalogue, not a fixed number
 const kbWarning = kbNewest.kind === 'dev' ? 'CFG-KB-003' : 'CFG-RC-001';
+// A driver in a shared link, at the version that kb-core ships with: another version can be refused (ADR-0045).
+const pin = (name) => `${name}~${kbNewest.pins[name]}`;
 const example = `#v=1&f=esp32&t=esp32s3&b=esp32s3-devkitc&r=freertos&k=${kbNewest.version}&p=&n=weather-node`
-  + '&d=bmp581~0.1.0-rc.1~i2c~i2c0,bno08x~0.1.0-rc.1~spi~spi0,pf1550~0.1.0-rc.1~i2c~i2c0,ws2812_rmt~0.1.0-rc.1~pio~pio0'
+  + `&d=${pin('bmp581')}~i2c~i2c0,${pin('bno08x')}~spi~spi0,${pin('pf1550')}~i2c~i2c0,${pin('ws2812_rmt')}~pio~pio0`
   + '&m=i2c0~g,pio0~o,spi0~o';
 for (const pass of passes) {
 page = pass.url;
@@ -250,7 +252,8 @@ try {
   })`);
   check('shared link restores four drivers', state.selected === 4, state);
   check('resolves with no error', state.errors.length === 0, state.errors);
-  check('rc, development-revision and untested warnings shown', ['CFG-RC-001', kbWarning, 'CFG-SET-001'].every((c) => state.warnings.includes(c)), state.warnings);
+  check('rc and development-revision warnings shown', ['CFG-RC-001', kbWarning].every((c) => state.warnings.includes(c)), state.warnings);
+  check('every driver is shown as shipped', await evaluate(`[...document.querySelectorAll('#tray .tray-chip')].filter((e) => /shipped/.test(e.textContent)).length`) === 4);
   check('nine file tabs', state.tabs === 9, state.tabs);
   check('shared resolver loaded and agrees', await evaluate('!!KB.engine && KB.shared.run(KB_CATALOG, KB.state.decode(location.hash)).shared.ok'));
   check('lock is the shared resolver output', await evaluate(`(() => { const i = KB.state.decode(location.hash); const r = KB.shared.run(KB_CATALOG, i);
@@ -272,7 +275,7 @@ try {
   await shot('04-buses-fetch-dark');
 
   const conflict = `#v=1&f=esp32&t=esp32c3&b=esp32c3-devkitm&r=freertos&k=${kbNewest.version}&p=&n=conflict`
-    + '&d=bno08x~0.1.0-rc.1~i2c~i2c0,pca9685~0.1.0-rc.1~i2c~i2c1,ws2812_rmt~0.1.0-rc.1~pio~pio0,dynamixel~0.1.0-rc.1~uart~uart1,fdo2~0.1.0-rc.1~uart~uart1&m=i2c0~g,i2c1~g,pio0~o,uart1~o';
+    + `&d=${pin('bno08x')}~i2c~i2c0,${pin('pca9685')}~i2c~i2c1,${pin('ws2812_rmt')}~pio~pio0,${pin('dynamixel')}~uart~uart1,${pin('fdo2')}~uart~uart1&m=i2c0~g,i2c1~g,pio0~o,uart1~o`;
   await open(conflict);
   const errs = await evaluate(`[...document.querySelectorAll('.finding.error code')].map(e => e.textContent)`);
   check('conflicts explained', ['CFG-THR-002', 'CFG-BUS-003', 'CFG-BUS-004'].every((c) => errs.includes(c)), errs);
@@ -282,6 +285,21 @@ try {
   await shot('05-conflicts-light');
 
   // The supply-chain panel: blockers inline next to the cause, a bus clash, and the cause button moves focus there.
+  const unpinned = catalogData.drivers.flatMap((d) => d.versions.map((v) => [d.name, v]))
+    .find(([n, v]) => v.bus.includes('i2c') && !kbNewest.ranges && kbNewest.pins[n] && kbNewest.pins[n] !== v.version);
+  if (unpinned) {
+    const [name, v] = unpinned;
+    const back = await evaluate('location.hash');
+    await open(`#v=1&f=esp32&t=esp32s3&b=&r=freertos&k=${kbNewest.version}&p=&n=x&d=${name}~${v.version}~i2c~i2c0&m=i2c0~g`);
+    const seen = `({ chip: document.querySelector('#tray .tray-chip').textContent, zip: document.getElementById('zip').disabled,
+      errors: [...document.querySelectorAll('.finding.error code')].map((e) => e.textContent), hash: location.hash })`;
+    const before = await evaluate(seen);
+    await evaluate(`(() => { const i = document.getElementById('why-${name}'); i.value = 'Tested on our bench'; i.dispatchEvent(new Event('change')); })()`);
+    const after = await evaluate(seen);
+    check('a refused driver version blocks until a reason is written, and the reason stays out of the link', /refused/.test(before.chip) && before.zip
+      && before.errors.includes('CFG-DRV-020') && /refused, overridden/.test(after.chip) && !after.zip && !after.hash.includes('bench'), { before, after });
+    await open(back);
+  }
   const blk = await evaluate(`(() => ({ boxes: document.querySelectorAll('#supply .blockers .finding.error').length,
     marked: [...document.querySelectorAll('#tray .tray-chip .blocker')].length,
     sbom: document.getElementById('sbom-spdx').disabled, zip: document.getElementById('panel-zip').disabled,
@@ -445,7 +463,7 @@ try {
   await open('', {});
   const opened = await evaluate(`(async () => {
     const cat = KB.shared.kbCatalog(KB_CATALOG);
-    const ver = (n) => cat.drivers.find((d) => d.name === n).versions[0].version;
+    const ver = (n) => cat.kb_core.versions[0].pins[n];
     const img = { schema: 1, image: 'old-project', kb_core: { version: cat.kb_core.versions[0].version },
       mcu: { family: 'esp32', target: 'esp32s3' }, rtos: 'freertos',
       drivers: [{ name: 'bmp581', version: ver('bmp581') }, { name: 'bno08x', version: ver('bno08x') }],

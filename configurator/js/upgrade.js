@@ -140,6 +140,7 @@
     if (port && port.in_tree === false) image.port = port.version;
     for (const d of image.drivers) {
       if (!versions.has(d.name)) continue;
+      if (d.version !== versions.get(d.name)) delete d.override; // an override names one version
       d.version = versions.get(d.name);
       const drv = drivers.get(d.name);
       const v = drv && drv.versions.find((x) => x.version === d.version);

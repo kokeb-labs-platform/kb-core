@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from kb import catalog
+from kb import catalog, compat
 
 from . import common, gitfixture, minischema
 
@@ -171,6 +171,34 @@ class OfflineTest(unittest.TestCase):
         pins = {v["version"]: v.get("pins") for v in catalog.kb_core_versions(kb, include_head=False)}
         self.assertEqual(pins, {"0.1.0": None, "0.2.0-rc.1": {"chip": "0.1.0-rc.1"},
                                 "0.2.0-rc.2": {"chip": "0.1.0-rc.3"}})
+
+    def test_ranges_come_from_the_tag_and_records_from_the_checkout(self):
+        kb = os.path.join(self.root, "kb-core")
+        gitfixture.driver_repo(kb, "kb", [("v0.1.0", "0.1.0", "[i2c]")])
+        ranges = os.path.join(kb, "drivers", "handler-ranges.yml")
+        os.makedirs(os.path.dirname(ranges))
+        with open(ranges, "w", encoding="utf-8") as fh:
+            fh.write('# text\nranges:\n  chip: ">=0.1.0 <0.2.0"\n')
+        gitfixture.git(kb, "add", "-A")
+        gitfixture.git(kb, "commit", "-q", "-m", "ranges")
+        gitfixture.git(kb, "tag", "v0.2.0")
+        records = [{"driver": {"tag": "v0.1.1", "commit": "a" * 40}, "run": None, "result": r, "checks": {}} for r in ("fail", "pass")]
+        folder = os.path.join(kb, "catalog", "compat", "0.1.0")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "chip.json"), "w", encoding="utf-8") as fh:
+            json.dump({"driver": "chip", "records": records}, fh)
+        old, new = catalog.kb_core_versions(kb, include_head=False)
+        self.assertEqual(new["ranges"], {"chip": ">=0.1.0 <0.2.0"})
+        self.assertNotIn("compat", new)
+        self.assertNotIn("ranges", old)  # made before the ranges: its pins only
+        self.assertEqual(old["compat"], {"chip": {"0.1.1": {"result": "pass", "run": None,
+                                                            "sha256": compat.record_sha256(records[1])}}})
+        with open(ranges, "w", encoding="utf-8") as fh:
+            fh.write("ranges: {}\n")
+        gitfixture.git(kb, "commit", "-aqm", "bad")
+        gitfixture.git(kb, "tag", "v0.3.0")
+        with self.assertRaisesRegex(catalog.CatalogError, "v0.3.0"):
+            catalog.kb_core_versions(kb, include_head=False)
 
 
 class OnlineTest(unittest.TestCase):

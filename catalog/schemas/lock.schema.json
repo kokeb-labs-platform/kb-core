@@ -79,7 +79,22 @@
           "commit": {"$ref": "#/$defs/commit"},
           "kind": {"enum": ["release", "rc"]},
           "license": {"type": "string"},
-          "authors": {"type": "array", "items": {"type": "string"}}
+          "authors": {"type": "array", "items": {"type": "string"}},
+          "compat": {
+            "type": "object",
+            "description": "What was known about this version with kb_core when the image was resolved (ADR-0045). Absent: the catalogue had no per-release pins",
+            "required": ["state", "record"],
+            "additionalProperties": false,
+            "properties": {
+              "state": {"enum": ["shipped", "verified", "untested", "refused", "undeclared"]},
+              "record": {
+                "type": ["string", "null"],
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "SHA-256 of the compatibility record that decided the state"
+              },
+              "override": {"type": "string", "description": "The image's written reason for using a refused version"}
+            }
+          }
         }
       }
     },
