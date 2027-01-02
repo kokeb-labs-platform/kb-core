@@ -1589,7 +1589,7 @@
 <td>handlers</td>
 <td>Bindings over host ports and chip models; start-up plans stage by stage; both thread models; health transitions</td>
 <td>command sequences</td>
-<td>yes</td>
+<td>handler core yes, bindings no</td>
 <td>Integration matrix</td>
 </tr>
 <tr>
@@ -1601,9 +1601,9 @@
 </tr>
 <tr>
 <td>canopen</td>
-<td>The CiA 402 tables: every controlword, every (state, trigger, option) pair, the statusword of every state, option codes, modes</td>
-<td>-</td>
-<td>yes</td>
+<td>The CiA 402 tables: every controlword, every (state, trigger, option) pair, the statusword of every state, option codes, modes; the device node and the driver layer over the host controller</td>
+<td>any CAN traffic, timing and bus fault on the device node</td>
+<td>tables generated, device node from the catalogue</td>
 <td>-</td>
 </tr>
 <tr>
@@ -1617,9 +1617,10 @@
 </table>
 <h2 id="coverage-and-mutation">Coverage and mutation<a class="headerlink" href="#coverage-and-mutation" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Coverage:</strong> gcovr with GCC 14 measures the library code (<code>components/lib/&lt;part&gt;/inc</code>, the RTOS backends). The
-  enforced floors are 85 % of lines and 75 % of branches (level <code>high</code>) and 96 % of MC/DC (GCC
-  <code>-fcondition-coverage</code>; kb-core's own floor, just under the measured 96.1 %, so that it cannot regress. It is not
+<li><strong>Coverage:</strong> gcovr with GCC 14 measures the library code: <code>components/lib/&lt;part&gt;/inc</code> of every part, the RTOS
+  backends and the two CANopenNode glue files of <code>kb::canopen</code> (CANopenNode itself is third-party code and is not
+  counted). The enforced floors are 85 % of lines and 75 % of branches (level <code>high</code>) and 97 % of MC/DC (GCC
+  <code>-fcondition-coverage</code>; kb-core's own floor, just under the measured 97.2 %, so that it cannot regress. It is not
   100 % MC/DC). At the release candidate <code>v0.1.0-rc.5</code> lines were 100.0 % and branches
   95.6 %, so 100 % of branches is a goal that is not met. The measured values per part and the files below 100 % are
   on the <a href="../assurance/evidence/">test evidence</a> page, the one place for these numbers. Tests pass their inputs through
@@ -1632,7 +1633,10 @@
   mismatch.</li>
 <li><strong>Mutation:</strong> level <code>high</code>, enforced: every scored mutant is killed. A mutant that cannot change behaviour (an
   initial value every path overwrites, a comparison whose two forms agree at the only value where they differ, a
-  compile-time margin) is listed in <code>docs/assurance/equivalent-mutants.yml</code> with its reason; never deleted.
+  compile-time margin) is listed in <code>docs/assurance/equivalent-mutants.yml</code> with its reason; never deleted. The handler
+  core (<code>kb/handlers/common</code>) has generated mutants like the other parts. The handler bindings
+  (<code>kb/handlers/bindings</code>) have none: their tests are integration tests that need every driver's submodule, so they
+  rely on coverage and the integration matrix.
   The full set (12 shards; the mutant counts of each release are on the
   <a href="../assurance/evidence/">test evidence</a> page) runs on <code>main</code>, on <code>v*</code> tags and in the merge queue. A pull request
   mutates only the code it changes: the generated mutants on the lines the pull request adds or modifies, and the
@@ -1898,7 +1902,7 @@ success). None of these is a gate today.</p>
 </tr>
 <tr>
 <td>MC/DC above the floor</td>
-<td>96 % is enforced; the conditions above that floor are measured, not gated, and 100 % is not met</td>
+<td>97 % is enforced; the conditions above that floor are measured, not gated, and 100 % is not met. Most of the uncovered ones are in the CANopenNode glue (<a href="../parts/canopen/#soup-and-the-build">why</a>)</td>
 <td>Cover the uncovered conditions, then raise the floor</td>
 </tr>
 <tr>

@@ -1696,8 +1696,9 @@ becomes the SDO abort the master sees:</p>
 </tr>
 </tbody>
 </table>
-<p>The values of the binding are loaded when the node starts and stay in the dictionary until the node is stopped and
-started again with another binding; there is no store or restore of parameters yet.</p>
+<p>The values of the binding are loaded at every start and at every "reset communication". The other communication objects
+a master can write (0x1005, 0x1006, 0x1014, 0x1016) go back to their power-on values at the same moments, as CiA 301
+asks, so a master configures the node again after each boot-up message. There is no store or restore of parameters yet.</p>
 <h2 id="rules-and-limits">Rules and limits<a class="headerlink" href="#rules-and-limits" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>One owner context.</strong> Everything that touches the stack runs in the context that calls <code>Start</code> and <code>Step</code>. The
@@ -1723,14 +1724,25 @@ started again with another binding; there is no store or restore of parameters y
 </ul>
 <h2 id="soup-and-the-build">SOUP and the build<a class="headerlink" href="#soup-and-the-build" title="Permanent link">&para;</a></h2>
 <p>CANopenNode v4.1 is the pinned submodule <code>third_party/canopennode</code> (<a href="../../assurance/soup/">SOUP list</a>). It is built only
-when <code>KB_PARTS</code> includes <code>canopen</code> and the submodule is checked out, from an explicit file list, as the static library
+when <code>KB_PARTS</code> includes <code>canopen</code> and the submodule is checked out (<code>-DKB_CANOPEN_FETCH=ON</code> checks it out at configure
+time, for a CI job that cannot), from an explicit file list, as the static library
 <code>kb_canopen_stack</code>, with its own flags; kb-core's two glue files and the tests keep the strict flags. The stack is not
 edited, formatted or scanned. After the build, a gate lists the library's undefined symbols and fails on <code>malloc</code>,
 <code>calloc</code>, <code>realloc</code>, <code>free</code> or the C++ allocation functions.</p>
 <p>The device node tests run CANopenNode, so they run in the build container and on the CI runners (the variable
 <code>KOKEB_CI_CONTAINER=1</code> or <code>GITHUB_ACTIONS=true</code> turns them on; <code>-DKB_RUN_CANOPEN_NODE_TESTS=ON</code> forces them) and are
-only built on a development host. Compile-fail tests prove that a binding without <code>Write</code>, a temporary binding, a ring
-without <code>Pop</code> and a copy of the node do not compile.</p>
+only built on a development host. The same holds for the fuzz target <code>fuzz_canopen_node</code>
+(<code>components/lib/canopen/fuzz/</code>), which drives the node with any CAN traffic, timing and bus fault. Compile-fail tests
+prove that a binding without <code>Write</code>, a temporary binding, a ring without <code>Pop</code> and a copy of the node do not compile.</p>
+<p>The two glue files are below the other parts in branch and condition coverage. What is not covered is defensive:</p>
+<ul>
+<li>the null and range checks at the stack's C interface and in the 0x2000 callbacks, which the stack never violates;</li>
+<li>the failure paths of building the stack, which the fixed generated dictionary and static objects never take;</li>
+<li>the owner-context check that fails only when a caller breaks the lock rule.</li>
+</ul>
+<p>Reaching them needs a changed stack or a direct call that bypasses the node, so they stay, uncovered, as protection.
+In test builds UBSan's <code>pointer-overflow</code> check is off for <code>CANopen.c</code> alone: the stack steps a null pointer it never
+reads when the dictionary has one SDO server and no 0x1200.</p>
 
 
 
