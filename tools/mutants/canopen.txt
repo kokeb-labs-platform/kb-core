@@ -111,8 +111,8 @@ CO-26 | components/lib/canopen/inc/kb/canopen/cia402.hpp | quick stop code 2 use
 +     {.object = OptionObject::QuickStop, .code = 2, .kind = StopKind::SlowRamp},
 
 CO-27 | components/lib/canopen/boundary/co_driver_kb.cpp | a frame the controller has no slot for is dropped instead of kept queued for a later round
--       buffer->bufferFull = kYes;
-+       buffer->bufferFull = kNo;
+-       buffer->bufferFull = kbb::kYes;
++       buffer->bufferFull = kbb::kNo;
 
 CO-28 | components/lib/canopen/boundary/device_node.cpp | the node does not ask to be run again soon while a frame waits for a transmit slot
 -   if ((module.CANtxCount != 0U) && (due > kTxRetryUs)) {
@@ -154,10 +154,10 @@ CO-36 | components/lib/canopen/boundary/co_driver_kb.cpp | a receive object igno
 CO-37 | components/lib/canopen/boundary/co_driver_kb.cpp | re-initialising a waiting transmit object leaves it in the waiting count
 -     CANmodule->CANtxCount = static_cast<uint16_t>(CANmodule->CANtxCount - 1U);
 -   }
--   buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | ((rtr != kNo) ? 0x8000U : 0U);
+-   buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | ((rtr != kbb::kNo) ? 0x8000U : 0U);
 +     static_cast<void>(CANmodule->CANtxCount);
 +   }
-+   buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | ((rtr != kNo) ? 0x8000U : 0U);
++   buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | ((rtr != kbb::kNo) ? 0x8000U : 0U);
 
 CO-38 | components/lib/canopen/boundary/co_driver_kb.cpp | clearing pending SYNC PDOs reports late although no queued frame was dropped
 -   if (deleted) {

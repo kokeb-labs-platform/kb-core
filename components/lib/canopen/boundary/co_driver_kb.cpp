@@ -28,6 +28,11 @@
 namespace kb::canopen::boundary {
 namespace {
 
+// The stack's own boolean type (an integer): values cross into and out of it here, never by an
+// implicit conversion.
+constexpr bool_t kNo = 0U;
+constexpr bool_t kYes = 1U;
+
 constexpr uint16_t kIdMask = 0x07FFU;   // 11-bit identifier
 constexpr uint16_t kRtrIdent = 0x0800U; // remote-frame bit of a receive identifier and mask
 constexpr uint32_t kRtrTx = 0x8000U;    // remote-frame bit of a transmit identifier
@@ -121,11 +126,6 @@ void DeliverRx(const CO_CANmodule_t& module, const kb::iface::CanRxFrame& rx) no
 
 namespace kbb = kb::canopen::boundary;
 
-// The stack's own boolean type (an integer): values cross into and out of it here, never by an
-// implicit conversion.
-constexpr bool_t kNo = 0U;
-constexpr bool_t kYes = 1U;
-
 // The parameters keep the names of the stack's declarations (301/CO_driver.h).
 // NOLINTBEGIN(readability-identifier-naming)
 extern "C" {
@@ -142,7 +142,7 @@ void CO_CANsetConfigurationMode(void* CANptr) {
 }
 
 void CO_CANsetNormalMode(CO_CANmodule_t* CANmodule) {
-  CANmodule->CANnormal = kYes;
+  CANmodule->CANnormal = kbb::kYes;
 }
 
 CO_ReturnError_t CO_CANmodule_init(CO_CANmodule_t* CANmodule, void* CANptr, CO_CANrx_t* rxArray,
@@ -162,11 +162,11 @@ CO_ReturnError_t CO_CANmodule_init(CO_CANmodule_t* CANmodule, void* CANptr, CO_C
   CANmodule->txArray = txArray;
   CANmodule->txSize = txSize;
   CANmodule->CANerrorStatus = 0U;
-  CANmodule->CANnormal = kNo;
+  CANmodule->CANnormal = kbb::kNo;
   CANmodule->useCANrxFilters =
-      kNo; // the controller's filters are set by the node; objects are matched here
-  CANmodule->bufferInhibitFlag = kNo;
-  CANmodule->firstCANtxMessage = kYes;
+      kbb::kNo; // the controller's filters are set by the node; objects are matched here
+  CANmodule->bufferInhibitFlag = kbb::kNo;
+  CANmodule->firstCANtxMessage = kbb::kYes;
   CANmodule->CANtxCount = 0U;
   CANmodule->errOld = 0U;
   const kbb::CanPort& port = kbb::PortOf(CANmodule);
@@ -178,14 +178,14 @@ CO_ReturnError_t CO_CANmodule_init(CO_CANmodule_t* CANmodule, void* CANptr, CO_C
     rxArray[i].CANrx_callback = nullptr;
   }
   for (uint16_t i = 0U; i < txSize; ++i) {
-    txArray[i].bufferFull = kNo;
+    txArray[i].bufferFull = kbb::kNo;
   }
   return CO_ERROR_NO;
 }
 
 void CO_CANmodule_disable(CO_CANmodule_t* CANmodule) {
   if (CANmodule != nullptr) {
-    CANmodule->CANnormal = kNo; // the node leaves the bus (DeviceNode::Stop)
+    CANmodule->CANnormal = kbb::kNo; // the node leaves the bus (DeviceNode::Stop)
   }
 }
 
@@ -199,7 +199,7 @@ CO_ReturnError_t CO_CANrxBufferInit(CO_CANmodule_t* CANmodule, uint16_t index, u
   CO_CANrx_t& buffer = CANmodule->rxArray[index];
   buffer.object = object;
   buffer.CANrx_callback = CANrx_callback;
-  buffer.ident = static_cast<uint16_t>((ident & 0x07FFU) | ((rtr != kNo) ? 0x0800U : 0U));
+  buffer.ident = static_cast<uint16_t>((ident & 0x07FFU) | ((rtr != kbb::kNo) ? 0x0800U : 0U));
   buffer.mask = static_cast<uint16_t>((mask & 0x07FFU) | 0x0800U);
   return CO_ERROR_NO;
 }
@@ -210,14 +210,14 @@ CO_CANtx_t* CO_CANtxBufferInit(CO_CANmodule_t* CANmodule, uint16_t index, uint16
     return nullptr;
   }
   CO_CANtx_t& buffer = CANmodule->txArray[index];
-  if ((buffer.bufferFull != kNo) && (CANmodule->CANtxCount != 0U)) {
+  if ((buffer.bufferFull != kbb::kNo) && (CANmodule->CANtxCount != 0U)) {
     // Re-initialising a buffer whose frame still waits drops that frame: it no longer counts as
     // waiting.
     CANmodule->CANtxCount = static_cast<uint16_t>(CANmodule->CANtxCount - 1U);
   }
-  buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | ((rtr != kNo) ? 0x8000U : 0U);
+  buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | ((rtr != kbb::kNo) ? 0x8000U : 0U);
   buffer.DLC = noOfBytes;
-  buffer.bufferFull = kNo;
+  buffer.bufferFull = kbb::kNo;
   buffer.syncFlag = syncFlag;
   return &buffer;
 }
@@ -225,10 +225,10 @@ CO_CANtx_t* CO_CANtxBufferInit(CO_CANmodule_t* CANmodule, uint16_t index, uint16
 CO_ReturnError_t CO_CANsend(CO_CANmodule_t* CANmodule, CO_CANtx_t* buffer) {
   CO_ReturnError_t err = CO_ERROR_NO;
   kbb::CanPort& port = kbb::PortOf(CANmodule);
-  if (buffer->bufferFull != kNo) {
+  if (buffer->bufferFull != kbb::kNo) {
     // The stack wrote a new frame over one that never left: the old one is lost, the new one waits
     // in its place.
-    if (CANmodule->firstCANtxMessage == kNo) {
+    if (CANmodule->firstCANtxMessage == kbb::kNo) {
       CANmodule->CANerrorStatus =
           static_cast<uint16_t>(CANmodule->CANerrorStatus | CO_CAN_ERRTX_OVERFLOW);
     }
@@ -237,9 +237,9 @@ CO_ReturnError_t CO_CANsend(CO_CANmodule_t* CANmodule, CO_CANtx_t* buffer) {
     CO_LOCK_CAN_SEND(CANmodule);
     // Frames already waiting go first, so a send never overtakes an older one.
     if ((CANmodule->CANtxCount == 0U) && kbb::TrySend(port, *buffer)) {
-      CANmodule->firstCANtxMessage = kNo;
+      CANmodule->firstCANtxMessage = kbb::kNo;
     } else {
-      buffer->bufferFull = kYes;
+      buffer->bufferFull = kbb::kYes;
       CANmodule->CANtxCount = static_cast<uint16_t>(CANmodule->CANtxCount + 1U);
     }
     CO_UNLOCK_CAN_SEND(CANmodule);
@@ -255,8 +255,8 @@ void CO_CANclearPendingSyncPDOs(CO_CANmodule_t* CANmodule) {
   if (CANmodule->CANtxCount != 0U) {
     for (uint16_t i = 0U; i < CANmodule->txSize; ++i) {
       CO_CANtx_t& buffer = CANmodule->txArray[i];
-      if ((buffer.bufferFull != kNo) && (buffer.syncFlag != kNo)) {
-        buffer.bufferFull = kNo;
+      if ((buffer.bufferFull != kbb::kNo) && (buffer.syncFlag != kbb::kNo)) {
+        buffer.bufferFull = kbb::kNo;
         CANmodule->CANtxCount = static_cast<uint16_t>(CANmodule->CANtxCount - 1U);
         deleted = true;
       }
@@ -272,17 +272,17 @@ void CO_CANclearPendingSyncPDOs(CO_CANmodule_t* CANmodule) {
 void CO_CANmodule_process(CO_CANmodule_t* CANmodule) {
   kbb::CanPort& port = kbb::PortOf(CANmodule);
   // Frames that found no slot, in the order of the transmit objects (the stack's priority order).
-  if ((CANmodule->CANtxCount != 0U) && (CANmodule->CANnormal != kNo)) {
+  if ((CANmodule->CANtxCount != 0U) && (CANmodule->CANnormal != kbb::kNo)) {
     CO_LOCK_CAN_SEND(CANmodule);
     bool sending = true;
     for (uint16_t i = 0U; (i < CANmodule->txSize) && sending && (CANmodule->CANtxCount != 0U);
          ++i) {
       CO_CANtx_t& buffer = CANmodule->txArray[i];
-      if (buffer.bufferFull != kNo) {
+      if (buffer.bufferFull != kbb::kNo) {
         if (kbb::TrySend(port, buffer)) {
-          buffer.bufferFull = kNo;
+          buffer.bufferFull = kbb::kNo;
           CANmodule->CANtxCount = static_cast<uint16_t>(CANmodule->CANtxCount - 1U);
-          CANmodule->firstCANtxMessage = kNo;
+          CANmodule->firstCANtxMessage = kbb::kNo;
         } else {
           sending = false; // no slot (or off the bus): keep the order, try again next round
         }
