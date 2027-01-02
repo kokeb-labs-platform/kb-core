@@ -1,0 +1,133 @@
+---
+# Test new driver tags with the handlers of the newest two kb-core releases, and sign the results (ADR-0045, phase 3;
+# tools/compat/README.md). Once a day `look` asks whether a driver has a tag without a record. It takes about a minute,
+# and usually the run ends there. A person brings the signed records in: this workflow cannot write to the repository.
+# Trial: se05x only.
+#
+# `test` runs driver code, so it may only read. `sign` runs no driver code and is the only job that can sign. Verifiers
+# accept only signatures of this file on main (WORKFLOW in tools/compat/compat.py), so renaming it breaks old records.
+name: Driver compatibility
+
+on:
+  schedule:
+    - cron: "23 6 * * *"  # every day 06:23 UTC
+  workflow_dispatch:
+    inputs:
+      retest:
+        description: "Test this se05x tag again although it has a record (for example v0.1.0-rc.3)"
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: driver-compat
+  cancel-in-progress: false
+
+jobs:
+  look:
+    name: Look for new driver tags
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      pairs: ${{ steps.wanted.outputs.pairs }}
+      artifact: ${{ steps.wanted.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # reads the pins of the released tags
+      - id: wanted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RETEST: ${{ inputs.retest }}
+        run: python3 tools/compat/compat.py wanted --driver se05x --retest "$RETEST" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: ${{ matrix.pair.name }} ${{ matrix.pair.driver.tag }} with kb-core ${{ matrix.pair.kb_core.tag }}
+    needs: look
+    if: needs.look.outputs.pairs != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: ${{ fromJSON(needs.look.outputs.pairs) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Arm GNU toolchain 14.3.rel1 (pinned, hash-checked)
+        env:
+          VERSION: "14.3.rel1"
+          SHA256: "8f6903f8ceb084d9227b9ef991490413014d991874a1e34074443c2a72b14dbd"
+        run: |
+          set -euo pipefail
+          file="arm-gnu-toolchain-${VERSION}-x86_64-arm-none-eabi.tar.xz"
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --connect-timeout 30 --max-time 600 \
+            "https://developer.arm.com/-/media/Files/downloads/gnu/${VERSION}/binrel/${file}" -o "$RUNNER_TEMP/$file"
+          echo "${SHA256}  $RUNNER_TEMP/$file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/arm"
+          tar -xJf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/arm" --strip-components=1
+          echo "$RUNNER_TEMP/arm/bin" >> "$GITHUB_PATH"
+          command -v ninja >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ninja-build; }
+      - name: Test (a failed test is a result; only a test that could not be made fails this job)
+        env:
+          GH_TOKEN: ${{ github.token }}  # reads the driver's CI gate
+          KB_CORE: ${{ matrix.pair.kb_core.tag }}
+          DRIVER: ${{ matrix.pair.name }}
+          TAG: ${{ matrix.pair.driver.tag }}
+        run: |
+          python3 tools/compat/compat.py test --kb-core "$KB_CORE" --driver "$DRIVER" --tag "$TAG" \
+            --out "$RUNNER_TEMP/record.json" || [ "$?" -eq 1 ]
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: compat-test-${{ matrix.pair.kb_core.tag }}-${{ matrix.pair.name }}-${{ matrix.pair.driver.tag }}
+          path: ${{ runner.temp }}/record.json
+          if-no-files-found: error
+          retention-days: 1
+
+  # Also when one test could not be made: the other records are still good.
+  sign:
+    name: Sign the records
+    needs: [look, test]
+    if: >-
+      !cancelled() && needs.look.result == 'success' && needs.look.outputs.pairs != '[]' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write      # sign through Sigstore
+      attestations: write  # store the signature on the repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: compat-test-*
+          path: ${{ runner.temp }}/tested
+      - name: Accept only the records this run asked for
+        env:
+          PAIRS: ${{ needs.look.outputs.pairs }}
+        run: |
+          set -euo pipefail
+          python3 tools/compat/compat.py accept --pairs "$PAIRS" "$RUNNER_TEMP/tested" "$RUNNER_TEMP/signed" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/signed/*.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: ${{ needs.look.outputs.artifact }}
+          path: ${{ runner.temp }}/signed/*.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Say what to do next
+        run: |
+          echo "Bring them in (tools/compat/README.md): \`compat.py intake $GITHUB_RUN_ID\`" >> "$GITHUB_STEP_SUMMARY"

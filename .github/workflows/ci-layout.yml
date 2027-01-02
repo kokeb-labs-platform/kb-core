@@ -31,10 +31,11 @@ jobs:
         run: python3 tools/examples/examples.py check
       - name: Driver ranges and compatibility records (ADR-0045)
         run: python3 tools/compat/compat.py check
-      - name: Compatibility records are only added, and name real tags
+      - name: Compatibility records are only added, name real tags, and are signed when a workflow made them
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}  # gh attestation verify
         run: python3 tools/compat/compat.py check --base "$BASE"
       - name: Tool tests
         run: |

@@ -81,6 +81,7 @@
 | compat.yml | `ci-catalog.yml` | `ru-catalog` |
 | Layout allowlist, retired locations, example index | `ci-layout.yml` | - (`tools/layout`, `tools/examples`) |
 | Driver ranges and compatibility records | `ci-layout.yml` | - (`tools/compat`) |
+| New driver tags with the newest two releases (daily, not in the gate) | `daily-driver-compat.yml` | - (`tools/compat`) |
 | Release lock, SBOM, CVE scan, licence report | `release.yml` | `ru-release-evidence` |
 
 **Not re-run for driver content**: unit tests, coverage, mutation, fuzzing, MISRA, clang-tidy, cppcheck,
@@ -116,7 +117,8 @@ ThreadSanitizer (a few minutes) follows the same decision as those two. The `Cha
 
 "Run" and "skipped" apply to a pull request; every other job runs on every pull request and every push. There is no
 scheduled run of the full checks: the trigger policy of ci-tools (docs/triggers.md there) allows `schedule` and
-`workflow_dispatch` only for the weekly vulnerability scan (`weekly-vulnerabilities.yml`), and otherwise `push`,
+`workflow_dispatch` only for the weekly vulnerability scan (`weekly-vulnerabilities.yml`) and the daily look for driver
+tags (`daily-driver-compat.yml`, [ADR-0045](adr/ADR-0045-driver-compatibility-after-release.md)), and otherwise `push`,
 `pull_request`, `merge_group` and `workflow_call`. Mutation and MISRA therefore run on `main` after the merge, which
 catches anything a filter let through. A push to `main` that a newer push cancels leaves its commit without a
 completed full run; the next completed run on `main` covers it.

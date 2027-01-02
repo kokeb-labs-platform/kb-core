@@ -136,6 +136,22 @@ Differences from the plan above:
 - A failing record refuses a version even when it was made by hand; only a pass needs a workflow run.
 - An override does not name the kb-core version, so it also holds after a kb-core upgrade, with its warning.
 
+**Phase 3 as built** (`.github/workflows/daily-driver-compat.yml`, `tools/compat/README.md`), for se05x:
+
+- **No intake branch.** Pushing one needs `contents: write`, which is not approved. The run ends at an artifact with the
+  signed records, kept for 90 days; one command of a person checks and adds them. `id-token: write` and
+  `attestations: write` are in one job, which runs no driver code.
+- **What is tested**: driver tags newer than the release's own pin, without a record of a workflow run. A hand-made record
+  does not count, so the first run tests se05x rc.3 with rc.5 and rc.6. A tag whose CI gate did not pass is left out.
+- **No test twice**: while the artifact of the same pairs waits for its intake, the daily run stops after the look.
+  If one of several tests could not be made, that run is red and the test is tried again after the intake.
+- **Cost**, measured in a trial run on the branch: 6 seconds for the look, about a minute for each pair.
+- **What is signed** is a file with the one record and both names, rebuilt from the record when CI checks it. The signing
+  job accepts only the tags and commits that this run looked for.
+- **What the signature does not prove**: that driver code did not falsify its own result, since it runs in the job that
+  writes it. That job also runs on `main`, so hostile driver code could try to write the Actions cache of `main`. Both rest
+  on the trust in the driver repositories that the pins already need.
+
 ## Consequences
 
 - A driver fix can reach users of an existing kb-core release, with evidence and without a new release.
