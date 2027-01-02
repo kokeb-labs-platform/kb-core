@@ -403,3 +403,38 @@ KB_TEST("review 2 m1: request 0 at the 2^32 wrap keeps its slot and ticket while
   KB_CHECK_EQ(reply.value, 2);
   KB_CHECK_EQ(p.Post(MakeCmd(1U, 6)).Ticket(), 4U); // now its slot is free
 }
+
+KB_TEST("ring: a producer that never attached owns no request, not even one "
+        "whose record is there") {
+  Cell cell{};
+  Consumer c{cell};
+  c.Attach();
+  Producer p{cell};
+  p.Attach();
+  const uint32_t id = p.Post(MakeCmd(1U, 4)).Ticket();
+  KB_CHECK_EQ(c.Drain(Double, 1U), 1U);
+  KB_CHECK(p.Poll(id).state == kb::CompletionState::Done);
+  const Producer stranger{cell};
+  const kb::Completion got = stranger.Poll(id);
+  KB_CHECK(got.state == kb::CompletionState::Lost);
+  KB_CHECK(got.status == kb::Status::InvalidArgument);
+}
+
+KB_TEST("ring: a slot whose id is not the next one is dropped, never run") {
+  Cell cell{};
+  Consumer c{cell};
+  c.Attach();
+  Producer p{cell};
+  p.Attach();
+  const uint32_t id = p.Post(MakeCmd(1U, 4)).Ticket();
+  rt::Store(cell.slots[0].id, id + 4U,
+            std::memory_order_relaxed); // a damaged shared word
+  uint32_t runs = 0U;
+  const auto count = [&runs](const Cmd& cmd) noexcept {
+    ++runs;
+    return Double(cmd);
+  };
+  KB_CHECK_EQ(c.Drain(count, 1U), 1U); // taken, so the ring moves on
+  KB_CHECK_EQ(runs, 0U);
+  KB_CHECK(p.Poll(id).state == kb::CompletionState::Pending); // the caller's deadline ends it
+}

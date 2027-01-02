@@ -52,6 +52,7 @@ option(KB_BUILD_INTEGRATION "Build the driver integration tests (every checked-o
 option(KB_CHECK_BINDINGS "Compile every checked-out driver's binding header on its own (no tests)" OFF)
 option(KB_BUILD_FUZZERS "Build the libFuzzer targets (Clang)" OFF)
 option(KB_BUILD_EXAMPLES "Build the host examples" OFF)
+option(KB_CANOPEN_FETCH "Check out the pinned CANopenNode submodule when it is missing (a CI job that checks out none)" OFF)
 option(KB_INSTALL "Generate the install and package rules" ${PROJECT_IS_TOP_LEVEL})
 
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/kb_build_settings.cmake")
@@ -59,6 +60,14 @@ include("${CMAKE_CURRENT_LIST_DIR}/cmake/kb_part.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/kb_testing.cmake")
 if(KB_BUILD_TESTS OR KB_BUILD_EXAMPLES)
   enable_testing()
+endif()
+
+# ru-host-quality checks out no submodule; the commit is the gitlink's.
+if(KB_CANOPEN_FETCH AND "canopen" IN_LIST KB_PARTS
+   AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/canopennode/CANopen.c")
+  execute_process(COMMAND git -c protocol.allow=never -c protocol.https.allow=always submodule update --init --depth 1
+                          -- third_party/canopennode
+                  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" COMMAND_ERROR_IS_FATAL ANY)
 endif()
 
 # CANopenNode (the canopen part's device node) is C: the language is enabled only for a build that selects the part.

@@ -66,8 +66,9 @@ becomes the SDO abort the master sees:
 | `Refused` | 0x08000022, data cannot be stored in this device state |
 | `InvalidValue` | 0x06090030, invalid value |
 
-The values of the binding are loaded when the node starts and stay in the dictionary until the node is stopped and
-started again with another binding; there is no store or restore of parameters yet.
+The values of the binding are loaded at every start and at every "reset communication". The other communication objects
+a master can write (0x1005, 0x1006, 0x1014, 0x1016) go back to their power-on values at the same moments, as CiA 301
+asks, so a master configures the node again after each boot-up message. There is no store or restore of parameters yet.
 
 ## Rules and limits
 
@@ -95,12 +96,24 @@ started again with another binding; there is no store or restore of parameters y
 ## SOUP and the build
 
 CANopenNode v4.1 is the pinned submodule `third_party/canopennode` ([SOUP list](../assurance/soup.md)). It is built only
-when `KB_PARTS` includes `canopen` and the submodule is checked out, from an explicit file list, as the static library
+when `KB_PARTS` includes `canopen` and the submodule is checked out (`-DKB_CANOPEN_FETCH=ON` checks it out at configure
+time, for a CI job that cannot), from an explicit file list, as the static library
 `kb_canopen_stack`, with its own flags; kb-core's two glue files and the tests keep the strict flags. The stack is not
 edited, formatted or scanned. After the build, a gate lists the library's undefined symbols and fails on `malloc`,
 `calloc`, `realloc`, `free` or the C++ allocation functions.
 
 The device node tests run CANopenNode, so they run in the build container and on the CI runners (the variable
 `KOKEB_CI_CONTAINER=1` or `GITHUB_ACTIONS=true` turns them on; `-DKB_RUN_CANOPEN_NODE_TESTS=ON` forces them) and are
-only built on a development host. Compile-fail tests prove that a binding without `Write`, a temporary binding, a ring
-without `Pop` and a copy of the node do not compile.
+only built on a development host. The same holds for the fuzz target `fuzz_canopen_node`
+(`components/lib/canopen/fuzz/`), which drives the node with any CAN traffic, timing and bus fault. Compile-fail tests
+prove that a binding without `Write`, a temporary binding, a ring without `Pop` and a copy of the node do not compile.
+
+The two glue files are below the other parts in branch and condition coverage. What is not covered is defensive:
+
+- the null and range checks at the stack's C interface and in the 0x2000 callbacks, which the stack never violates;
+- the failure paths of building the stack, which the fixed generated dictionary and static objects never take;
+- the owner-context check that fails only when a caller breaks the lock rule.
+
+Reaching them needs a changed stack or a direct call that bypasses the node, so they stay, uncovered, as protection.
+In test builds UBSan's `pointer-overflow` check is off for `CANopen.c` alone: the stack steps a null pointer it never
+reads when the dictionary has one SDO server and no 0x1200.

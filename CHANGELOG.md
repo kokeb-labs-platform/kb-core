@@ -11,6 +11,27 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 - ADR-0045 (Accepted): a kb-core release is a tested default; handlers declare a driver version range, and newer driver
   tags are verified against released handlers. No code yet.
 
+### Added
+
+- Catalogue and test evidence of v0.1.0-rc.6, and the steps that follow a release tag
+  ([versioning](docs/versioning.md)).
+- **canopen: a fuzz target for the device node** (`fuzz_canopen_node`): any CAN traffic, timing, bus fault and answer of
+  the bound object, with CANopenNode compiled for the sanitizers and the coverage feedback.
+- `KB_CANOPEN_FETCH` checks out the pinned CANopenNode submodule at configure time, for a CI job that checks out none.
+
+### Changed
+
+- **CI: the handler core (`kb/handlers/common`) has generated mutants**, 618 of them, under the same 100 % gate as the
+  other parts. New tests cover what survived at first: default values, enumerator numbers, size limits, a flag that
+  arrives late in `RequestChannel::Wait()`, the start budget to the millisecond, and a recovery ended by
+  `Deinitialize()`. `HC-13` is no longer recorded as equivalent: a test kills it.
+- **CI: coverage, MC/DC and complexity now count `kb::runtime` and `kb::canopen`**, the two CANopenNode glue files
+  included. The quality job builds the device node, so its tests also run under ASan and UBSan there. The MC/DC floor
+  is 97 % (96 % before). A new test checks the EMCY of the error counters at 96 and 128.
+- canopen: the glue's static RAM budget on Cortex-M is 128 bytes instead of 64: it keeps a copy of the communication
+  objects' power-on values (see Fixed).
+- runtime: `PresenceHub::SafeRow()` is split in two for the complexity limit; its results are the same.
+
 ### Fixed
 
 - **An older kb-core gives the drivers it shipped with.** An image that names an older kb-core and no driver version got
@@ -18,11 +39,10 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
   catalogue now records the pins of each kb-core release (`pins`, from its own `drivers.lock.yml`), and `kb resolve`,
   `kb outdated`, `kb upgrade` and the configurator use them. Existing locks do not change. In the configurator, changing
   the kb-core version moves a driver that is still at its default; a version you picked stays.
-
-### Added
-
-- Catalogue and test evidence of v0.1.0-rc.6, and the steps that follow a release tag
-  ([versioning](docs/versioning.md)).
+- **canopen: what a master wrote into the communication objects no longer outlives the node.** Writes to 0x1005, 0x1006,
+  0x1014 and 0x1016 survived "reset communication", `Stop()` and even the node itself, so a later node of the image
+  started with them (for example with its EMCY messages off). They now go back to their power-on values at every start
+  and reset, as 0x1017 already did. A master that wrote 0x1016 once and relied on it after a reset must write it again.
 
 ## [0.1.0-rc.6] - 2026-12-31
 

@@ -59,9 +59,9 @@ void Elapse(uint32_t ms) noexcept {
 
 KB_TEST("types: every health state has a name; an unknown value is Unknown") {
   // Runtime values: constant arguments would let the compiler fold the calls.
-  std::array<uint8_t, 7> raw{0U, 1U, 2U, 3U, 4U, 5U, 77U};
-  const std::array<const char*, 7> names{"Unknown", "Starting",   "Ready",  "Degraded",
-                                         "Faulted", "Recovering", "Unknown"};
+  std::array<uint8_t, 8> raw{0U, 1U, 2U, 3U, 4U, 5U, 6U, 77U};
+  const std::array<const char*, 8> names{"Unknown", "Starting",   "Ready",   "Degraded",
+                                         "Faulted", "Recovering", "Unknown", "Unknown"};
   for (std::size_t i = 0U; i < raw.size(); ++i) {
     KB_CHECK(std::strcmp(h::ToString(static_cast<h::HealthState>(raw[i])), names[i]) == 0);
   }
@@ -485,6 +485,10 @@ KB_TEST("core: a plan of skipped stages and no driver is Ready but serves nothin
   KB_CHECK_EQ(s.runs, 0U);
   KB_CHECK_EQ(s.measures, 0U);
   KB_CHECK_EQ(ReportOf(t).stage, 0U);
+  const auto touch = [](kbt::ToyDriver& /*driver*/) noexcept {
+    return kb::Result<void>::Success();
+  };
+  KB_CHECK_EQ(t.WithDriver(Key(), kb::rtos::Now(), touch).Error(), Status::NotReady);
 }
 
 KB_TEST("core: a binding that builds no driver fails the start with Fault, with no abort") {
@@ -495,6 +499,7 @@ KB_TEST("core: a binding that builds no driver fails the start with Fault, with 
   KB_CHECK_EQ(s.aborts, 0U);
   KB_CHECK_EQ(s.stages[0].calls, 0U);
   KB_CHECK_EQ(ReportOf(t).status, Status::Fault);
+  KB_CHECK_EQ(ReportOf(t).detail, 0U);
   KB_CHECK_EQ(HealthOf(t).state, h::HealthState::Faulted);
   // Faulted by the start (no driver): the next step starts a new run.
   KB_CHECK_EQ(t.StartStep(Key(), kb::rtos::Now()).Error(), Status::Fault);
@@ -554,6 +559,38 @@ KB_TEST("core: EnsureInitialized gives Timeout when the plan's budget is spent")
   const h::HealthRecord health = HealthOf(t);
   KB_CHECK_EQ(health.state, h::HealthState::Faulted);
   KB_CHECK_EQ(health.last_status, Status::Timeout);
+  KB_CHECK_EQ(health.last_detail, 0U); // no driver code: the core gave up, not the driver
+}
+
+KB_TEST(
+    "core: the budget is the deadline plus one poll of every enabled stage, to the millisecond") {
+  const auto second_stage_calls = [](uint32_t first_takes_ms) noexcept {
+    Script s{};
+    s.elapse = &Elapse;
+    s.stages[0].deadline_ms = 1U;
+    s.stages[0].elapse_ms = first_takes_ms;
+    s.stages[1].deadline_ms = 10U;
+    Toy<kbt::PlanSyncPolled> t{s, Config()}; // budget: 1 + 1 + 10 + 1 ms
+    static_cast<void>(t.EnsureInitialized(Key()));
+    return s.stages[1].calls;
+  };
+  KB_CHECK_EQ(second_stage_calls(12U), 1U);
+  KB_CHECK_EQ(second_stage_calls(13U), 0U);
+}
+
+KB_TEST("core: a stage that is not enabled adds nothing to the budget") {
+  Script s{};
+  s.elapse = &Elapse;
+  s.stages[0].enabled = false; // optional, with a long deadline
+  s.stages[0].deadline_ms = 1000U;
+  s.stages[1].deadline_ms = 1U;
+  s.stages[1].elapse_ms = 50U;
+  s.stages[2].enabled = false;
+  s.stages[2].deadline_ms = 1000U;
+  s.stages[3].deadline_ms = 1U;
+  Toy<kbt::PlanMiddle> t{s, Config()};
+  KB_CHECK_EQ(t.EnsureInitialized(Key()).Error(), Status::Timeout);
+  KB_CHECK_EQ(s.stages[3].calls, 0U);
 }
 
 KB_TEST("core: the start budget saturates for very long deadlines") {
@@ -1005,4 +1042,38 @@ KB_TEST("core: Beat feeds the liveness beat; Health and Startup are copies") {
   report.runs = 99U;
   KB_CHECK_EQ(ReportOf(t).runs, 1U);
   KB_CHECK_EQ(report.runs, 99U);
+}
+
+KB_TEST("core: Deinitialize ends a recovery: the next start is a plain start") {
+  Script s{};
+  Toy<kbt::PlanSync> t{s, Config()};
+  const kb::Instant t0 = kb::rtos::Now();
+  KB_REQUIRE(t.StartStep(Key(), t0).IsOk());
+  KB_REQUIRE(t.Recover(Key(), t0).IsOk());
+  KB_REQUIRE(t.Deinitialize(Key()).IsOk());
+  KB_REQUIRE(t.StartStep(Key(), t0).IsOk());
+  KB_CHECK_EQ(HealthOf(t).starts, 2U);
+  KB_CHECK_EQ(HealthOf(t).recoveries, 0U);
+}
+
+KB_TEST("core: a failed first start is no recovery attempt: one attempt is still allowed") {
+  Script s{};
+  s.stages[0].fail = Status::NoDevice;
+  s.stages[0].fail_times = 1U;
+  h::HandlerConfig config = Config();
+  config.recovery.max_attempts = 1U;
+  Toy<kbt::PlanSync> t{s, config};
+  const kb::Instant t0 = kb::rtos::Now();
+  KB_CHECK_EQ(t.StartStep(Key(), t0).Error(), Status::NoDevice);
+  KB_CHECK(t.Recover(Key(), t0).IsOk());
+  KB_CHECK(t.StartStep(Key(), t0).IsOk());
+  KB_CHECK_EQ(HealthOf(t).recoveries, 1U);
+}
+
+KB_TEST("types: an unknown kind beside a known one makes a plan invalid") {
+  std::array<h::Stage, 1> plan{};
+  plan[0].kinds = static_cast<uint16_t>(h::stage::kPower | 0x0100U);
+  KB_CHECK(!h::IsValidPlan(plan));
+  plan[0].kinds = h::stage::kPower;
+  KB_CHECK(h::IsValidPlan(plan));
 }

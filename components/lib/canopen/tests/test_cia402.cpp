@@ -476,13 +476,13 @@ KB_TEST("quick stop stays only for the stay codes; the slow and quick ramps are 
 
 KB_TEST("abort connection (0x6007): none, fault, disable voltage, quick stop; other codes are "
         "refused") {
-  KB_CHECK_EQ(co::AbortConnectionTrigger(0).Value(), T::None);
-  KB_CHECK_EQ(co::AbortConnectionTrigger(1).Value(), T::FaultDetected);
-  KB_CHECK_EQ(co::AbortConnectionTrigger(2).Value(), T::DisableVoltage);
-  KB_CHECK_EQ(co::AbortConnectionTrigger(3).Value(), T::QuickStop);
+  KB_CHECK_EQ(co::AbortConnectionTrigger(kb_test::Rt(int16_t{0})).Value(), T::None);
+  KB_CHECK_EQ(co::AbortConnectionTrigger(kb_test::Rt(int16_t{1})).Value(), T::FaultDetected);
+  KB_CHECK_EQ(co::AbortConnectionTrigger(kb_test::Rt(int16_t{2})).Value(), T::DisableVoltage);
+  KB_CHECK_EQ(co::AbortConnectionTrigger(kb_test::Rt(int16_t{3})).Value(), T::QuickStop);
   for (const int16_t bad : {int16_t{-1}, int16_t{4}, int16_t{5}, int16_t{255}}) {
-    KB_CHECK(!co::AbortConnectionTrigger(bad).IsOk());
-    KB_CHECK_EQ(co::AbortConnectionTrigger(bad).Error(), kb::Status::OutOfRange);
+    KB_CHECK(!co::AbortConnectionTrigger(kb_test::Rt(bad)).IsOk());
+    KB_CHECK_EQ(co::AbortConnectionTrigger(kb_test::Rt(bad)).Error(), kb::Status::OutOfRange);
   }
 }
 

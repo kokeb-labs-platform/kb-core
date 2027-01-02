@@ -95,10 +95,10 @@ KB_TEST("M3: a round covers across the 2^32 wrap of the trip count") {
 
 KB_TEST("M3: combined over contexts, Working wins, then Unconfirmed") {
   using S = rt::SafeState;
-  KB_CHECK(rt::CombineSafe(S::Safe, S::Safe) == S::Safe);
-  KB_CHECK(rt::CombineSafe(S::Safe, S::Unconfirmed) == S::Unconfirmed);
-  KB_CHECK(rt::CombineSafe(S::Unconfirmed, S::Working) == S::Working);
-  KB_CHECK(rt::CombineSafe(S::Working, S::Safe) == S::Working);
+  KB_CHECK(rt::CombineSafe(kb_test::Rt(S::Safe), kb_test::Rt(S::Safe)) == S::Safe);
+  KB_CHECK(rt::CombineSafe(kb_test::Rt(S::Safe), kb_test::Rt(S::Unconfirmed)) == S::Unconfirmed);
+  KB_CHECK(rt::CombineSafe(kb_test::Rt(S::Unconfirmed), kb_test::Rt(S::Working)) == S::Working);
+  KB_CHECK(rt::CombineSafe(kb_test::Rt(S::Working), kb_test::Rt(S::Safe)) == S::Working);
 }
 
 KB_TEST("M2: a revoke holds until the owner grants the epoch it saw; drive of an old grant fails") {

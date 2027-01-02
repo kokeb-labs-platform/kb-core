@@ -28,8 +28,8 @@ RT-06 | components/lib/runtime/inc/kb/runtime/safe_worker.hpp | a trip during th
 +         static_cast<void>(now);
 
 RT-07 | components/lib/runtime/inc/kb/runtime/presence_hub.hpp | the overdue flag is not copied into the SafeRound (ADR-0041 point 2)
--           row.overdue = late ? 1U : row.overdue;
-+           static_cast<void>(late);
+-           row.overdue = hold.late ? 1U : row.overdue;
++           static_cast<void>(hold.late);
 
 RT-08 | components/lib/runtime/inc/kb/runtime/presence_hub.hpp | the highest context is named instead of the lowest (the first is forgotten)
 -             found = true;
@@ -40,8 +40,8 @@ RT-09 | components/lib/runtime/inc/kb/runtime/presence_hub.hpp | "no context" is
 +   uint8_t first_context{0U};           ///< Lowest owner-context row that holds the round back.
 
 RT-10 | components/lib/runtime/inc/kb/runtime/presence_hub.hpp | a context with no SafeWorker mark is not late (G5)
--           const bool no_worker = (!silent) && (ctx.value.safe.worker == 0U);
-+           const bool no_worker = false;
+-       const bool no_worker = ctx.value.safe.worker == 0U;
++       const bool no_worker = false;
 
 RT-11 | components/lib/runtime/inc/kb/runtime/safe_worker.hpp | OperatorRelease works only before the deadline
 -     if (progress_.working && isOverdue(now)) {
@@ -79,18 +79,16 @@ RT-18 | components/lib/runtime/inc/kb/runtime/safe_worker.hpp | OperatorRelease 
 +       static_cast<void>(now);
 
 RT-19 | components/lib/runtime/inc/kb/runtime/presence_hub.hpp | a silent context shows its last copy's first target
--             row.first_target = silent ? kNone : ctx.value.safe.first_target;
+-             row.first_target = heard(ctx) ? ctx.value.safe.first_target : kNone;
 +             row.first_target = ctx.value.safe.first_target;
 
 RT-20 | components/lib/runtime/inc/kb/runtime/presence_hub.hpp | an unconfirmed context is never named
--           const bool unconfirmed = (!silent) && (row.state == SafeState::Unconfirmed) &&
--                                    (ctx.value.safe.unconfirmed != 0U);
-+           const bool unconfirmed = false;
+-           (round_state == SafeState::Unconfirmed) && (ctx.value.safe.unconfirmed != 0U);
++           (round_state == SafeState::Unconfirmed) && false;
 
 RT-21 | components/lib/runtime/inc/kb/runtime/presence_hub.hpp | an unconfirmed context is named whatever the state of the round
--           const bool unconfirmed = (!silent) && (row.state == SafeState::Unconfirmed) &&
--                                    (ctx.value.safe.unconfirmed != 0U);
-+           const bool unconfirmed = (!silent) && (ctx.value.safe.unconfirmed != 0U);
+-           (round_state == SafeState::Unconfirmed) && (ctx.value.safe.unconfirmed != 0U);
++           ((round_state == SafeState::Unconfirmed) || true) && (ctx.value.safe.unconfirmed != 0U);
 
 RT-22 | components/lib/runtime/inc/kb/runtime/safe_worker.hpp | operator_releases wraps instead of saturating
 -       progress_.operator_releases = (progress_.operator_releases == kMaxReleases)

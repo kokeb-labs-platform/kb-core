@@ -25,6 +25,14 @@ struct ServiceKeyTestPeer {
   }
 };
 
+/// Sets the flag of a slot without a completion, as an earlier request's late flag would.
+struct RequestChannelTestPeer {
+  template <typename Channel>
+  static void LateFlag(Channel& channel, uint32_t slot) noexcept {
+    channel.flags_.Set(Channel::bitOf(slot));
+  }
+};
+
 } // namespace kb::handlers
 
 namespace kbt {

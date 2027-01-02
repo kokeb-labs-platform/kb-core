@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <type_traits>
 
 #include "handler_test_support.hpp"
 #include "kb/rtos/none/control.hpp"
@@ -709,4 +710,62 @@ KB_TEST("owner: Stop completes the waiting start with NotReady") {
   KB_CHECK_EQ(HealthOf(oa).state, h::HealthState::Unknown);
   KB_CHECK(s.stages[0].calls >= 2U);
   KB_CHECK_EQ(s.destroyed, 1U);
+}
+
+KB_TEST("owner: a pass before the start reads nothing, so the first read still comes at once") {
+  Bus bus{};
+  OwnerDomain domain{bus};
+  Script s{};
+  h::HandlerConfig config = Config();
+  config.sample_period = Milliseconds{10U};
+  OA oa{domain, s, config};
+  KB_REQUIRE(oa.Create().IsOk());
+  const kb::Instant t0{0U};
+  KB_CHECK(domain.Service(t0, oa).IsOk()); // not started
+  oa.RequestStart();
+  KB_CHECK(domain.Service(Plus(t0, 1000U), oa).IsOk());
+  KB_REQUIRE(HealthOf(oa).state == h::HealthState::Ready);
+  KB_CHECK(domain.Service(Plus(t0, 2000U), oa).IsOk());
+  KB_CHECK_EQ(s.measures, 1U);
+}
+
+KB_TEST("owner: a period of 1 ms is a period: two passes at one instant read once") {
+  Bus bus{};
+  OwnerDomain domain{bus};
+  Script s{};
+  h::HandlerConfig config = Config();
+  config.sample_period = Milliseconds{1U};
+  OA oa{domain, s, config};
+  KB_REQUIRE(oa.Create().IsOk());
+  oa.RequestStart();
+  const kb::Instant t0 = kb::rtos::Now();
+  KB_CHECK(domain.Service(t0, oa).IsOk());
+  KB_CHECK(domain.Service(t0, oa).IsOk());
+  KB_CHECK(domain.Service(t0, oa).IsOk());
+  KB_CHECK_EQ(s.measures, 1U);
+}
+
+KB_TEST("owner: Stop on a handler nobody started is Ok; a service pass returns true") {
+  Bus bus{};
+  OwnerDomain domain{bus};
+  Script s{};
+  OA oa{domain, s, Config()};
+  KB_REQUIRE(oa.Create().IsOk());
+  KB_CHECK(oa.Service(h::ServiceKeyTestPeer::Make(), kb::rtos::Now()));
+  OPump pump{.domain = &domain, .access = &oa};
+  const kbt::TickerScope ticker{&OPump::Run, &pump};
+  KB_CHECK(oa.Stop(Milliseconds{5U}).IsOk());
+}
+
+KB_TEST("owner: an access has four request slots unless it names another depth") {
+  KB_CHECK(
+      (std::is_same_v<h::OwnerAccess<OToy, OwnerDomain>, h::OwnerAccess<OToy, OwnerDomain, 4U>>));
+  KB_CHECK(sizeof(h::OwnerAccess<OToy, OwnerDomain, 1U>) <
+           sizeof(h::OwnerAccess<OToy, OwnerDomain, 24U>)); // the edges of the range compile
+}
+
+KB_TEST("guarded domain: a new bus has no longest hold") {
+  Bus bus{};
+  const GuardedDomain domain{bus};
+  KB_CHECK_EQ(domain.Stats().max_hold_us, 0U);
 }

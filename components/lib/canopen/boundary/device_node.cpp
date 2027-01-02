@@ -44,6 +44,8 @@ struct Stack {
   CO_t* co{nullptr};
   OD_extension_t manufacturer_extension{};
   std::optional<OdU32Ref> manufacturer{};
+  /// The communication objects (0x1000 to 0x1FFF) as the image holds them before the first start.
+  std::optional<OD_PERSIST_COMM_t> power_on{};
 };
 
 Stack& TheStack() noexcept {
@@ -129,9 +131,16 @@ ODR_t KbOd2000Write(OD_stream_t* /*stream*/, const void* buf, OD_size_t count,
   return result;
 }
 
-// The values of the binding go into the object dictionary's storage. False when the dictionary has
-// no 0x2000 to bind the manufacturer object to.
+// The communication objects go back to their power-on values (CiA 301, reset communication), so
+// nothing a master wrote outlives the node, and the values of the binding go on top. False when the
+// dictionary has no 0x2000 to bind the manufacturer object to.
 [[nodiscard]] bool LoadBinding(const OdBinding& od) noexcept {
+  Stack& stack = TheStack();
+  if (stack.power_on.has_value()) {
+    OD_PERSIST_COMM = *stack.power_on;
+  } else {
+    stack.power_on = OD_PERSIST_COMM; // the first start of the image: nothing has written them yet
+  }
   OD_PERSIST_COMM.x1000_deviceType = od.identity.device_type;
   OD_PERSIST_COMM.x1018_identity.vendor_ID = od.identity.vendor_id;
   OD_PERSIST_COMM.x1018_identity.productCode = od.identity.product_code;
@@ -139,7 +148,6 @@ ODR_t KbOd2000Write(OD_stream_t* /*stream*/, const void* buf, OD_size_t count,
   OD_PERSIST_COMM.x1018_identity.serialNumber = od.identity.serial;
   OD_PERSIST_COMM.x1017_producerHeartbeatTime = od.heartbeat_ms;
   OD_RAM.x1001_errorRegister = 0U;
-  Stack& stack = TheStack();
   stack.manufacturer = od.manufacturer;
   stack.manufacturer_extension.object = &stack;
   stack.manufacturer_extension.read = &KbOd2000Read;
@@ -222,6 +230,19 @@ NmtState NmtOf(CO_NMT_internalState_t state) noexcept {
     break;
   }
   return result;
+}
+
+// When the next round is due: the stack's own timer `next`, earlier while frames wait on either
+// side.
+uint32_t NextWake(uint32_t next, uint32_t taken, const CO_CANmodule_t& module) noexcept {
+  uint32_t due = next;
+  if (taken == kMaxRxPerStep) {
+    due = 0U; // the ring may hold more
+  }
+  if ((module.CANtxCount != 0U) && (due > kTxRetryUs)) {
+    due = kTxRetryUs;
+  }
+  return due;
 }
 
 } // namespace
@@ -327,12 +348,6 @@ kb::Status DeviceNode::Step(kb::Instant now) noexcept {
   }
 
   // 3. The snapshot.
-  if (taken == kMaxRxPerStep) {
-    next = 0U; // the ring may hold more
-  }
-  if ((co->CANmodule->CANtxCount != 0U) && (next > kTxRetryUs)) {
-    next = kTxRetryUs;
-  }
   const kb::iface::CanControllerStatus bus = can_.BusStatus();
   status_.nmt = NmtOf(CO_NMT_getInternalState(co->NMT));
   status_.error_register = CO_getErrorRegister(co->em);
@@ -341,7 +356,7 @@ kb::Status DeviceNode::Step(kb::Instant now) noexcept {
   status_.tx_refused = stack.port.tx_refused;
   status_.tx_waiting = co->CANmodule->CANtxCount;
   status_.owner_violations = stack.port.owner_violations;
-  status_.next_wake_us = next;
+  status_.next_wake_us = NextWake(next, taken, *co->CANmodule);
   return status;
 }
 

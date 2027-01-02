@@ -177,3 +177,13 @@ KB_TEST("health journal: the records survive a reset of the journal object") {
   KB_CHECK_EQ(fault.Value().source, 4U);
   KB_CHECK_EQ(fault.Value().detail, 8U);
 }
+
+KB_TEST("health journal: a stall of the first watch is written when it is the first thing seen") {
+  Store store{};
+  Journal journal{store};
+  KB_REQUIRE(journal.Open().IsOk());
+  h::HealthJournal<Journal, 1U> hj{journal};
+  h::LivenessVerdict v{};
+  v.stale = 0x1U;
+  KB_CHECK_EQ(hj.ObserveLiveness(v, kAt).Value(), 1U);
+}

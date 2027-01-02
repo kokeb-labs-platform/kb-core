@@ -54,6 +54,12 @@ if(KB_CANOPEN_STACK)
   target_link_libraries(kb_canopen_stack PUBLIC kb_canopen_api)
   # kb-core's own two files get the strict flags; the stack's C sources get none of them.
   set_source_files_properties(${_kb_co_glue} PROPERTIES COMPILE_OPTIONS "${KB_STRICT_FLAGS}")
+  if((KB_BUILD_TESTS OR KB_BUILD_FUZZERS) AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    # CO_CANopenInit steps its pointer to 0x1200 past the last SDO server. The dictionary has one server and no 0x1200,
+    # so it steps a null pointer it never reads: undefined by the letter of C, and UBSan stops there. Only this check,
+    # only in this file, only in test builds; every other ASan and UBSan check stays on for the stack.
+    set_source_files_properties("${_kb_co}/CANopen.c" PROPERTIES COMPILE_OPTIONS "-fno-sanitize=pointer-overflow")
+  endif()
   # The part's INTERFACE target brings the stack to a HAL that builds kb-core in its tree.
   target_link_libraries(kb_canopen INTERFACE $<BUILD_INTERFACE:kb_canopen_stack>)
 
@@ -73,4 +79,7 @@ endif()
 
 if(KB_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
   add_subdirectory(tests)
+endif()
+if(KB_BUILD_TESTS AND KB_CANOPEN_STACK AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/fuzz/CMakeLists.txt")
+  add_subdirectory(fuzz)
 endif()

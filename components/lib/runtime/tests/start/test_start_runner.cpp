@@ -216,11 +216,11 @@ KB_TEST("presence: from a handler's health, and from a failed probe") {
   KB_CHECK(rt::PresenceFromHealth(h) == kb::Presence::Probing);
   h.state = kb::handlers::HealthState::Unknown;
   KB_CHECK(rt::PresenceFromHealth(h) == kb::Presence::Probing);
-  KB_CHECK(rt::PresenceFromFailure(kb::Status::NoDevice) == kb::Presence::Absent);
-  KB_CHECK(rt::PresenceFromFailure(kb::Status::CrcMismatch) == kb::Presence::Absent);
-  KB_CHECK(rt::PresenceFromFailure(kb::Status::Timeout) == kb::Presence::Absent);
-  KB_CHECK(rt::PresenceFromFailure(kb::Status::Fault) == kb::Presence::Faulted);
-  KB_CHECK(rt::PresenceFromFailure(kb::Status::Ok) == kb::Presence::Probing);
+  KB_CHECK(rt::PresenceFromFailure(kb_test::Rt(kb::Status::NoDevice)) == kb::Presence::Absent);
+  KB_CHECK(rt::PresenceFromFailure(kb_test::Rt(kb::Status::CrcMismatch)) == kb::Presence::Absent);
+  KB_CHECK(rt::PresenceFromFailure(kb_test::Rt(kb::Status::Timeout)) == kb::Presence::Absent);
+  KB_CHECK(rt::PresenceFromFailure(kb_test::Rt(kb::Status::Fault)) == kb::Presence::Faulted);
+  KB_CHECK(rt::PresenceFromFailure(kb_test::Rt(kb::Status::Ok)) == kb::Presence::Probing);
 }
 
 // Review 2 B2: five parts of one owner context, no dependencies, the default budget (100 ms) and
@@ -405,4 +405,17 @@ KB_TEST("runner: a call is made while any budget is left, even when it overruns 
     runner.Step(Ms(t * 12U), view, targets);
   }
   KB_CHECK_EQ(targets.probes[0], 10U); // after 9 calls 1 us was left: a 10th call
+}
+
+KB_TEST("runner: a probe that ends in Timeout is tried again within the "
+        "attempt, like Busy") {
+  Runner runner{};
+  FakeTargets targets{};
+  targets.answer[Row(Part::Bus)] = rt::MakeProbeStep(rt::ProbeState::Failed, kb::Status::Timeout);
+  runner.Step(Ms(0U), ViewOf(runner), targets);
+  KB_CHECK(runner.State(Part::Bus) == rt::RunState::Probing);
+  targets.answer[Row(Part::Bus)] = rt::MakeProbeStep(rt::ProbeState::Ready);
+  runner.Step(Ms(1U), ViewOf(runner), targets);
+  KB_CHECK(runner.State(Part::Bus) == rt::RunState::Serving);
+  KB_CHECK_EQ(targets.begins[Row(Part::Bus)], 1U); // the same attempt
 }

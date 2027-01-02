@@ -1247,3 +1247,22 @@ KB_TEST("threads: an owner-bus hold taken from another task and the owner's pass
   KB_CHECK_EQ(st.holds, held_calls);
   KB_CHECK(st.violations >= refused); // refused holds, and passes refused during a hold
 }
+
+KB_TEST("threads: after a late flag in the middle of a wait, the caller waits only the time left") {
+  static h::RequestChannel<Command, Reply, 2U> ch{};
+  KB_REQUIRE(ch.Create().IsOk());
+  const kb::Result<uint32_t> slot = ch.Post(h::RequestKind::Command, Command{});
+  KB_REQUIRE(slot.IsOk());
+  auto set_late = [&slot]() noexcept {
+    SleepUs(300000U);
+    h::RequestChannelTestPeer::LateFlag(ch, slot.Value());
+  };
+  Task other{};
+  const uint64_t begin = NowUs();
+  KB_REQUIRE(other.Launch(set_late));
+  KB_CHECK_EQ(ch.Wait(slot.Value(), Milliseconds{400U}).Error(), Status::Timeout);
+  const uint64_t took = NowUs() - begin;
+  KB_REQUIRE(other.Finish());
+  KB_CHECK(took >= 400000U);
+  KB_CHECK(took < 900000U); // 400 ms in all, not another 400 ms or more from the flag on
+}
