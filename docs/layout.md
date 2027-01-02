@@ -21,9 +21,9 @@ a check fails when one still names a retired location.
 | --- | --- |
 | `components/lib/` | The four parts: `utils`, `rtos`, `interfaces`, `handlers` (one CMake target and package each) |
 | `components/ports/` | `esp32` (own CMake project, moves to `port-esp32`) and `host` (the std::thread RTOS backend, built in kb-core's project) |
-| `components/drivers/` | Driver submodules pinned to release or rc tags, and `drivers.lock.yml` |
+| `components/drivers/` | Driver submodules pinned to release or rc tags, `drivers.lock.yml` and `handler-ranges.yml` |
 | `examples/` | Programs built in CI and shown in these pages; [the example index](examples.md) |
-| `catalog/` | `compat.yml` (generated) and the JSON schemas in `catalog/schemas/` |
+| `catalog/` | `compat.yml` (generated), the compatibility records in `catalog/compat/` and the JSON schemas in `catalog/schemas/` |
 | `dts/` | Generic devicetree bindings with the `kb,` prefix (provisional, [ADR-0034](adr/ADR-0034-devicetree-board-description.md)) |
 | `tests/`, `tools/`, `docs/`, `configurator/` | Repository tests, tools, this site, the hosted configurator |
 | `third_party/` | Pinned third-party sources used for tests and cross builds (SOUP): the Eclipse ThreadX submodule |

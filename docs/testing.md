@@ -80,6 +80,7 @@
 | Layering and poison build | `ci-layering.yml` | `ru-layering` |
 | compat.yml | `ci-catalog.yml` | `ru-catalog` |
 | Layout allowlist, retired locations, example index | `ci-layout.yml` | - (`tools/layout`, `tools/examples`) |
+| Driver ranges and compatibility records | `ci-layout.yml` | - (`tools/compat`) |
 | Release lock, SBOM, CVE scan, licence report | `release.yml` | `ru-release-evidence` |
 
 **Not re-run for driver content**: unit tests, coverage, mutation, fuzzing, MISRA, clang-tidy, cppcheck,

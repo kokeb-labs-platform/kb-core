@@ -1,0 +1,9 @@
+---
+# The driver versions each handler of this kb-core revision supports (ADR-0045 point 3). A handler without a line here
+# supports its pin in drivers.lock.yml only.
+#
+# Lower end: the oldest driver version tested. Upper end (not included, with its release candidates): the next breaking
+# version, which is the next minor before 1.0 and the next major after. tools/compat/compat.py check verifies the form
+# and that the pin is in the range. Being in range is not evidence: the records are in catalog/compat/.
+ranges:
+  se05x: ">=0.1.0-rc.2 <0.2.0"

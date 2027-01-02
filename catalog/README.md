@@ -7,3 +7,6 @@ Every release attaches it, next to the release lock and the evidence files (ADR-
 and the hosted configurator (ADR-0013) read it. After a port moves out, it also holds a kb-core x port row.
 
 Generator spec: `tools/catalog/README.md`.
+
+`compat/<kb-core version>/<driver>.json`: what is known about a driver version with the handler of that kb-core release
+(ADR-0045). Written by `tools/compat/compat.py`, only ever added to.

@@ -8,6 +8,8 @@ Rules:
 - A pin is always the commit of a release tag (`vX.Y.Z`) or release-candidate tag (`vX.Y.Z-rc.N`) whose CI gate
   passed; never `main`, never a branch (ADR-0012). `drivers.lock.yml` names the tag, the commit and the kind, and
   CI checks them against the gitlink and the driver's `driver.yml` (pin hygiene, ADR-0004).
+- `handler-ranges.yml` holds the driver versions each handler supports (ADR-0045). A handler without a line supports its
+  pin only.
 - Never edit a file inside a submodule. A driver change is made in the driver's repository and released there.
 - kb-core does not re-run the driver's own tests, fuzzing, mutation, coverage or MISRA scan; it runs
   integration (bindings, configurations, examples) on top of them.
