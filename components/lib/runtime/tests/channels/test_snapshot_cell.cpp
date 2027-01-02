@@ -51,7 +51,7 @@ static_assert((rt::kWordsOf<Bytes<1U>> == 1U) && (rt::kWordsOf<Bytes<4U>> == 1U)
               (rt::kWordsOf<Bytes<5U>> == 2U));
 static_assert(sizeof(rt::SnapshotCell<Obs>) == (4U * (1U + rt::kWordsOf<Obs>)));
 
-constexpr rt::FreshnessPolicy kPolicy{100U, 1000U};
+constexpr rt::FreshnessPolicy kPolicy{.stale_after_us = 100U, .fail_after_us = 1000U};
 
 // The value's bytes come back unchanged and the bytes past it in the last word are zero.
 template <std::size_t N>
@@ -63,7 +63,7 @@ bool CopyRoundTrip() noexcept {
       v.b[i] = static_cast<uint8_t>((round * 29U) + (static_cast<uint32_t>(i) * 13U) + 1U);
     }
     const rt::Words<Bytes<N>> w = rt::ToWords(v);
-    const Bytes<N> back = rt::FromWords<Bytes<N>>(w);
+    const auto back = rt::FromWords<Bytes<N>>(w);
     const auto bytes = std::bit_cast<std::array<uint8_t, 4U * rt::kWordsOf<Bytes<N>>>>(w);
     for (std::size_t i = 0U; i < N; ++i) {
       ok = ok && (back.b[i] == v.b[i]) && (bytes[i] == v.b[i]);
@@ -118,8 +118,8 @@ KB_TEST("shared word: a value with floats and explicit reserved bytes survives a
   };
   static_assert(sizeof(Mixed) == (sizeof(float) + 4U + sizeof(double)), "Mixed has no padding");
   static_assert(rt::CellValue<Mixed>, "floats are fine in a cell; padding is not");
-  const Mixed in{-0.0F, 0xA5U, {}, 1234.5678};
-  const Mixed out = rt::FromWords<Mixed>(rt::ToWords(in));
+  const Mixed in{.pressure_kpa = -0.0F, .flags = 0xA5U, .reserved = {}, .flow = 1234.5678};
+  const auto out = rt::FromWords<Mixed>(rt::ToWords(in));
   KB_CHECK(std::signbit(out.pressure_kpa) && (out.pressure_kpa == 0.0F));
   KB_CHECK_EQ(out.flags, 0xA5U);
   KB_CHECK(out.flow == 1234.5678);
@@ -207,7 +207,8 @@ KB_TEST("M8: a value republished unchanged is fresh; a frozen writer ages on the
 }
 
 KB_TEST("review 2 M1: a writer that dies mid-publish leaves an old value that ages, never Ok") {
-  constexpr rt::FreshnessPolicy kMs{100000U, 200000U}; // stale at 100 ms, failed at 200 ms
+  constexpr rt::FreshnessPolicy kMs{.stale_after_us = 100000U,
+                                    .fail_after_us = 200000U}; // stale at 100 ms, failed at 200 ms
   rt::SnapshotCell<Obs> cell{};
   rt::SnapshotReader<Obs> in{cell};
   cell.Publish(MakeObs(0U, 0U));
@@ -289,8 +290,8 @@ KB_TEST("M7: a reader never writes the cell, never invents a sequence, and keeps
     cell.Publish(MakeObs(i, i));
     const uint32_t seq_before = rt::Load(cell.seq, std::memory_order_acquire);
     const auto words_before = rt::LoadWords(cell.words, std::memory_order_acquire);
-    const kb::Reading<Obs> ra = a.Read(kb::Instant{i * 10U}, kPolicy);
-    const kb::Reading<Obs> rb = b.Read(kb::Instant{i * 10U}, kPolicy);
+    const kb::Reading<Obs> ra = a.Read(kb::Instant{uint64_t{i} * 10U}, kPolicy);
+    const kb::Reading<Obs> rb = b.Read(kb::Instant{uint64_t{i} * 10U}, kPolicy);
     KB_CHECK_EQ(rt::Load(cell.seq, std::memory_order_acquire), seq_before);
     KB_CHECK(rt::LoadWords(cell.words, std::memory_order_acquire) == words_before);
     KB_CHECK_EQ(ra.sample_seq, cell.Publishes()); // exactly the writer's count, never +1

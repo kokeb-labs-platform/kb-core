@@ -352,7 +352,8 @@ private:
 
   template <typename Cell, std::size_t N, std::size_t... I>
   [[nodiscard]] static std::array<SnapshotReader<Cell>, N> makeReadersAt(
-      const std::array<const SnapshotCell<Cell>*, N>& cells, std::index_sequence<I...>) noexcept {
+      const std::array<const SnapshotCell<Cell>*, N>& cells,
+      std::index_sequence<I...> /*rows*/) noexcept {
     return {SnapshotReader<Cell>{cells[I]}...};
   }
 
@@ -500,7 +501,7 @@ private:
   std::array<SnapshotReader<ContextStatus<T>>, kContexts> context_readers_;
   std::array<SnapshotReader<DomainStatus<T>>, kDomains> domain_readers_;
   FreshnessPolicy policy_;
-  kb::Instant refreshed_{}; ///< `now` of the last Refresh(); the ages are measured to it.
+  kb::Instant refreshed_; ///< `now` of the last Refresh(); the ages are measured to it.
   std::array<PresenceEntry<Part>, kParts> entries_{};
 };
 

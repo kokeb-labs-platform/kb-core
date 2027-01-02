@@ -31,6 +31,9 @@ constexpr uint32_t kTxRetryUs =
     1000U; // a frame the controller had no slot for is tried again after this
 constexpr uint32_t kMaxRxPerStep =
     64U; // frames taken from the ring in one Step; more wait for the next one
+
+// "false" in the stack's own boolean type.
+constexpr bool_t kNo = 0U;
 constexpr uint16_t kFirstHeartbeatMs = 500U;
 constexpr uint16_t kSdoTimeoutMs = 1000U;
 // Master heartbeat lost or bus-off: leave Operational (CiA 301 default behaviour).
@@ -43,9 +46,9 @@ struct Stack {
   bool in_use{false}; ///< A node is started.
   CO_t* co{nullptr};
   OD_extension_t manufacturer_extension{};
-  std::optional<OdU32Ref> manufacturer{};
+  std::optional<OdU32Ref> manufacturer;
   /// The communication objects (0x1000 to 0x1FFF) as the image holds them before the first start.
-  std::optional<OD_PERSIST_COMM_t> power_on{};
+  std::optional<OD_PERSIST_COMM_t> power_on;
 };
 
 Stack& TheStack() noexcept {
@@ -94,9 +97,9 @@ constexpr OD_size_t kU32Bytes = 4U;
 
 // 0x2000 read: the bound object's value, little endian. The object has one sub-index, so the stream
 // (whose type the stack fixes) is not needed here or in the write.
-ODR_t KbOd2000Read(OD_stream_t* /*stream*/, void* buf, OD_size_t count, OD_size_t* countRead) {
+ODR_t KbOd2000Read(OD_stream_t* /*stream*/, void* buf, OD_size_t count, OD_size_t* count_read) {
   Stack& stack = TheStack();
-  if ((buf == nullptr) || (countRead == nullptr) || !stack.manufacturer.has_value()) {
+  if ((buf == nullptr) || (count_read == nullptr) || !stack.manufacturer.has_value()) {
     return ODR_DEV_INCOMPAT;
   }
   if (count < kU32Bytes) {
@@ -106,16 +109,16 @@ ODR_t KbOd2000Read(OD_stream_t* /*stream*/, void* buf, OD_size_t count, OD_size_
   const ODR_t result = ToOdr(stack.manufacturer->Read(value));
   if (result == ODR_OK) {
     static_cast<void>(CO_setUint32(buf, value));
-    *countRead = kU32Bytes;
+    *count_read = kU32Bytes;
   }
   return result;
 }
 
 // 0x2000 write: one whole 32-bit value to the bound object.
 ODR_t KbOd2000Write(OD_stream_t* /*stream*/, const void* buf, OD_size_t count,
-                    OD_size_t* countWritten) {
+                    OD_size_t* count_written) {
   Stack& stack = TheStack();
-  if ((buf == nullptr) || (countWritten == nullptr) || !stack.manufacturer.has_value()) {
+  if ((buf == nullptr) || (count_written == nullptr) || !stack.manufacturer.has_value()) {
     return ODR_DEV_INCOMPAT;
   }
   if (count < kU32Bytes) {
@@ -126,7 +129,7 @@ ODR_t KbOd2000Write(OD_stream_t* /*stream*/, const void* buf, OD_size_t count,
   }
   const ODR_t result = ToOdr(stack.manufacturer->Write(CO_getUint32(buf)));
   if (result == ODR_OK) {
-    *countWritten = kU32Bytes;
+    *count_written = kU32Bytes;
   }
   return result;
 }
@@ -179,7 +182,7 @@ kb::Status BuildStack(const NodeConfig& config, const OdBinding& od) noexcept {
   }
   if (err == CO_ERROR_NO) {
     err = CO_CANopenInit(co, nullptr, nullptr, OD, nullptr, kNmtControl, kFirstHeartbeatMs,
-                         kSdoTimeoutMs, 0U, false, config.node_id, &err_info);
+                         kSdoTimeoutMs, 0U, kNo, config.node_id, &err_info);
   }
   if (err == CO_ERROR_NO) {
     err = CO_CANopenInitPDO(co, co->em, OD, config.node_id, &err_info);
@@ -327,8 +330,8 @@ kb::Status DeviceNode::Step(kb::Instant now) noexcept {
 
   // 2. The stack's timers, SYNC and PDO.
   uint32_t next = kNoTimer;
-  const CO_NMT_reset_cmd_t reset = CO_process(co, false, elapsed, &next);
-  const bool sync = CO_process_SYNC(co, elapsed, &next);
+  const CO_NMT_reset_cmd_t reset = CO_process(co, kNo, elapsed, &next);
+  const bool_t sync = CO_process_SYNC(co, elapsed, &next);
   CO_process_RPDO(co, sync, elapsed, &next);
   CO_process_TPDO(co, sync, elapsed, &next);
 

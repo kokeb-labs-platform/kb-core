@@ -344,7 +344,7 @@ public:
   }
 
 private:
-  FakeBlobStoreMedium medium_{};
+  FakeBlobStoreMedium medium_;
   TwoCopyBlobStore<FakeBlobStoreMedium> store_{medium_, kLayout};
 };
 

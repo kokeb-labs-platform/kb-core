@@ -34,6 +34,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Fixed
 
+- **CI: clang-tidy checks kb-core again.** clang-tidy 18 in the host job rejected the key `ExcludeHeaderFilterRegex` of
+  `_config/.clang-tidy`, analysed nothing and passed with 0 findings. The key is gone and every finding is fixed or has
+  a suppression with its reason. `tools/preflight.sh` now fails when clang-tidy cannot analyse a file.
+  Interface change (editorial): `CanRxFrame::at` loses a redundant `{}`, and two nested conditionals of
+  `TwoCopyBlobStore` are `if` statements; no port can notice.
 - **An older kb-core gives the drivers it shipped with.** An image that names an older kb-core and no driver version got
   today's pins: kb-core v0.1.0-rc.5 with mcp9700 gave driver rc.3, which the rc.5 binding does not build against. The
   catalogue now records the pins of each kb-core release (`pins`, from its own `drivers.lock.yml`), and `kb resolve`,

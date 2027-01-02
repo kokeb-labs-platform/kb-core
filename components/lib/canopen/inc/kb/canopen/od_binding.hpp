@@ -99,6 +99,8 @@ struct OdIdentity {
 };
 
 /** @brief What a product binds to the node's object dictionary (see the file note). */
+// A binding cannot be made without its `manufacturer`, which has no default constructor.
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
 struct OdBinding {
   OdIdentity identity;   ///< Values of 0x1000 and 0x1018.
   uint16_t heartbeat_ms; ///< Default of 0x1017 (0: no heartbeat until a master writes it).

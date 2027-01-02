@@ -282,6 +282,7 @@ public:
    */
   template <typename Handler>
     requires RingHandler<Handler, Req, Reply>
+  // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): called once per request, so never moved
   std::size_t Drain(Handler&& handler, std::size_t max) noexcept {
     std::size_t taken = 0U;
     const uint32_t head = Load(cell_->head, std::memory_order_acquire);

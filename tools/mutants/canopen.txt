@@ -12,8 +12,9 @@ CO-02 | components/lib/canopen/inc/kb/canopen/cia402.hpp | the word 0x07 is Disa
 +   } else if (state != State::ReadyToSwitchOn) {
 
 CO-03 | components/lib/canopen/inc/kb/canopen/cia402.hpp | a fault detected in the Fault state starts a new fault reaction (T13 from Fault)
--     kAllStates & static_cast<uint8_t>(~(Bit(State::FaultReactionActive) | Bit(State::Fault))));
-+     kAllStates & static_cast<uint8_t>(~Bit(State::FaultReactionActive)));
+-     static_cast<uint8_t>(uint32_t{kAllStates} & ~(uint32_t{Bit(State::FaultReactionActive)} |
+-                                                   uint32_t{Bit(State::Fault)}));
++     static_cast<uint8_t>(uint32_t{kAllStates} & ~uint32_t{Bit(State::FaultReactionActive)});
 
 CO-04 | components/lib/canopen/inc/kb/canopen/cia402.hpp | T16 (enable operation in quick stop active) applies for every quick stop option
 - Action::Enable, Guard::QuickStopStays}
@@ -36,8 +37,8 @@ CO-08 | components/lib/canopen/inc/kb/canopen/cia402.hpp | mode 5 (reserved) has
 +   return (value >= 0) && (value <= 10);
 
 CO-09 | components/lib/canopen/inc/kb/canopen/cia402.hpp | quick stop code 5 coasts instead of ramping
--     {OptionObject::QuickStop, 5, StopKind::SlowRamp},
-+     {OptionObject::QuickStop, 5, StopKind::Coast},
+-     {.object = OptionObject::QuickStop, .code = 5, .kind = StopKind::SlowRamp},
++     {.object = OptionObject::QuickStop, .code = 5, .kind = StopKind::Coast},
 
 CO-10 | components/lib/canopen/inc/kb/canopen/cia402.hpp | an unsupported option code is reported as InvalidArgument, not OutOfRange
 -   kb::Result<StopKind> result = kb::Result<StopKind>::Failure(kb::Status::OutOfRange);
@@ -64,8 +65,8 @@ CO-15 | components/lib/canopen/inc/kb/canopen/cia402.hpp | the end of a quick st
 + Trigger::StopDone, State::SwitchOnDisabled, Action::None,
 
 CO-16 | components/lib/canopen/inc/kb/canopen/cia402.hpp | quick stop active shows the statusword of operation enabled
--     {State::QuickStopActive, 0x006FU, 0x0007U},
-+     {State::QuickStopActive, 0x006FU, 0x0027U},
+-     {.state = State::QuickStopActive, .mask = 0x006FU, .value = 0x0007U},
++     {.state = State::QuickStopActive, .mask = 0x006FU, .value = 0x0027U},
 
 CO-17 | components/lib/canopen/inc/kb/canopen/cia402.hpp | abort connection code 3 raises disable voltage instead of quick stop
 -     result = kb::Result<Trigger>::Success(Trigger::QuickStop);
@@ -102,16 +103,16 @@ CO-24 | components/lib/canopen/inc/kb/canopen/cia402.hpp | a refused option code
 + ValueOr(StopKind::QuickRamp)
 
 CO-25 | components/lib/canopen/inc/kb/canopen/cia402.hpp | 0x605E code 2 selects the slow-down ramp
--     {OptionObject::FaultReaction, 2, StopKind::QuickRamp},
-+     {OptionObject::FaultReaction, 2, StopKind::SlowRamp},
+-     {.object = OptionObject::FaultReaction, .code = 2, .kind = StopKind::QuickRamp},
++     {.object = OptionObject::FaultReaction, .code = 2, .kind = StopKind::SlowRamp},
 
 CO-26 | components/lib/canopen/inc/kb/canopen/cia402.hpp | quick stop code 2 uses the slow-down ramp
--     {OptionObject::QuickStop, 2, StopKind::QuickRamp},
-+     {OptionObject::QuickStop, 2, StopKind::SlowRamp},
+-     {.object = OptionObject::QuickStop, .code = 2, .kind = StopKind::QuickRamp},
++     {.object = OptionObject::QuickStop, .code = 2, .kind = StopKind::SlowRamp},
 
 CO-27 | components/lib/canopen/boundary/co_driver_kb.cpp | a frame the controller has no slot for is dropped instead of kept queued for a later round
--       buffer->bufferFull = true;
-+       buffer->bufferFull = false;
+-       buffer->bufferFull = kbb::kYes;
++       buffer->bufferFull = kbb::kNo;
 
 CO-28 | components/lib/canopen/boundary/device_node.cpp | the node does not ask to be run again soon while a frame waits for a transmit slot
 -   if ((module.CANtxCount != 0U) && (due > kTxRetryUs)) {
@@ -153,10 +154,10 @@ CO-36 | components/lib/canopen/boundary/co_driver_kb.cpp | a receive object igno
 CO-37 | components/lib/canopen/boundary/co_driver_kb.cpp | re-initialising a waiting transmit object leaves it in the waiting count
 -     CANmodule->CANtxCount = static_cast<uint16_t>(CANmodule->CANtxCount - 1U);
 -   }
--   buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | (rtr ? 0x8000U : 0U);
+-   buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | ((rtr != kbb::kNo) ? 0x8000U : 0U);
 +     static_cast<void>(CANmodule->CANtxCount);
 +   }
-+   buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | (rtr ? 0x8000U : 0U);
++   buffer.ident = static_cast<uint32_t>(ident & 0x07FFU) | ((rtr != kbb::kNo) ? 0x8000U : 0U);
 
 CO-38 | components/lib/canopen/boundary/co_driver_kb.cpp | clearing pending SYNC PDOs reports late although no queued frame was dropped
 -   if (deleted) {

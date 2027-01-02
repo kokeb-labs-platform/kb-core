@@ -303,10 +303,10 @@ public:
       const CopyState* newest = copies.Newest();
       const bool gone = (newest != nullptr) ? (newest->kind == blob_format::kKindTombstone)
                                             : (!copies.a.marked && !copies.b.marked);
-      status = (copies.Fault() != kb::Status::Ok)
-                   ? copies.Fault()
-                   : (gone ? kb::Status::Ok
-                           : commit(*slot, copies, blob_format::kKindTombstone, {}, gate));
+      status = copies.Fault();
+      if ((status == kb::Status::Ok) && !gone) {
+        status = commit(*slot, copies, blob_format::kKindTombstone, {}, gate);
+      }
     }
     return status;
   }
@@ -514,8 +514,10 @@ private:
       const CopyState back = inspect(next.offset, capacityOf(slot));
       const bool same = back.intact && (back.sequence == next.sequence) &&
                         (back.kind == next.kind) && (back.crc == next.crc);
-      status =
-          (back.fault != kb::Status::Ok) ? back.fault : (same ? kb::Status::Ok : kb::Status::Fault);
+      status = back.fault;
+      if ((status == kb::Status::Ok) && !same) {
+        status = kb::Status::Fault;
+      }
     }
     return status;
   }

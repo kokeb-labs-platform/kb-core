@@ -32,7 +32,8 @@ static_assert(kb::Outcome{}.Ticket() == 0U, "a default outcome has no ticket");
 
 using Set5 = kb::PartSet<Part, 5U>;
 
-// The values of Presence and CompletionState cross images (a PartRow, a ring record): they are fixed.
+// The values of Presence and CompletionState cross images (a PartRow, a ring record): they are
+// fixed.
 static_assert((static_cast<uint8_t>(kb::Presence::NotFitted) == 0U) &&
               (static_cast<uint8_t>(kb::Presence::Probing) == 1U) &&
               (static_cast<uint8_t>(kb::Presence::Ok) == 2U) &&
@@ -165,25 +166,29 @@ KB_TEST("part set: insert, erase, contains, count, set algebra, first, equality"
   KB_CHECK(s.Contains(Part::B) && s.Contains(Part::E) && !s.Contains(Part::A));
   KB_CHECK_EQ(s.Count(), 2U);
   KB_CHECK(s.First(Part::A) == Part::B);
-  s.Insert(static_cast<Part>(kb_test::Rt<uint8_t>(40U))); // out of range: ignored
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): a value that is no part
+  const auto no_part = static_cast<Part>(kb_test::Rt<uint8_t>(40U));
+  s.Insert(no_part); // out of range: ignored
   KB_CHECK_EQ(s.Count(), 2U);
-  KB_CHECK(!s.Contains(static_cast<Part>(kb_test::Rt<uint8_t>(40U))));
+  KB_CHECK(!s.Contains(no_part));
   Set5 t{};
   t.Insert(Part::E).Insert(Part::C);
   KB_CHECK_EQ(s.Union(t).Count(), 3U);
   KB_CHECK_EQ(s.Intersect(t).Count(), 1U);
   KB_CHECK(s.Minus(t).Contains(Part::B) && !s.Minus(t).Contains(Part::E));
-  s.Erase(Part::B).Erase(static_cast<Part>(kb_test::Rt<uint8_t>(40U)));
+  s.Erase(Part::B).Erase(no_part);
   KB_CHECK(s.First(Part::A) == Part::E);
   KB_CHECK(Set5{}.First(Part::D) == Part::D);
   KB_CHECK(Set5{}.Insert(Part::A).First(Part::D) == Part::A); // part 0 is found
   // Exactly one past the last part is out of range: never inserted, counted or contained.
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): a value that is no part
   const auto past = static_cast<Part>(kb_test::Rt<uint8_t>(5U));
   KB_CHECK(!Set5::InRange(past));
   KB_CHECK_EQ(Set5{}.Insert(past).Count(), 0U);
-  enum class Word : uint8_t { Zero = 0, Last = 31 };
+  enum class Word : uint8_t {}; // 32 unnamed parts
+  constexpr Word kLastOfWord{31U};
   using Word32 = kb::PartSet<Word, 32U>;
-  KB_CHECK(Word32{}.First(Word::Last) == Word::Last); // a full word: no read past it
+  KB_CHECK(Word32{}.First(kLastOfWord) == kLastOfWord); // a full word: no read past it
   Word32 full{};
   for (uint8_t i = 0U; i < 32U; ++i) {
     full.Insert(static_cast<Word>(i));
@@ -196,7 +201,7 @@ KB_TEST("part set: insert, erase, contains, count, set algebra, first, equality"
 }
 
 KB_TEST("part set: sizes past one word (40 parts) keep every bit") {
-  enum class Many : uint8_t { First = 0, Last = 39 };
+  enum class Many : uint8_t {}; // 40 unnamed parts
   kb::PartSet<Many, 40U> s{};
   for (uint8_t i = 0U; i < 40U; i = static_cast<uint8_t>(i + 3U)) {
     s.Insert(static_cast<Many>(i));

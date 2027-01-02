@@ -45,22 +45,22 @@
 #include <cstdint>
 #include <type_traits>
 
+// KB_UTILS_ATOMIC_RMW_IS_MASKED is defined when the helpers take the masked body: the build says so
+// with KB_UTILS_ATOMIC_RMW_MASKED (0 or 1), or this core has no atomic read-modify-write
+// instruction.
 #if defined(KB_UTILS_ATOMIC_RMW_MASKED)
 #if (KB_UTILS_ATOMIC_RMW_MASKED != 0) && (KB_UTILS_ATOMIC_RMW_MASKED != 1)
 #error "KB_UTILS_ATOMIC_RMW_MASKED must be 0 or 1"
 #endif
+#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#define KB_UTILS_ATOMIC_RMW_IS_MASKED
+#endif
 #elif defined(__ARM_ARCH_6M__) || defined(__ARM_ARCH_8M_BASE__) ||                                 \
     (defined(__riscv) && !defined(__riscv_atomic))
-/// 1 when this core has no atomic read-modify-write instruction, so the helpers take the masked
-/// body; 0 otherwise. Set from the core's instruction-set macros; a build may define it to 0 or 1.
-#define KB_UTILS_ATOMIC_RMW_MASKED 1
-#else
-/// 1 when this core has no atomic read-modify-write instruction, so the helpers take the masked
-/// body; 0 otherwise. Set from the core's instruction-set macros; a build may define it to 0 or 1.
-#define KB_UTILS_ATOMIC_RMW_MASKED 0
+#define KB_UTILS_ATOMIC_RMW_IS_MASKED
 #endif
 
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
 extern "C" {
 /// Masks interrupts on this core (and takes the chip's spin lock on a multi-core part); returns the
 /// state to restore. Defined by the port.
@@ -77,7 +77,7 @@ template <typename T>
 concept AtomicWord =
     (std::is_integral_v<T> || std::is_enum_v<T>) && (sizeof(T) <= sizeof(uint32_t));
 
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
 namespace detail {
 /// Runs `step(old) -> new` on `a` as one atomic step on a core without read-modify-write
 /// instructions, and returns the old value. The signal fences keep the compiler from moving other
@@ -99,7 +99,7 @@ T Masked(std::atomic<T>& a, Step step) noexcept {
 template <AtomicWord T>
   requires(std::is_integral_v<T> && !std::is_same_v<T, bool>)
 T FetchAdd(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order) noexcept {
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
   static_cast<void>(order);
   return detail::Masked(a, [v](T old) noexcept { return static_cast<T>(old + v); });
 #else
@@ -111,7 +111,7 @@ T FetchAdd(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order
 template <AtomicWord T>
   requires(std::is_integral_v<T> && !std::is_same_v<T, bool>)
 T FetchSub(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order) noexcept {
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
   static_cast<void>(order);
   return detail::Masked(a, [v](T old) noexcept { return static_cast<T>(old - v); });
 #else
@@ -123,7 +123,7 @@ T FetchSub(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order
 template <AtomicWord T>
   requires(std::is_unsigned_v<T> && !std::is_same_v<T, bool>)
 T FetchAnd(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order) noexcept {
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
   static_cast<void>(order);
   return detail::Masked(a, [v](T old) noexcept { return static_cast<T>(old & v); });
 #else
@@ -135,7 +135,7 @@ T FetchAnd(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order
 template <AtomicWord T>
   requires(std::is_unsigned_v<T> && !std::is_same_v<T, bool>)
 T FetchOr(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order) noexcept {
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
   static_cast<void>(order);
   return detail::Masked(a, [v](T old) noexcept { return static_cast<T>(old | v); });
 #else
@@ -146,7 +146,7 @@ T FetchOr(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order)
 /// `a = v` as one atomic step; returns the old value.
 template <AtomicWord T>
 T Exchange(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order) noexcept {
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
   static_cast<void>(order);
   return detail::Masked(a, [v](T) noexcept { return v; });
 #else
@@ -159,7 +159,7 @@ T Exchange(std::atomic<T>& a, std::type_identity_t<T> v, std::memory_order order
 template <AtomicWord T>
 bool CompareExchange(std::atomic<T>& a, T& expected, std::type_identity_t<T> desired,
                      std::memory_order success, std::memory_order failure) noexcept {
-#if KB_UTILS_ATOMIC_RMW_MASKED == 1
+#if defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)
   static_cast<void>(success);
   static_cast<void>(failure);
   const T want = expected;

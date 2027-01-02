@@ -50,7 +50,7 @@ constexpr std::array<Quality, 6U> kAll{Quality::NotYet, Quality::Ok,         Qua
 
 kb::Reading<Pressure> Producer(Quality q, uint32_t seq, uint64_t at_us) noexcept {
   kb::Reading<Pressure> r{};
-  r.value = Pressure{101.3F, 7U};
+  r.value = Pressure{.kpa = 101.3F, .status = 7U};
   r.quality = q;
   r.sample_seq = seq;
   r.sampled_at_us = at_us;
@@ -77,7 +77,7 @@ Quality MergedWord(Quality reader, uint32_t word) noexcept {
   return rt::FromCell(Seen(reader, cell)).quality;
 }
 
-constexpr rt::FreshnessPolicy kPolicy{100U, 1000U};
+constexpr rt::FreshnessPolicy kPolicy{.stale_after_us = 100U, .fail_after_us = 1000U};
 
 } // namespace
 

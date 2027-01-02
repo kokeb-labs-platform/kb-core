@@ -26,23 +26,16 @@ IF-05 | components/lib/interfaces/inc/kb/interfaces/two_copy_blob_store.hpp | th
 +               ? medium_->Program(next.offset, std::span<const uint8_t>{region}.first(kHeaderRegion))
 
 IF-06 | components/lib/interfaces/inc/kb/interfaces/two_copy_blob_store.hpp | a write is read back before it reports Ok
--       status =
--           (back.fault != kb::Status::Ok) ? back.fault : (same ? kb::Status::Ok : kb::Status::Fault);
-+       static_cast<void>(same);
-+       status = back.fault;
+-       if ((status == kb::Status::Ok) && !same) {
++       if ((status == kb::Status::Ok) && !same && false) {
 
 IF-07 | components/lib/interfaces/inc/kb/interfaces/two_copy_blob_store.hpp | Read checks the bytes it returns against the CRC again
 -       } else if (crcOf(from, payload) != from.crc) {
 +       } else if (false) {
 
 IF-08 | components/lib/interfaces/inc/kb/interfaces/two_copy_blob_store.hpp | Erase writes a tombstone when there is a record
--       status = (copies.Fault() != kb::Status::Ok)
--                    ? copies.Fault()
--                    : (gone ? kb::Status::Ok
--                            : commit(*slot, copies, blob_format::kKindTombstone, {}, gate));
-+       static_cast<void>(gone);
-+       static_cast<void>(gate);
-+       status = copies.Fault();
+-       if ((status == kb::Status::Ok) && !gone) {
++       if ((status == kb::Status::Ok) && !gone && false) {
 
 IF-09 | components/lib/interfaces/inc/kb/interfaces/two_copy_blob_store.hpp | only the two kinds count, and a tombstone has no payload
 -       const bool kind_ok = (state.kind == blob_format::kKindData) ||

@@ -146,7 +146,7 @@ struct CanControllerStatus {
 /** @brief A received frame and when it was received. */
 struct CanRxFrame {
   CanFrame frame{}; ///< The frame.
-  kb::Instant at{}; ///< Reception time on the port's monotonic clock.
+  kb::Instant at;   ///< Reception time on the port's monotonic clock.
 };
 
 /** @brief The largest identifier of an 11-bit (`extended` false) or 29-bit identifier. */

@@ -48,7 +48,7 @@ public:
 
 class Producer : public r::Thread<Producer, 4096U> {
 public:
-  bool Setup() const noexcept {
+  [[nodiscard]] bool Setup() const noexcept {
     return queue != nullptr;
   }
   bool Step() noexcept {
@@ -68,7 +68,7 @@ public:
 
 class Holder : public r::Thread<Holder, 4096U> {
 public:
-  bool Setup() const noexcept {
+  [[nodiscard]] bool Setup() const noexcept {
     return mutex->TryLockFor(Milliseconds{100U});
   }
   bool Step() noexcept {
@@ -84,7 +84,7 @@ public:
 
 class RecursiveHolder : public r::Thread<RecursiveHolder, 4096U> {
 public:
-  bool Setup() const noexcept {
+  [[nodiscard]] bool Setup() const noexcept {
     return mutex->TryLockFor(Milliseconds{100U}) && mutex->TryLockFor(Milliseconds{0U});
   }
   bool Step() noexcept {

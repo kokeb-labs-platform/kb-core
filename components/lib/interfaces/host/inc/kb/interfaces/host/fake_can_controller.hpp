@@ -16,6 +16,7 @@
 #ifndef KB_INTERFACES_HOST_FAKE_CAN_CONTROLLER_HPP
 #define KB_INTERFACES_HOST_FAKE_CAN_CONTROLLER_HPP
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -39,7 +40,7 @@ public:
 
   /** @brief A controller with `tx_slots` transmit slots (1 to kMaxTxSlots). */
   explicit FakeCanController(uint32_t tx_slots = 3U) noexcept
-      : tx_slots_((tx_slots == 0U) ? 1U : ((tx_slots > kMaxTxSlots) ? kMaxTxSlots : tx_slots)) {}
+      : tx_slots_(std::clamp(tx_slots, 1U, kMaxTxSlots)) {}
 
   // --- CanController
   /** @brief CanController::Configure. */
@@ -239,7 +240,7 @@ private:
   CanControllerConfig config_{};
   std::array<CanFilter, kCanMaxFilters> filters_{};
   std::size_t filter_count_{0U};
-  std::optional<CanRxSinkRef> sink_{};
+  std::optional<CanRxSinkRef> sink_;
   CanControllerStatus status_{};
   std::array<CanFrame, kMaxTxSlots> queue_{};
   uint32_t queued_{0U};

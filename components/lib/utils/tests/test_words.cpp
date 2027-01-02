@@ -34,7 +34,7 @@ bool RoundTrip() noexcept {
     v.b[i] = static_cast<uint8_t>(0x11U + (static_cast<uint32_t>(i) * 0x23U));
   }
   const u::Words<Bytes<N>> w = u::ToWords(v);
-  const Bytes<N> back = u::FromWords<Bytes<N>>(w);
+  const auto back = u::FromWords<Bytes<N>>(w);
   bool ok = (w.size() == ((N + 3U) / 4U));
   for (std::size_t i = 0U; i < (4U * w.size()); ++i) {
     const auto byte = static_cast<uint8_t>((w[i / 4U] >> (8U * (i % 4U))) & 0xFFU);
@@ -67,8 +67,9 @@ KB_TEST("words: every width round-trips, least significant byte first, the tail 
 }
 
 KB_TEST("words: floats keep their bits, a negative zero included") {
-  const Reading in{-0.0F, 0x5AU, {0x01U, 0x02U, 0x03U}, -1234.5678};
-  const Reading out = u::FromWords<Reading>(u::ToWords(in));
+  const Reading in{
+      .volts = -0.0F, .state = 0x5AU, .reserved = {0x01U, 0x02U, 0x03U}, .flow = -1234.5678};
+  const auto out = u::FromWords<Reading>(u::ToWords(in));
   KB_CHECK(std::signbit(out.volts) && (out.volts == 0.0F));
   KB_CHECK_EQ(out.state, 0x5AU);
   KB_CHECK(out.reserved == in.reserved); // reserved bytes are fields: they travel too

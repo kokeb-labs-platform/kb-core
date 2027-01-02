@@ -126,8 +126,10 @@ KB_TEST("seqlock: a padded value travels as bytes, a padding-free one as words; 
   static_assert(h::Seqlock<h::Stamped<uint32_t>>::kPacked, "a stamped word is padding-free");
   h::Seqlock<Padded> cell{};
   for (uint32_t round = 1U; round <= 3U; ++round) {
-    const Padded in{static_cast<uint8_t>(0xA0U + round), 0x01020304U * round,
-                    -1.5 * static_cast<double>(round), static_cast<uint16_t>(0xBEE0U + round)};
+    const Padded in{.flags = static_cast<uint8_t>(0xA0U + round),
+                    .count = 0x01020304U * round,
+                    .level = -1.5 * static_cast<double>(round),
+                    .code = static_cast<uint16_t>(0xBEE0U + round)};
     cell.Publish(in);
     const kb::Result<Padded> r = cell.Read();
     KB_REQUIRE(r.IsOk());

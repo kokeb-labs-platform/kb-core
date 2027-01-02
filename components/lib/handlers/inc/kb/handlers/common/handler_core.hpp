@@ -261,6 +261,8 @@ public:
    */
   template <typename Fn>
     requires DriverFn<Fn, Driver>
+  // `fn` is called as an lvalue (std::invoke_result_t<Fn&>), so it is not forwarded.
+  // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
   [[nodiscard]] auto WithDriver(const ServiceKey& key, kb::Instant now, Fn&& fn) noexcept
       -> std::invoke_result_t<Fn&, Driver&> {
     using R = std::invoke_result_t<Fn&, Driver&>;
