@@ -13,6 +13,10 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Added
 
+- **ADR-0045, phase 3, for se05x: new driver tags are tested by themselves.** `daily-driver-compat.yml` looks once a day
+  for driver tags that the newest two kb-core releases have no record of, tests them with GCC, Clang and a Cortex-M
+  compile, and signs the records. `tools/compat/compat.py intake <run>` brings them into a pull request, which a person
+  opens. CI refuses a new record that names a workflow run and has no valid signature of that workflow on `main`.
 - **ADR-0045, phase 2: `kb resolve` and the configurator say what is known about a driver version** with the selected
   kb-core: *shipped*, *verified since*, *untested* (new warning `KB-RES-W05`) or *refused* (new error `KB-RES-034`). The
   lock records it per driver (`compat`). `overrides` in `kb-image.yml` uses a refused version with a written reason, which

@@ -48,10 +48,14 @@ def parse_ranges(text):
     return ranges
 
 
+def canonical(data):
+    """The bytes of JSON data that are hashed and signed: sorted keys and no spaces."""
+    return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
 def record_sha256(record):
-    """The SHA-256 of one record: of its JSON with sorted keys and no spaces."""
-    text = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    """The SHA-256 of one record."""
+    return hashlib.sha256(canonical(record)).hexdigest()
 
 
 def last_records(root, kb_version):
