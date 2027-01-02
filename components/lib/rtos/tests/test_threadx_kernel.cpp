@@ -16,10 +16,18 @@ namespace r = kb::rtos;
 
 namespace {
 
-r::Mutex g_shared{};
-std::atomic<uint64_t> g_high_got_us{0U};
-std::atomic<uint64_t> g_medium_done_us{0U};
-std::atomic<bool> g_low_holds{false};
+// What the three threads of the inversion test share.
+struct Inversion {
+  r::Mutex mutex;
+  std::atomic<uint64_t> high_got_us{0U};
+  std::atomic<uint64_t> medium_done_us{0U};
+  std::atomic<bool> low_holds{false};
+};
+
+Inversion& Shared() noexcept {
+  static Inversion shared{};
+  return shared;
+}
 
 void Spin(uint64_t us) noexcept {
   const kb::Instant start = r::Now();
@@ -31,13 +39,13 @@ void Spin(uint64_t us) noexcept {
 class Low : public r::Thread<Low, 8192U> {
 public:
   static bool Setup() noexcept {
-    const bool got = g_shared.TryLockFor(Milliseconds{100U});
-    g_low_holds.store(got);
+    const bool got = Shared().mutex.TryLockFor(Milliseconds{100U});
+    Shared().low_holds.store(got);
     return got;
   }
   static bool Step() noexcept {
     Spin(50000U);
-    g_shared.Unlock();
+    Shared().mutex.Unlock();
     return false;
   }
   static void Cleanup() noexcept {}
@@ -50,9 +58,9 @@ public:
     return true;
   }
   static bool Step() noexcept {
-    if (g_shared.TryLockFor(Milliseconds{5000U})) {
-      g_high_got_us.store(r::Now().Us());
-      g_shared.Unlock();
+    if (Shared().mutex.TryLockFor(Milliseconds{5000U})) {
+      Shared().high_got_us.store(r::Now().Us());
+      Shared().mutex.Unlock();
     }
     return false;
   }
@@ -68,7 +76,7 @@ public:
   }
   static bool Step() noexcept {
     Spin(300000U);
-    g_medium_done_us.store(r::Now().Us());
+    Shared().medium_done_us.store(r::Now().Us());
     return false;
   }
   static void Cleanup() noexcept {}
@@ -77,26 +85,26 @@ public:
 } // namespace
 
 KB_TEST("threadx kernel: priority inheritance lets the holder finish before a medium thread") {
-  KB_REQUIRE(g_shared.Create().IsOk());
+  KB_REQUIRE(Shared().mutex.Create().IsOk());
   static Low low{};
   static High high{};
   static Medium medium{};
   r::ThreadConfig cfg{};
   cfg.priority = 10U; // below the runner
   KB_REQUIRE(low.Start(cfg).IsOk());
-  for (uint32_t waited = 0U; (!g_low_holds.load()) && (waited < 1000U); ++waited) {
+  for (uint32_t waited = 0U; (!Shared().low_holds.load()) && (waited < 1000U); ++waited) {
     r::SleepFor(Milliseconds{1U});
   }
-  KB_REQUIRE(g_low_holds.load());
+  KB_REQUIRE(Shared().low_holds.load());
   cfg.priority = 25U; // above everything: blocks on the mutex at once, the low thread inherits 25
   KB_REQUIRE(high.Start(cfg).IsOk());
   cfg.priority = 20U; // above the low thread's own priority, below the inherited one
   KB_REQUIRE(medium.Start(cfg).IsOk());
   KB_CHECK(low.Join(Milliseconds{5000U}) && high.Join(Milliseconds{5000U}) &&
            medium.Join(Milliseconds{5000U}));
-  KB_CHECK(g_high_got_us.load() != 0U);
-  KB_CHECK(g_medium_done_us.load() != 0U);
-  KB_CHECK(g_high_got_us.load() < g_medium_done_us.load());
+  KB_CHECK(Shared().high_got_us.load() != 0U);
+  KB_CHECK(Shared().medium_done_us.load() != 0U);
+  KB_CHECK(Shared().high_got_us.load() < Shared().medium_done_us.load());
 }
 
 KB_TEST("threadx kernel: a higher-priority thread runs as soon as it starts") {

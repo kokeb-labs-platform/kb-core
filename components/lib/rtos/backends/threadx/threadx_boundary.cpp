@@ -65,19 +65,19 @@ inline constexpr std::size_t kNameChars = 16U;
 
 /// A counting semaphore and the maximum count kb gives it (ThreadX semaphores have none).
 struct SemaphoreBlock {
-  TX_SEMAPHORE semaphore;
+  TX_SEMAPHORE semaphore{};
   ULONG max{};
 };
 
 /// A queue and the item size the kb queue carries (ThreadX moves whole words).
 struct QueueBlock {
-  TX_QUEUE queue;
+  TX_QUEUE queue{};
   std::size_t item_bytes{};
 };
 
 /// A timer and the kb callback it runs.
 struct TimerBlock {
-  TX_TIMER timer;
+  TX_TIMER timer{};
   detail::TimerParams params{};
   ULONG period_ticks{};
   ULONG slot{};
@@ -85,7 +85,7 @@ struct TimerBlock {
 
 /// A thread, the kb thread it runs and a writable copy of its name.
 struct ThreadBlock {
-  TX_THREAD thread;
+  TX_THREAD thread{};
   detail::ThreadCore* core{nullptr};
   std::array<CHAR, kNameChars> name{};
 };
