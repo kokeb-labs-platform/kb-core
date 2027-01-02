@@ -1,0 +1,60 @@
+{
+  "schema": "kb-compat/1",
+  "kb_core": {
+    "tag": "v0.1.0-rc.5",
+    "commit": "e8dab90832e8f7c0480db519bd98f7642c1a1874"
+  },
+  "driver": "mcp9700",
+  "records": [
+    {
+      "driver": {
+        "tag": "v0.1.0-rc.1",
+        "commit": "f435359e4ca126d5cf0f1ba97f84ec7d0b41e571"
+      },
+      "run": null,
+      "result": "incomplete",
+      "checks": {
+        "gcc": {
+          "result": "pass",
+          "compiler": "g++-15 (Homebrew GCC 15.1.0) 15.1.0",
+          "detail": "8 test cases, 0 failed"
+        },
+        "clang": {
+          "result": "pass",
+          "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+          "detail": "8 test cases, 0 failed"
+        },
+        "cortex-m": {
+          "result": "not run",
+          "compiler": null,
+          "detail": "no arm-none-eabi-g++ found"
+        }
+      }
+    },
+    {
+      "driver": {
+        "tag": "v0.1.0-rc.3",
+        "commit": "11dc652ed343c80b69d4fee4e2e7ea926584c815"
+      },
+      "run": null,
+      "result": "fail",
+      "checks": {
+        "gcc": {
+          "result": "fail",
+          "compiler": "g++-15 (Homebrew GCC 15.1.0) 15.1.0",
+          "detail": "kb-core/components/lib/handlers/inc/kb/handlers/bindings/mcp9700.hpp:49:10: error: enumeration value 'NoDevice' not handled in switch [-Werror=switch]"
+        },
+        "clang": {
+          "result": "fail",
+          "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+          "detail": "kb-core/components/lib/handlers/inc/kb/handlers/bindings/mcp9700.hpp:49:11: error: enumeration value 'NoDevice' not handled in switch [-Werror,-Wswitch]"
+        },
+        "cortex-m": {
+          "result": "not run",
+          "compiler": null,
+          "detail": "no arm-none-eabi-g++ found"
+        }
+      }
+    }
+  ]
+}

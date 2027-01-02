@@ -9,10 +9,15 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 ### Documentation
 
 - ADR-0045 (Accepted): a kb-core release is a tested default; handlers declare a driver version range, and newer driver
-  tags are verified against released handlers. No code yet.
+  tags are verified against released handlers.
 
 ### Added
 
+- **ADR-0045, phase 1, on se05x**: `components/drivers/driver-ranges.yml` declares the driver versions a handler supports
+  (se05x only), `tools/compat/compat.py` tests a driver tag with the handler of a released kb-core and writes a record in
+  `catalog/compat/`, and CI checks the ranges and that records are only added. `kb resolve` and the configurator do not
+  read any of it yet. First records, made by hand: se05x rc.2 and rc.3 with kb-core rc.5 and rc.6 (host tests pass,
+  the Cortex-M compile was not run), and mcp9700 rc.3 with kb-core rc.5, which fails as expected.
 - Catalogue and test evidence of v0.1.0-rc.6, and the steps that follow a release tag
   ([versioning](docs/versioning.md)).
 - **canopen: a fuzz target for the device node** (`fuzz_canopen_node`): any CAN traffic, timing, bus fault and answer of

@@ -108,7 +108,7 @@ if [ -x "$CLANG_TIDY" ] && [ -f "$work/clang/compile_commands.json" ]; then step
 step layout-root python3 -I tools/layout/layout.py root
 step layout-stale python3 -I tools/layout/layout.py stale
 step examples-index python3 tools/examples/examples.py check
-step layout-tool-tests bash -c "python3 tools/layout/tests/run.py && python3 tools/examples/tests/run.py && python3 tools/vuln/tests/run.py && python3 tools/prepush/tests/run.py && python3 tools/lint/tests/run.py"
+step layout-tool-tests bash -c "python3 tools/layout/tests/run.py && python3 tools/examples/tests/run.py && python3 tools/vuln/tests/run.py && python3 tools/prepush/tests/run.py && python3 tools/lint/tests/run.py && python3 tools/compat/tests/run.py"
 step misra-lint python3 -I tools/lint/misra_lint.py --root . --ci-tools "$CI_TOOLS_DIR" --strict --strict-precedence \
   --void-casts $(library)
 step eval-order bash -c "python3 -I tools/lint/eval_order_check.py --root . \$(git ls-files -co --exclude-standard -- \"$LIB/*/tests/*.cpp\" \"$LIB/*/fuzz/*.cpp\" \"$HOST_PORT/*.cpp\" \"$EXAMPLES/*.cpp\")"
@@ -116,7 +116,8 @@ step recursion python3 -I tools/lint/recursion_check.py --root . $(library)
 step atomics python3 -I tools/lint/atomics_check.py --root . $(library)
 # Against the main branch when this checkout has it (ADR-0040); CI runs it against the pull request's base.
 if git rev-parse --verify -q origin/main >/dev/null; then step interface python3 -I tools/lint/interface_change.py --root .
-else skipped+=("interface"); fi
+  step compat python3 tools/compat/compat.py check --base origin/main
+else skipped+=("interface" "compat"); fi
 if [ -f "$CI_TOOLS_DIR/tools/handbook_check/handbook_check.py" ] && [ -x "$VENV/bin/python" ]; then
   step handbook "$VENV/bin/python" "$CI_TOOLS_DIR/tools/handbook_check/handbook_check.py" --repo .
 else skipped+=("handbook"); fi

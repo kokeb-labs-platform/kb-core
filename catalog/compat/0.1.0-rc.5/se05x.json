@@ -1,0 +1,60 @@
+{
+  "schema": "kb-compat/1",
+  "kb_core": {
+    "tag": "v0.1.0-rc.5",
+    "commit": "e8dab90832e8f7c0480db519bd98f7642c1a1874"
+  },
+  "driver": "se05x",
+  "records": [
+    {
+      "driver": {
+        "tag": "v0.1.0-rc.2",
+        "commit": "7538e10516f97b752c8c10e661b77e8b479163c2"
+      },
+      "run": null,
+      "result": "incomplete",
+      "checks": {
+        "gcc": {
+          "result": "pass",
+          "compiler": "g++-15 (Homebrew GCC 15.1.0) 15.1.0",
+          "detail": "12 test cases, 0 failed"
+        },
+        "clang": {
+          "result": "pass",
+          "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+          "detail": "12 test cases, 0 failed"
+        },
+        "cortex-m": {
+          "result": "not run",
+          "compiler": null,
+          "detail": "no arm-none-eabi-g++ found"
+        }
+      }
+    },
+    {
+      "driver": {
+        "tag": "v0.1.0-rc.3",
+        "commit": "6170b7b187fa070d815707886c20ed400e272333"
+      },
+      "run": null,
+      "result": "incomplete",
+      "checks": {
+        "gcc": {
+          "result": "pass",
+          "compiler": "g++-15 (Homebrew GCC 15.1.0) 15.1.0",
+          "detail": "12 test cases, 0 failed"
+        },
+        "clang": {
+          "result": "pass",
+          "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+          "detail": "12 test cases, 0 failed"
+        },
+        "cortex-m": {
+          "result": "not run",
+          "compiler": null,
+          "detail": "no arm-none-eabi-g++ found"
+        }
+      }
+    }
+  ]
+}

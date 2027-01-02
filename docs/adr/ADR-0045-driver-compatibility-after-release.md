@@ -117,6 +117,16 @@ Each phase stops for a review before the next.
 3. **Automatic.** The scheduled look for tags, for se05x only, through its next real tag.
 4. **All drivers**, if phase 3 gave no false pass and its cost was as estimated.
 
+**Phase 1 as built** (`tools/compat/README.md`).
+Differences from the plan above:
+
+- se05x rc.1 has no record: the newest CI gate run on its commit failed, so point 7 does not allow the test. rc.3,
+  released since, takes its place, and the range starts at rc.2.
+- A record is `incomplete` when a check was not run. The hand-made ones are, because the machine had no Cortex-M compiler.
+  Their `run` is `null`; neither an incomplete nor a hand-made record may give *verified since*.
+- rc.5 and rc.6 were released before the ranges, so by point 3 they support their pin only. Their records cannot change a
+  state; the first release that can have a *verified since* driver is the next one.
+
 ## Consequences
 
 - A driver fix can reach users of an existing kb-core release, with evidence and without a new release.

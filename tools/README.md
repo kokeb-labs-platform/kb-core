@@ -14,6 +14,7 @@ configurator) are meant to move into `kokeb-labs/ci-tools` once written.
 | [`vuln/`](vuln/README.md) | The known-vulnerability scan of the pinned components (OSV) and its site data (implemented) |
 | [`release/`](release/README.md) | The port SDK asset of a release (`port_sdk.py`: build, verify) and its tests (implemented) |
 | [`prepush/`](prepush/README.md) | One command before every push: derive and verify the generated data CI checks (implemented) |
+| [`compat/`](compat/README.md) | Test a driver version with the handler of a released kb-core, and check the records (ADR-0045; phase 1) |
 | `budgets/` | Size and stack budgets of the Cortex-M code kb-core compiles (`budgets.py`, `budgets.json`; implemented) |
 | [`kb/`](kb/README.md) | The `kb` tool (implemented): `kb catalog build`, `kb resolve`, `kb sbom` (ADR-0014) |
 

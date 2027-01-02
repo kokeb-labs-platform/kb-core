@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kokeb-labs.github.io/kb-core/schemas/compat-record.schema.json",
+  "title": "kb-compat/1: one driver tested with the handler of one kb-core release",
+  "description": "catalog/compat/<kb-core version>/<driver>.json, written by tools/compat/compat.py (ADR-0045). Records are only ever added at the end; the last record of a driver version counts. SPDX-License-Identifier: MIT. Copyright (c) 2026 The kb-core authors.",
+  "type": "object",
+  "required": ["schema", "kb_core", "driver", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "kb-compat/1"},
+    "kb_core": {"$ref": "#/$defs/component"},
+    "driver": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "records": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/record"}}
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "required": ["tag", "commit"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-rc\\.[0-9]+)?$"},
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["driver", "run", "result", "checks"],
+      "additionalProperties": false,
+      "properties": {
+        "driver": {"$ref": "#/$defs/component"},
+        "run": {
+          "description": "The workflow run that made the record; null when a person ran the tool by hand",
+          "type": ["string", "null"],
+          "pattern": "^https://github\\.com/kokeb-labs-platform/kb-core/actions/runs/[0-9]+$"
+        },
+        "result": {
+          "description": "fail: a check failed. incomplete: none failed, but one was not run. pass: every check passed",
+          "enum": ["pass", "fail", "incomplete"]
+        },
+        "checks": {
+          "type": "object",
+          "required": ["gcc", "clang", "cortex-m"],
+          "additionalProperties": false,
+          "properties": {
+            "gcc": {"$ref": "#/$defs/check"},
+            "clang": {"$ref": "#/$defs/check"},
+            "cortex-m": {"$ref": "#/$defs/check"}
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["result", "compiler", "detail"],
+      "additionalProperties": false,
+      "properties": {
+        "result": {"enum": ["pass", "fail", "not run"]},
+        "compiler": {"description": "First line of the compiler's --version", "type": ["string", "null"]},
+        "detail": {"description": "The test summary, the first error, or why it was not run", "type": "string", "minLength": 1}
+      }
+    }
+  }
+}
