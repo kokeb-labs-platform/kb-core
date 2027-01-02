@@ -1619,7 +1619,7 @@ a check fails when one still names a retired location.</p>
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>Read from the folders of the repository, so the figure cannot drift. The folder components/lib holds the parts: kb::utils at the bottom, kb::rtos on it, kb::interfaces on that, and kb::handlers on top; kb::dma, the chip-neutral DMA vocabulary, also rests on kb::utils. The folder components/ports holds the MCU ports, which satisfy the interface contracts (the host port is for tests only). The folder components/drivers holds the pinned drivers, each a submodule at a release tag, listed by name; kb::handlers binds them and nothing else may use them.</p>
-<p>Drawn from: <a href="https://github.com/kokeb-labs-platform/kb-core/tree/a65c23819801902c09e8278e6dce1385fb4d4d72/components/lib"><code>components/lib</code></a>; <a href="https://github.com/kokeb-labs-platform/kb-core/tree/a65c23819801902c09e8278e6dce1385fb4d4d72/components/ports"><code>components/ports</code></a>; <a href="https://github.com/kokeb-labs-platform/kb-core/tree/a65c23819801902c09e8278e6dce1385fb4d4d72/components/drivers"><code>components/drivers</code></a>; figure module <a href="https://github.com/kokeb-labs-platform/kb-core/blob/a65c23819801902c09e8278e6dce1385fb4d4d72/docs/diagrams/figures/components-map.py"><code>docs/diagrams/figures/components-map.py</code></a>.</p>
+<p>Drawn from: <a href="https://github.com/kokeb-labs-platform/kb-core/tree/b39c4eaca5f80d042a94c7d2abd90c324df7d804/components/lib"><code>components/lib</code></a>; <a href="https://github.com/kokeb-labs-platform/kb-core/tree/b39c4eaca5f80d042a94c7d2abd90c324df7d804/components/ports"><code>components/ports</code></a>; <a href="https://github.com/kokeb-labs-platform/kb-core/tree/b39c4eaca5f80d042a94c7d2abd90c324df7d804/components/drivers"><code>components/drivers</code></a>; figure module <a href="https://github.com/kokeb-labs-platform/kb-core/blob/b39c4eaca5f80d042a94c7d2abd90c324df7d804/docs/diagrams/figures/components-map.py"><code>docs/diagrams/figures/components-map.py</code></a>.</p>
 </details>
 <table>
 <thead>
@@ -1639,7 +1639,7 @@ a check fails when one still names a retired location.</p>
 </tr>
 <tr>
 <td><code>components/drivers/</code></td>
-<td>Driver submodules pinned to release or rc tags, and <code>drivers.lock.yml</code></td>
+<td>Driver submodules pinned to release or rc tags, <code>drivers.lock.yml</code> and <code>handler-ranges.yml</code></td>
 </tr>
 <tr>
 <td><code>examples/</code></td>
@@ -1647,7 +1647,7 @@ a check fails when one still names a retired location.</p>
 </tr>
 <tr>
 <td><code>catalog/</code></td>
-<td><code>compat.yml</code> (generated) and the JSON schemas in <code>catalog/schemas/</code></td>
+<td><code>compat.yml</code> (generated), the compatibility records in <code>catalog/compat/</code> and the JSON schemas in <code>catalog/schemas/</code></td>
 </tr>
 <tr>
 <td><code>dts/</code></td>
