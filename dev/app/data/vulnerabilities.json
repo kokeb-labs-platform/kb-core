@@ -449,15 +449,15 @@
   },
   {
    "advisories": [],
-   "commit": "45362451cf22d5570db119ee78866812a1d7341a",
+   "commit": "182c1eaea9ede0fd8f48a44cb874e9ee06dab15e",
    "count": 0,
    "kind": "port",
    "name": "port-esp32",
    "open": 0,
-   "purl": "pkg:github/kokeb-labs-drivers/port-esp32@v0.1.0-rc.2",
+   "purl": "pkg:github/kokeb-labs-drivers/port-esp32@v0.1.0-rc.3",
    "reviewed": 0,
    "status": "none known",
-   "version": "v0.1.0-rc.2"
+   "version": "v0.1.0-rc.3"
   },
   {
    "advisories": [],

@@ -138,7 +138,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>[[nodiscard]] <span class="keyword">inline</span> uint32_t SpinDepthRead(<span class="keyword">const</span> SpinStorage&amp; storage) <span class="keyword">noexcept</span> {</div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  uint32_t open = 0U;</div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  <span class="keywordflow">for</span> (std::size_t i = 0U; i &lt; kSpinDepthBytes; ++i) {</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keyword">const</span> uint32_t <span class="keywordtype">byte</span> = std::to_integer&lt;uint32_t&gt;(storage.bytes[i]);</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keyword">const</span> <span class="keyword">auto</span> <span class="keywordtype">byte</span> = std::to_integer&lt;uint32_t&gt;(storage.bytes[i]);</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    open |= byte &lt;&lt; (8U * static_cast&lt;uint32_t&gt;(i));</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  }</div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  <span class="keywordflow">return</span> open;</div>

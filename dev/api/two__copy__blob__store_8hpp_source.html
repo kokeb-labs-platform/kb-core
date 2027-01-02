@@ -317,10 +317,10 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>      <span class="keyword">const</span> CopyState* newest = copies.Newest();</div>
 <div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>      <span class="keyword">const</span> <span class="keywordtype">bool</span> gone = (newest != <span class="keyword">nullptr</span>) ? (newest-&gt;kind == <a class="code hl_variable" href="namespacekb_1_1iface_1_1blob__format.html#a06ee48a252fec6ba943c95b9d0e62ae3">blob_format::kKindTombstone</a>)</div>
 <div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>                                            : (!copies.a.marked &amp;&amp; !copies.b.marked);</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>      status = (copies.Fault() != kb::Status::Ok)</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>                   ? copies.Fault()</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>                   : (gone ? kb::Status::Ok</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>                           : commit(*slot, copies, <a class="code hl_variable" href="namespacekb_1_1iface_1_1blob__format.html#a06ee48a252fec6ba943c95b9d0e62ae3">blob_format::kKindTombstone</a>, {}, gate));</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>      status = copies.Fault();</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>      <span class="keywordflow">if</span> ((status == kb::Status::Ok) &amp;&amp; !gone) {</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>        status = commit(*slot, copies, <a class="code hl_variable" href="namespacekb_1_1iface_1_1blob__format.html#a06ee48a252fec6ba943c95b9d0e62ae3">blob_format::kKindTombstone</a>, {}, gate);</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>      }</div>
 <div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    }</div>
 <div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    <span class="keywordflow">return</span> status;</div>
 <div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  }</div>
@@ -520,21 +520,23 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00514" name="l00514"></a><span class="lineno">  514</span>      <span class="keyword">const</span> CopyState back = inspect(next.offset, capacityOf(slot));</div>
 <div class="line"><a id="l00515" name="l00515"></a><span class="lineno">  515</span>      <span class="keyword">const</span> <span class="keywordtype">bool</span> same = back.intact &amp;&amp; (back.sequence == next.sequence) &amp;&amp;</div>
 <div class="line"><a id="l00516" name="l00516"></a><span class="lineno">  516</span>                        (back.kind == next.kind) &amp;&amp; (back.crc == next.crc);</div>
-<div class="line"><a id="l00517" name="l00517"></a><span class="lineno">  517</span>      status =</div>
-<div class="line"><a id="l00518" name="l00518"></a><span class="lineno">  518</span>          (back.fault != kb::Status::Ok) ? back.fault : (same ? kb::<a class="code hl_enumeration" href="status_8hpp.html#a4b273b5f99ae6c980840ff524cafd442">Status</a>::<a class="code hl_enumvalue" href="presence_8hpp.html#a485deba85a8bcfafe01be84c21fcbbbcaa60852f204ed8028c1c58808b746d115">Ok</a> : kb::<a class="code hl_enumeration" href="status_8hpp.html#a4b273b5f99ae6c980840ff524cafd442">Status</a>::<a class="code hl_enumvalue" href="fault__journal_8hpp.html#a97b44a4f2eb11217f8ca6d6dc5135fa2a3731a4591778546a7d1e1c9c06d4e2ee">Fault</a>);</div>
-<div class="line"><a id="l00519" name="l00519"></a><span class="lineno">  519</span>    }</div>
-<div class="line"><a id="l00520" name="l00520"></a><span class="lineno">  520</span>    <span class="keywordflow">return</span> status;</div>
-<div class="line"><a id="l00521" name="l00521"></a><span class="lineno">  521</span>  }</div>
-<div class="line"><a id="l00522" name="l00522"></a><span class="lineno">  522</span> </div>
-<div class="line"><a id="l00523" name="l00523"></a><span class="lineno">  523</span>  M* medium_;</div>
-<div class="line"><a id="l00524" name="l00524"></a><span class="lineno">  524</span>  std::span&lt;const BlobSlot&gt; layout_;</div>
-<div class="line"><a id="l00525" name="l00525"></a><span class="lineno">  525</span>  <span class="keywordtype">bool</span> ready_;</div>
-<div class="line"><a id="l00526" name="l00526"></a><span class="lineno">  526</span>};</div>
+<div class="line"><a id="l00517" name="l00517"></a><span class="lineno">  517</span>      status = back.fault;</div>
+<div class="line"><a id="l00518" name="l00518"></a><span class="lineno">  518</span>      <span class="keywordflow">if</span> ((status == kb::Status::Ok) &amp;&amp; !same) {</div>
+<div class="line"><a id="l00519" name="l00519"></a><span class="lineno">  519</span>        status = kb::Status::Fault;</div>
+<div class="line"><a id="l00520" name="l00520"></a><span class="lineno">  520</span>      }</div>
+<div class="line"><a id="l00521" name="l00521"></a><span class="lineno">  521</span>    }</div>
+<div class="line"><a id="l00522" name="l00522"></a><span class="lineno">  522</span>    <span class="keywordflow">return</span> status;</div>
+<div class="line"><a id="l00523" name="l00523"></a><span class="lineno">  523</span>  }</div>
+<div class="line"><a id="l00524" name="l00524"></a><span class="lineno">  524</span> </div>
+<div class="line"><a id="l00525" name="l00525"></a><span class="lineno">  525</span>  M* medium_;</div>
+<div class="line"><a id="l00526" name="l00526"></a><span class="lineno">  526</span>  std::span&lt;const BlobSlot&gt; layout_;</div>
+<div class="line"><a id="l00527" name="l00527"></a><span class="lineno">  527</span>  <span class="keywordtype">bool</span> ready_;</div>
+<div class="line"><a id="l00528" name="l00528"></a><span class="lineno">  528</span>};</div>
 </div>
-<div class="line"><a id="l00527" name="l00527"></a><span class="lineno">  527</span> </div>
-<div class="line"><a id="l00528" name="l00528"></a><span class="lineno">  528</span>} <span class="comment">// namespace kb::iface</span></div>
 <div class="line"><a id="l00529" name="l00529"></a><span class="lineno">  529</span> </div>
-<div class="line"><a id="l00530" name="l00530"></a><span class="lineno">  530</span><span class="preprocessor">#endif </span><span class="comment">// KB_INTERFACES_TWO_COPY_BLOB_STORE_HPP</span></div>
+<div class="line"><a id="l00530" name="l00530"></a><span class="lineno">  530</span>} <span class="comment">// namespace kb::iface</span></div>
+<div class="line"><a id="l00531" name="l00531"></a><span class="lineno">  531</span> </div>
+<div class="line"><a id="l00532" name="l00532"></a><span class="lineno">  532</span><span class="preprocessor">#endif </span><span class="comment">// KB_INTERFACES_TWO_COPY_BLOB_STORE_HPP</span></div>
 <div class="ttc" id="ablob__store_8hpp_html"><div class="ttname"><a href="blob__store_8hpp.html">blob_store.hpp</a></div><div class="ttdoc">The BlobStore contract: small records that survive a reset (product settings, the CANopen store of 0x...</div></div>
 <div class="ttc" id="ablob__store_8hpp_html_a39cb37a0736cf3a6a9d0e4d267a5e8ab"><div class="ttname"><a href="blob__store_8hpp.html#a39cb37a0736cf3a6a9d0e4d267a5e8ab">kb::iface::BlobKey</a></div><div class="ttdeci">uint16_t BlobKey</div><div class="ttdoc">The name of one record in a BlobStore (a settings section, a CANopen storage group).</div><div class="ttdef"><b>Definition</b> blob_store.hpp:66</div></div>
 <div class="ttc" id="aclasskb_1_1Result_html"><div class="ttname"><a href="classkb_1_1Result.html">kb::Result</a></div><div class="ttdoc">A value of type T, or the reason there is none.</div><div class="ttdef"><b>Definition</b> result.hpp:47</div></div>
@@ -567,7 +569,6 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="anamespacekb_1_1iface_1_1blob__format_html_a8cf0763a8ca0959dafa74b57c23b1d33"><div class="ttname"><a href="namespacekb_1_1iface_1_1blob__format.html#a8cf0763a8ca0959dafa74b57c23b1d33">kb::iface::blob_format::kCrcCovered</a></div><div class="ttdeci">constexpr uint32_t kCrcCovered</div><div class="ttdoc">The header bytes the CRC covers.</div><div class="ttdef"><b>Definition</b> two_copy_blob_store.hpp:107</div></div>
 <div class="ttc" id="anamespacekb_1_1iface_1_1blob__format_html_a9f41dfd4bca22facb92c005fcafb1e5c"><div class="ttname"><a href="namespacekb_1_1iface_1_1blob__format.html#a9f41dfd4bca22facb92c005fcafb1e5c">kb::iface::blob_format::kMaxProgramUnit</a></div><div class="ttdeci">constexpr uint32_t kMaxProgramUnit</div><div class="ttdoc">The widest program unit supported.</div><div class="ttdef"><b>Definition</b> two_copy_blob_store.hpp:108</div></div>
 <div class="ttc" id="anamespacekb_1_1iface_1_1blob__format_html_aa97d8a3027b3917683913f482b05e1d6"><div class="ttname"><a href="namespacekb_1_1iface_1_1blob__format.html#aa97d8a3027b3917683913f482b05e1d6">kb::iface::blob_format::kHeaderBytes</a></div><div class="ttdeci">constexpr uint32_t kHeaderBytes</div><div class="ttdoc">Magic, sequence, length, kind, CRC.</div><div class="ttdef"><b>Definition</b> two_copy_blob_store.hpp:106</div></div>
-<div class="ttc" id="apresence_8hpp_html_a485deba85a8bcfafe01be84c21fcbbbcaa60852f204ed8028c1c58808b746d115"><div class="ttname"><a href="presence_8hpp.html#a485deba85a8bcfafe01be84c21fcbbbcaa60852f204ed8028c1c58808b746d115">kb::Presence::Ok</a></div><div class="ttdeci">@ Ok</div><div class="ttdoc">There and working.</div></div>
 <div class="ttc" id="areset__reason_8hpp_html_a8b942365008e00fb1e2631e32eaf6530a6311ae17c1ee52b36e68aaf4ad066387"><div class="ttname"><a href="reset__reason_8hpp.html#a8b942365008e00fb1e2631e32eaf6530a6311ae17c1ee52b36e68aaf4ad066387">kb::utils::ResetReason::Other</a></div><div class="ttdeci">@ Other</div><div class="ttdoc">A cause the port knows but kb has no name for (see detail).</div></div>
 <div class="ttc" id="aresult_8hpp_html"><div class="ttname"><a href="result_8hpp.html">result.hpp</a></div><div class="ttdoc">kb::Result&lt;T&gt;: a value or a kb::Status, with a vendor detail code. No exceptions, no heap.</div></div>
 <div class="ttc" id="astatus_8hpp_html"><div class="ttname"><a href="status_8hpp.html">status.hpp</a></div><div class="ttdoc">kb::Status, the one error vocabulary of kb-core, and its names.</div></div>
