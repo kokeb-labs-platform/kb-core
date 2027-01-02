@@ -360,6 +360,9 @@
     if (isObj(port) && port.in_tree === false && typeof port.version === 'string') image.mcu.port = { version: port.version };
     if (lock.rtos) image.rtos = lock.rtos;
     image.drivers = (Array.isArray(lock.drivers) ? lock.drivers : []).filter(isObj).map((d) => ({ name: d.name, version: d.version }));
+    const overrides = (Array.isArray(lock.drivers) ? lock.drivers : []).filter((d) => isObj(d) && isObj(d.compat) && typeof d.compat.override === 'string')
+      .map((d) => ({ driver: d.name, version: d.version, reason: d.compat.override }));
+    if (overrides.length) image.overrides = overrides;
     image.buses = {};
     for (const b of Array.isArray(lock.buses) ? lock.buses : []) {
       if (!isObj(b) || typeof b.name !== 'string') continue;
@@ -370,6 +373,12 @@
       image.buses[b.name] = bus;
     }
     return image;
+  }
+
+  // The overrides of an image as driver -> {version, reason}.
+  function overridesOf(image) {
+    const list = Array.isArray(image.overrides) ? image.overrides : [];
+    return new Map(list.filter((o) => isObj(o) && typeof o.driver === 'string' && typeof o.reason === 'string').map((o) => [o.driver, o]));
   }
 
   const BUS_ID = /^[a-z][a-z0-9_]{0,31}$/;
@@ -401,6 +410,7 @@
       drivers: [],
       buses: {},
     };
+    const overrides = overridesOf(image);
     for (const item of Array.isArray(image.drivers) ? image.drivers : []) {
       const name = typeof item === 'string' ? item : isObj(item) ? str(item.name) : '';
       if (!name) { notes.push('a driver entry without a name was left out'); continue; }
@@ -411,7 +421,11 @@
       const b = bus ? buses[bus] : null;
       const m = NAME_KIND.exec(bus);
       const via = b && BUS_KINDS.includes(b.kind) ? b.kind : m ? m[1] : '';
-      sel.drivers.push({ name, version: VERSION_ID.test(version) ? version : '', via, bus });
+      const entry = { name, version: VERSION_ID.test(version) ? version : '', via, bus };
+      const override = overrides.get(name);
+      if (override && override.version === entry.version) entry.override = override.reason;
+      else if (override) notes.push(`the override of ${name} names another version and was left out`);
+      sel.drivers.push(entry);
     }
     sel.drivers.sort((a, b) => (a.name < b.name ? -1 : 1));
     for (const id of Object.keys(buses).sort()) {

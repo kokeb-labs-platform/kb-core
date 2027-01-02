@@ -1,0 +1,64 @@
+{
+  "catalog": "catalogs/driver-compat.json",
+  "description": "An override needs a driver, a version and a written reason in one line, once per driver.",
+  "expect": {
+    "errors": [
+      {
+        "code": "KB-RES-001",
+        "subject": "overrides[0]"
+      },
+      {
+        "code": "KB-RES-001",
+        "subject": "overrides[1].reason"
+      },
+      {
+        "code": "KB-RES-001",
+        "subject": "overrides[2]"
+      },
+      {
+        "code": "KB-RES-001",
+        "subject": "overrides[2].reason"
+      },
+      {
+        "code": "KB-RES-001",
+        "subject": "overrides[2].version"
+      },
+      {
+        "code": "KB-RES-022",
+        "subject": "overrides[2].why"
+      }
+    ],
+    "ok": false,
+    "warnings": []
+  },
+  "image": {
+    "drivers": [
+      {
+        "name": "bmp581",
+        "version": "0.2.3"
+      }
+    ],
+    "image": "compat",
+    "kb_core": {
+      "version": "0.5.0"
+    },
+    "mcu": {
+      "family": "host"
+    },
+    "overrides": [
+      "bmp581",
+      {
+        "driver": "bmp581",
+        "reason": "  ",
+        "version": "0.2.3"
+      },
+      {
+        "driver": "bmp581",
+        "reason": "a\nb",
+        "version": 1,
+        "why": "x"
+      }
+    ],
+    "schema": 1
+  }
+}

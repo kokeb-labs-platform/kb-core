@@ -7,7 +7,7 @@
 
 import re
 
-from . import semver
+from . import compat, semver
 
 #: Error and warning codes with their one-line meaning (docs/design/assembler.md, "Codes").
 CODES = {
@@ -37,12 +37,16 @@ CODES = {
     "KB-RES-024": "the part needs a newer C++ standard than the project's language.standard",
     "KB-RES-025": "the part needs a newer compiler than the project's language.compilers",
     "KB-RES-030": "unsupported catalogue schema",
+    "KB-RES-034": "the selected kb-core refuses the driver version: out of its range, or its test failed",
     "KB-RES-W01": "a release-candidate pin is selected",
     "KB-RES-W03": "kb-core is an unreleased development revision",
     "KB-RES-W04": "an older driver version is used: the default one needs a newer C++ standard or compiler",
+    "KB-RES-W05": "the driver version is untested with the selected kb-core",
+    "KB-RES-W06": "a refused driver version is used: the image overrides it",
+    "KB-RES-W07": "an override without effect: another version is selected, or kb-core does not refuse it",
 }
 
-IMAGE_KEYS = ("buses", "drivers", "image", "kb_core", "language", "mcu", "rtos", "schema")
+IMAGE_KEYS = ("buses", "drivers", "image", "kb_core", "language", "mcu", "overrides", "rtos", "schema")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 BUS_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 BUS_KIND_RE = re.compile(r"^(i2c|spi|uart|can|adc|pio|gpio)[0-9]*$")
@@ -57,6 +61,8 @@ DEFAULT_LANGUAGE = {"standard": 20, "profile": "KB-CPP20",
                     "compilers": {"arm_gcc": "10", "clang": "13", "esp_idf": "5.0", "gcc": "10", "msvc": "19.30"}}
 STANDARDS = (17, 20, 23, 26)
 COMPILERS = ("arm_gcc", "clang", "esp_idf", "gcc", "msvc")
+# An override's reason: one line of 1 to 300 printable characters, not only blanks.
+REASON_RE = re.compile(r"(?=.*[^ \u00a0])[^\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff]{1,300}")
 COMPILER_RE = re.compile(r"^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){0,2}$")
 
 
@@ -159,6 +165,8 @@ def _check_shape(image, c):
                         drivers.append((item["name"], item.get("version")))
                 else:
                     c.error("KB-RES-001", where, f"{where} must be a driver name or a mapping")
+    if "overrides" in image:
+        _check_overrides_shape(image["overrides"], c)
     if "buses" in image:
         buses = image["buses"]
         if not _is_obj(buses):
@@ -188,6 +196,56 @@ def _check_shape(image, c):
                         if not _is_str(dev):
                             c.error("KB-RES-001", f"{where}.devices[{j}]", "a device is a driver name")
     return drivers
+
+
+def _check_overrides_shape(overrides, c):
+    if not isinstance(overrides, list):
+        c.error("KB-RES-001", "overrides", "overrides must be a list")
+        return
+    seen = set()
+    for i, item in enumerate(overrides):
+        where = f"overrides[{i}]"
+        if not _is_obj(item):
+            c.error("KB-RES-001", where, f"{where} must be a mapping with driver, version and reason")
+            continue
+        _unknown_keys(c, item, ("driver", "reason", "version"), f"{where}.")
+        for key in ("driver", "version"):
+            if not _is_str(item.get(key)):
+                c.error("KB-RES-001", f"{where}.{key}", f"{where}.{key} must be a string")
+        if not (_is_str(item.get("reason")) and REASON_RE.fullmatch(item["reason"])):
+            c.error("KB-RES-001", f"{where}.reason", f"{where}.reason must say why, in one line of at most 300 characters")
+        if _is_str(item.get("driver")):
+            if item["driver"] in seen:
+                c.error("KB-RES-001", where, f"{item['driver']} has two overrides")
+            seen.add(item["driver"])
+
+
+def override_of(image, name, version):
+    """The reason the image gives for using this refused driver version, or None. An override names one version."""
+    for item in image.get("overrides") or []:
+        if item["driver"] == name and item["version"] == version:
+            return item["reason"]
+    return None
+
+
+def _check_compat(c, kb, image, name, version):
+    """The lock's `compat` of a selected driver version (ADR-0045), or None when nothing is known; reports the state."""
+    found = compat.state(kb, name, version)
+    if found is None:
+        return None
+    out = {"state": found["state"], "record": found["record"]}
+    if found["state"] == "untested":
+        c.warn("KB-RES-W05", name, f"{name} {version} is in the range of kb-core {kb['version']} but has no passing test with it")
+    if found["state"] == "refused":
+        reason = override_of(image, name, version)
+        if reason is not None:
+            c.warn("KB-RES-W06", name, f"kb-core {kb['version']} refuses {name} {version} ({found['why']}); used anyway: {reason}")
+            return {**out, "override": reason}
+        pin = kb["pins"].get(name)
+        use = "" if pin is None else f"use {pin}, or "
+        c.error("KB-RES-034", name, f"kb-core {kb['version']} refuses {name} {version}: {found['why']}; "
+                f"{use}add an override with a written reason")
+    return out
 
 
 def _check_language_shape(lang, c):
@@ -419,7 +477,14 @@ def resolve(catalog, image):
         kmin = ver.get("kb_core_min")
         if kb is not None and kmin is not None and semver.compare(kmin, kb["version"]) > 0:
             c.error("KB-RES-014", name, f"{name} {ver['version']} needs kb-core {kmin} or newer, not {kb['version']}")
-        selected[name] = (drv, ver)
+        selected[name] = (drv, ver, _check_compat(c, kb, image, name, ver["version"]))
+
+    for item in image.get("overrides") or []:
+        name = item["driver"]
+        known = selected[name][2] if name in selected and selected[name][1]["version"] == item["version"] else None
+        if kb is not None and (known is None or known["state"] != "refused"):
+            c.warn("KB-RES-W07", name, f"the override of {name} {item['version']} has no effect: another version is "
+                   f"selected, or kb-core {kb['version']} does not refuse it; remove it")
 
     # Buses and thread models (ADR-0009)
     bus_lock = []
@@ -467,11 +532,12 @@ def resolve(catalog, image):
     cmake = {"KB_MCU": fam_req.upper(), "KB_RTOS": rtos_name.upper(), "KB_PARTS": ";".join(parts)}
     drivers_lock = []
     for name in sorted(selected):
-        drv, ver = selected[name]
+        drv, ver, known = selected[name]
         cmake[f"KB_ENABLE_{name.upper()}"] = "ON"
         drivers_lock.append({"name": name, "version": ver["version"], "repo": drv["repo"], "folder": drv["folder"],
                              "tag": ver["tag"], "commit": ver["commit"], "kind": ver["kind"],
-                             "license": ver.get("license", "NOASSERTION"), "authors": list(ver.get("authors", []))})
+                             "license": ver.get("license", "NOASSERTION"), "authors": list(ver.get("authors", [])),
+                             **({} if known is None else {"compat": known})})
     lock = {
         "schema": 1,
         "image": image.get("image", DEFAULT_IMAGE),

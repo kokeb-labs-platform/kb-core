@@ -13,11 +13,17 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 
 ### Added
 
+- **ADR-0045, phase 2: `kb resolve` and the configurator say what is known about a driver version** with the selected
+  kb-core: *shipped*, *verified since*, *untested* (new warning `KB-RES-W05`) or *refused* (new error `KB-RES-034`). The
+  lock records it per driver (`compat`). `overrides` in `kb-image.yml` uses a refused version with a written reason, which
+  the lock copies (`KB-RES-W06`). `kb upgrade` holds refused versions back. A driver without a declared range resolves as
+  before and is shown as *no range declared*. Existing locks stay valid.
+  **A selection that resolved before can now be refused**: v0.1.0-rc.6 and older support their own pins only.
 - **ADR-0045, phase 1, on se05x**: `components/drivers/handler-ranges.yml` declares the driver versions a handler supports
   (se05x only), `tools/compat/compat.py` tests a driver tag with the handler of a released kb-core and writes a record in
-  `catalog/compat/`, and CI checks the ranges and that records are only added. `kb resolve` and the configurator do not
-  read any of it yet. First records, made by hand: se05x rc.2 and rc.3 with kb-core rc.5 and rc.6 (host tests pass,
-  the Cortex-M compile was not run), and mcp9700 rc.3 with kb-core rc.5, which fails as expected.
+  `catalog/compat/`, and CI checks the ranges and that records are only added. First records, made by
+  hand: se05x rc.2 and rc.3 with kb-core rc.5 and rc.6 (host tests pass, the Cortex-M compile was not run), and
+  mcp9700 rc.3 with kb-core rc.5, which fails as expected.
 - Catalogue and test evidence of v0.1.0-rc.6, and the steps that follow a release tag
   ([versioning](docs/versioning.md)).
 - **canopen: a fuzz target for the device node** (`fuzz_canopen_node`): any CAN traffic, timing, bus fault and answer of
@@ -42,8 +48,11 @@ lists its changes per part, the ESP32 port and its driver pins. The format follo
 - **CI: clang-tidy checks kb-core again.** clang-tidy 18 in the host job rejected the key `ExcludeHeaderFilterRegex` of
   `_config/.clang-tidy`, analysed nothing and passed with 0 findings. The key is gone and every finding is fixed or has
   a suppression with its reason. `tools/preflight.sh` now fails when clang-tidy cannot analyse a file.
-  Interface change (editorial): `CanRxFrame::at` loses a redundant `{}`, and two nested conditionals of
-  `TwoCopyBlobStore` are `if` statements; no port can notice.
+  Interface change (ADR-0040): `CanRxFrame::at` loses its `{}`. Its value is the same, but a port that initialises only
+  the frame (`CanRxFrame{frame}`) now gets `-Wmissing-field-initializers` from `-Wextra`, an error with `-Werror`: give
+  both members. Two nested conditionals of `TwoCopyBlobStore` are `if` statements, which no port can notice.
+- **utils: `atomic_rmw.hpp` no longer defines `KB_UTILS_ATOMIC_RMW_MASKED` by itself.** It only reads the macro, when the
+  build sets it to 0 or 1. Code that tested it after the include must test `defined(KB_UTILS_ATOMIC_RMW_IS_MASKED)`.
 - **An older kb-core gives the drivers it shipped with.** An image that names an older kb-core and no driver version got
   today's pins: kb-core v0.1.0-rc.5 with mcp9700 gave driver rc.3, which the rc.5 binding does not build against. The
   catalogue now records the pins of each kb-core release (`pins`, from its own `drivers.lock.yml`), and `kb resolve`,

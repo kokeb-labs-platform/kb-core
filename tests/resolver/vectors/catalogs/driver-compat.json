@@ -1,0 +1,461 @@
+{
+  "drivers": [
+    {
+      "folder": "driver-bmp581",
+      "name": "bmp581",
+      "pinned": "0.2.0",
+      "repo": "kokeb-labs-drivers/driver-bmp581",
+      "versions": [
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "634e9aed4d937c2d47345a3471f9685900f88391",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.3.0",
+          "version": "0.3.0"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "feaa8d8f5893b5ccb75c0c5abedc41f8668152ed",
+          "kb_core_min": null,
+          "kind": "rc",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.3.0-rc.1",
+          "version": "0.3.0-rc.1"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "75e6ebc451cccad60a7f852c829cc6f3836ed050",
+          "kb_core_min": null,
+          "kind": "rc",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.2.6-rc.1",
+          "version": "0.2.6-rc.1"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "dac55c9863f9055871a9fd019e84fefe82ea580d",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.2.5",
+          "version": "0.2.5"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "6c188f232af28a44c8e87270913baf03e404539e",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.2.4",
+          "version": "0.2.4"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "4d687ff3db3023aa3d9b0406e19a8025efad281d",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.2.3",
+          "version": "0.2.3"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "f7ddaeb601db85dd47e155951cc179020ed06083",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.2.2",
+          "version": "0.2.2"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "069ef94885201423c11c0734baa9cb4b932ad45d",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.2.1",
+          "version": "0.2.1"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "2a6cf3b21b91061405470b91e1b8d86e89880f9b",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.2.0",
+          "version": "0.2.0"
+        },
+        {
+          "authors": [
+            "The driver-bmp581 authors"
+          ],
+          "bus": [
+            "i2c",
+            "spi"
+          ],
+          "commit": "59062a564d8f6f8b0cbdfa853ce5cfc77c3c0078",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.1.0",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "folder": "driver-pcal9555",
+      "name": "pcal9555",
+      "pinned": "0.1.0",
+      "repo": "kokeb-labs-drivers/driver-pcal9555",
+      "versions": [
+        {
+          "authors": [
+            "The driver-pcal9555 authors"
+          ],
+          "bus": [
+            "i2c"
+          ],
+          "commit": "f515fdf7c6fa9ba88cb2a0042fe71b06c22fe4a7",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.2.0",
+          "version": "0.2.0"
+        },
+        {
+          "authors": [
+            "The driver-pcal9555 authors"
+          ],
+          "bus": [
+            "i2c"
+          ],
+          "commit": "58480ed01e893464a5b8d968806e0891c1c5640f",
+          "kb_core_min": null,
+          "kind": "release",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.1.0",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "folder": "driver-tmc5160",
+      "name": "tmc5160",
+      "pinned": "0.1.0-rc.2",
+      "repo": "kokeb-labs-drivers/driver-tmc5160",
+      "versions": [
+        {
+          "authors": [
+            "The driver-tmc5160 authors"
+          ],
+          "bus": [
+            "spi",
+            "uart"
+          ],
+          "commit": "2d4430d29079921326c2731dfab8f319739b3d1a",
+          "kb_core_min": null,
+          "kind": "rc",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.1.0-rc.2",
+          "version": "0.1.0-rc.2"
+        },
+        {
+          "authors": [
+            "The driver-tmc5160 authors"
+          ],
+          "bus": [
+            "spi",
+            "uart"
+          ],
+          "commit": "c66004a0aa441543e0b59b8a41ffbd2c3aeddfb4",
+          "kb_core_min": null,
+          "kind": "rc",
+          "license": "MIT",
+          "mcus": [
+            "any"
+          ],
+          "peripheral": null,
+          "requires_owner": false,
+          "tag": "v0.1.0-rc.1",
+          "version": "0.1.0-rc.1"
+        }
+      ]
+    }
+  ],
+  "kb_core": {
+    "authors": [
+      "The kb-core authors"
+    ],
+    "license": "MIT",
+    "repo": "kokeb-labs-platform/kb-core",
+    "versions": [
+      {
+        "commit": "fcee7bd16560bf35cca724a542350c23633bdfb6",
+        "compat": {
+          "bmp581": {
+            "0.2.1": {
+              "result": "pass",
+              "run": "https://github.com/kokeb-labs-platform/kb-core/actions/runs/1",
+              "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+            },
+            "0.2.2": {
+              "result": "pass",
+              "run": null,
+              "sha256": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+            },
+            "0.2.3": {
+              "result": "fail",
+              "run": "https://github.com/kokeb-labs-platform/kb-core/actions/runs/1",
+              "sha256": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6"
+            },
+            "0.2.4": {
+              "result": "incomplete",
+              "run": "https://github.com/kokeb-labs-platform/kb-core/actions/runs/1",
+              "sha256": "18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4"
+            }
+          }
+        },
+        "kind": "release",
+        "pins": {
+          "bmp581": "0.2.0",
+          "pcal9555": "0.1.0",
+          "tmc5160": "0.1.0-rc.2"
+        },
+        "ranges": {
+          "bmp581": ">=0.2.0 <0.3.0",
+          "tmc5160": ">=0.1.0-rc.2 <0.2.0"
+        },
+        "tag": "v0.5.0",
+        "version": "0.5.0"
+      },
+      {
+        "commit": "8969539f45a6af46918128c4a76e90c7b9f06493",
+        "compat": {
+          "bmp581": {
+            "0.2.1": {
+              "result": "pass",
+              "run": "https://github.com/kokeb-labs-platform/kb-core/actions/runs/1",
+              "sha256": "3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea"
+            },
+            "0.2.3": {
+              "result": "incomplete",
+              "run": null,
+              "sha256": "252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111"
+            }
+          }
+        },
+        "kind": "release",
+        "pins": {
+          "bmp581": "0.1.0",
+          "tmc5160": "0.1.0-rc.1"
+        },
+        "tag": "v0.4.0",
+        "version": "0.4.0"
+      }
+    ]
+  },
+  "mcus": [
+    {
+      "default_rtos": "freertos",
+      "family": "esp32",
+      "port": {
+        "name": "esp32",
+        "path": "components/ports/esp32",
+        "repo": "kokeb-labs-drivers/port-esp32",
+        "versions": []
+      },
+      "rtos": [
+        "freertos"
+      ],
+      "status": "supported",
+      "targets": [
+        "esp32",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2",
+        "esp32p4",
+        "esp32s2",
+        "esp32s3"
+      ]
+    },
+    {
+      "default_rtos": "none",
+      "family": "host",
+      "port": {
+        "name": "host",
+        "path": "components/lib/interfaces/host",
+        "repo": "kokeb-labs-platform/kb-core",
+        "versions": []
+      },
+      "rtos": [
+        "host",
+        "none"
+      ],
+      "status": "supported",
+      "targets": [
+        "host"
+      ]
+    },
+    {
+      "default_rtos": "freertos",
+      "family": "stm32",
+      "port": null,
+      "rtos": [
+        "freertos",
+        "none",
+        "threadx"
+      ],
+      "status": "planned",
+      "targets": [
+        "stm32"
+      ]
+    }
+  ],
+  "parts": [
+    "utils",
+    "rtos",
+    "interfaces",
+    "handlers"
+  ],
+  "rtos": [
+    {
+      "name": "freertos",
+      "status": "supported"
+    },
+    {
+      "name": "host",
+      "status": "supported"
+    },
+    {
+      "name": "none",
+      "status": "supported"
+    },
+    {
+      "name": "threadx",
+      "status": "planned"
+    }
+  ],
+  "schema": 1
+}

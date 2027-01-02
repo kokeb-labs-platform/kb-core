@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "configurator" / "tools")]
 from jsonschema_lite import validate  # noqa: E402
 from kb import semver  # noqa: E402
+from kb.compat import in_range, parse_range, parse_ranges  # noqa: E402, F401
 
 KB_CORE = "kokeb-labs-platform/kb-core"
 LOCK = "components/drivers/drivers.lock.yml"
@@ -60,35 +61,11 @@ def must(*argv: str, cwd: Path = ROOT) -> str:
 # -- Ranges ----------------------------------------------------------------------------------------------------------
 
 
-def parse_range(text: str) -> tuple[str, str]:
-    """(lower, upper) of ">=LOWER <UPPER"; ValueError unless UPPER is the next breaking version after LOWER."""
-    m = re.fullmatch(r">=(\S+) <(\S+)", text)
-    low = semver.parse_version(m.group(1)) if m else None
-    if low is None:
-        raise ValueError(f"not a range '>=X.Y.Z[-rc.N] <X.Y.Z': {text!r}")
-    breaking = f"0.{low[1] + 1}.0" if low[0] == 0 else f"{low[0] + 1}.0.0"
-    if m.group(2) != breaking:
-        raise ValueError(f"{text!r} must end at the next breaking version, <{breaking}")
-    return m.group(1), breaking
-
-
-def in_range(version: str, text: str) -> bool:
-    """True when the version is in the range. A candidate of the upper end is outside: 0.2.0-rc.1 is already 0.2."""
-    low, high = parse_range(text)
-    v = semver.parse_version(version)
-    return v is not None and v >= semver.parse_version(low) and v[:3] < semver.parse_version(high)[:3]
-
-
 def read_ranges(root: Path) -> dict[str, str]:
-    ranges = {}
-    for line in (root / RANGES).read_text().partition("\nranges:\n")[2].splitlines():
-        m = re.fullmatch(r'  ([a-z][a-z0-9_]*): "([^"]+)"', line)
-        if m is None or m.group(1) in ranges:
-            raise CompatError(f"{RANGES}: cannot read {line!r}")
-        ranges[m.group(1)] = m.group(2)
-    if not ranges:
-        raise CompatError(f"{RANGES}: no ranges")
-    return ranges
+    try:
+        return parse_ranges((root / RANGES).read_text())
+    except ValueError as e:
+        raise CompatError(f"{RANGES}: {e}") from None
 
 
 def read_lock(text: str) -> dict[str, dict[str, str]]:

@@ -87,6 +87,8 @@
       lines.push('drivers:');
       for (const d of kbImg.drivers.slice().sort((a, b) => (a.name < b.name ? -1 : 1))) lines.push(`  - ${yamlFlow(d)}`);
     }
+    const overrides = (kbImg.overrides || []).map((o) => `  - {driver: ${o.driver}, version: ${yamlScalar(o.version)}, reason: ${JSON.stringify(o.reason)}}`);
+    if (overrides.length) lines.push('overrides:', ...overrides);
     const ids = Object.keys(kbImg.buses);
     if (!ids.length) lines.push('buses: {}');
     else {
@@ -241,16 +243,17 @@
   function statusReport(name, res) {
     const lines = [`# Status of the image ${name}`, '', '## Tested version set', ''];
     if (res.resolved.tested_sets.length) lines.push(`Tested: this combination is in ${res.resolved.tested_sets.join(', ')}.`);
+    else if (res.resolved.shipped_set) lines.push(res.resolved.shipped_set);
     else lines.push('**Untested combination.** No tested version set holds exactly these versions on this MCU, target and RTOS.');
     lines.push('', '## Known vulnerabilities', '', '| Component | Version | Scan |', '| --- | --- | --- |');
     for (const r of rows(res)) {
       const scan = r.osv ? `${r.osv.scanned_at}, ${r.osv.database}: ${r.osv.findings.length ? r.osv.findings.map((f) => `${f.id} (${f.severity})`).join(', ') : 'no known vulnerabilities'}` : 'not scanned';
       lines.push(`| ${mdCell(r.name)} | ${mdCell(r.version)} | ${mdCell(scan)} |`);
     }
-    lines.push('', '## Compatibility rows', '', '| Driver | Version | Kind | Bus used | Buses | MCUs | Peripheral | kb-core min | Needs owner task |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+    lines.push('', '## Compatibility rows', '', '| Driver | Version | Kind | Bus used | Buses | MCUs | Peripheral | kb-core min | Needs owner task | With this kb-core |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
     for (const r of rows(res).filter((x) => x.c)) {
       const { c } = r;
-      lines.push(`| ${c.d.name} | ${c.v.version} | ${c.v.kind} | ${c.sel.via} on ${c.sel.bus} | ${c.v.bus.join(', ')} | ${c.v.mcus.join(', ')} | ${c.v.peripheral || '-'} | ${c.v.kb_core_min || '-'} | ${c.d.requires_owner ? 'yes' : 'no'} |`);
+      lines.push(`| ${c.d.name} | ${c.v.version} | ${c.v.kind} | ${c.sel.via} on ${c.sel.bus} | ${c.v.bus.join(', ')} | ${c.v.mcus.join(', ')} | ${c.v.peripheral || '-'} | ${c.v.kb_core_min || '-'} | ${c.d.requires_owner ? 'yes' : 'no'} | ${c.compat ? KB.compat.STATES[c.compat.state].text : '-'} |`);
     }
     lines.push('', '## Findings', '');
     if (!res.findings.length) lines.push('None.');

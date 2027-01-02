@@ -243,11 +243,11 @@ details.advanced[open] > summary { margin-bottom: 12px; }
 
 .empty-note { color: var(--muted); margin: 0; }
 .table-wrap { overflow-x: auto; margin: 0 0 16px; }
-table.assign select { max-width: 220px; }
 table.assign { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0; }
 table.assign th, table.assign td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 table.assign th { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-table.assign select { min-width: 110px; }
+table.assign select { min-width: 110px; max-width: 220px; }
+table.assign select, .override input { width: 100%; }
 .check { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 

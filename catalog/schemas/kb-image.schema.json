@@ -18,6 +18,20 @@
         "language": {"$ref": "#/$defs/language"},
         "rtos": {"$ref": "#/$defs/rtos"},
         "drivers": {"$ref": "#/$defs/drivers"},
+        "overrides": {
+          "type": "array",
+          "description": "Driver versions to use although the selected kb-core refuses them (KB-RES-034, ADR-0045). Each names one driver, one exact version and a reason; the lock copies the reason",
+          "items": {
+            "type": "object",
+            "required": ["driver", "version", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "driver": {"type": "string"},
+              "version": {"type": "string"},
+              "reason": {"type": "string", "pattern": "^(?=.*[^ ]).{1,300}$"}
+            }
+          }
+        },
         "buses": {
           "type": "object",
           "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,31}$"},

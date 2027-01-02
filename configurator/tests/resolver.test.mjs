@@ -83,10 +83,11 @@ test('every site code in the specification is exercised, and none is used unspec
     const v = json(join(own, f));
     for (const c of [...v.expect.errors, ...v.expect.warnings, ...(v.expect.infos || [])]) seen.add(c);
   }
-  const extra = new Set(['CFG-BUS-013', 'CFG-GPIO-003', 'CFG-DRV-012', 'CFG-PORT-004']); // unit tests below and the sample catalogue
+  const extra = new Set(['CFG-BUS-013', 'CFG-GPIO-003', 'CFG-DRV-012', 'CFG-PORT-004',
+    'CFG-DRV-020', 'CFG-DRV-021', 'CFG-DRV-022', 'CFG-DRV-023', 'CFG-DRV-024', 'CFG-SET-003']); // unit tests below and the sample catalogue
   assert.deepEqual(codes.filter((c) => !seen.has(c) && !extra.has(c)), []);
   assert.deepEqual([...seen].filter((c) => !codes.includes(c)), [], 'codes used but not specified');
-  const src = readFileSync(join(root, 'js', 'resolver.js'), 'utf8');
+  const src = ['resolver.js', 'compat.js'].map((f) => readFileSync(join(root, 'js', f), 'utf8')).join();
   const inCode = new Set([...src.matchAll(/'(CFG-[A-Z]+-\d{3})'/g)].map((m) => m[1]));
   assert.deepEqual([...inCode].filter((c) => !codes.includes(c)), [], 'codes in resolver.js but not specified');
   for (const [site, kb] of Object.entries(ctx.KB.resolver.MIRRORS)) {
@@ -139,6 +140,52 @@ test('an older kb-core release gives its own driver pins, on the page and in the
   // A release that does not pin the driver has no pin; without recorded pins the catalogue-wide pin applies.
   assert.equal(pinOf({ kb_core: { releases: [{ version: '1.0.0', pins: {} }] } }, '1.0.0', { name: 'x', pinned: '2.0.0' }), null);
   assert.equal(pinOf({ kb_core: { releases: [{ version: '1.0.0' }] } }, '1.0.0', { name: 'x', pinned: '2.0.0' }), '2.0.0');
+});
+
+test('the page shows each driver state and the override, as the shared resolver decides them (ADR-0045)', () => {
+  const cat = JSON.parse(JSON.stringify(ctx.KB_CATALOG));
+  const kb = cat.kb_core.releases.find((r) => r.version === '0.1.0-rc.6');
+  const pins = kb.pins;
+  const run = (name, version, override) => {
+    const image = { image: 'x', kb_core: kb.version, port: null, mcu: { family: 'host', target: 'host', board: null }, rtos: 'host',
+      drivers: [{ name, version, via: 'i2c', bus: 'i2c0', ...(override ? { override } : {}) }], buses: { i2c0: { model: 'guarded' } } };
+    const r = ctx.KB.shared.run(cat, image);
+    const codes = r.findings.filter((f) => /^CFG-(DRV|SET)|^KB-RES/.test(f.code)).map((f) => f.code);
+    return { codes, files: ctx.KB.generate.generate(cat, image, r), lock: r.shared.lock, ok: r.ok };
+  };
+  const text = (r, id) => r.files.files.find((f) => f.id === id).text;
+  // rc.6 was released before the ranges: its pin only.
+  const shipped = run('se05x', pins.se05x);
+  assert.deepEqual([...shipped.codes], ['CFG-SET-003']);
+  assert.match(text(shipped, 'status'), /shipped with[^]*\| shipped \|/);
+  const refused = run('se05x', '0.1.0-rc.3');
+  assert.deepEqual([...refused.codes], ['CFG-DRV-020', 'CFG-SET-001']);
+  assert.equal(refused.files.ready, false);
+  const overridden = run('se05x', '0.1.0-rc.3', 'Needed for "T=1": tested on our bench');
+  assert.deepEqual([...overridden.codes], ['CFG-DRV-022', 'CFG-SET-001']);
+  assert.equal(overridden.ok, true);
+  assert.equal(overridden.lock.drivers[0].compat.override, 'Needed for "T=1": tested on our bench');
+  // The reason survives kb-image.yml and the lock, and stays out of the share link.
+  const image = ctx.KB.project.parseYaml(text(overridden, 'image'));
+  for (const source of [image, ctx.KB.project.imageFromLock(overridden.lock)]) {
+    assert.equal(ctx.KB.project.toSelection(cat, source, null).selection.drivers[0].override, 'Needed for "T=1": tested on our bench');
+  }
+  const { selection } = ctx.KB.project.toSelection(cat, image, null);
+  assert.ok(!ctx.KB.state.encode(selection).includes('bench'));
+  image.drivers[0].version = pins.se05x;
+  const other = ctx.KB.project.toSelection(cat, image, null);
+  assert.equal(other.selection.drivers[0].override, undefined);
+  assert.match(other.notes.join(), /override of se05x/);
+  // A release with ranges: untested, verified since, and a driver without a range.
+  kb.ranges = { se05x: '>=0.1.0-rc.2 <0.2.0' };
+  kb.compat = {};
+  assert.deepEqual([...run('se05x', '0.1.0-rc.3').codes], ['CFG-DRV-021', 'CFG-SET-001']);
+  kb.compat = { se05x: { '0.1.0-rc.3': { result: 'pass', run: 'https://example.invalid/1', sha256: 'a'.repeat(64) } } };
+  assert.deepEqual([...run('se05x', '0.1.0-rc.3').codes], ['CFG-SET-001', 'CFG-DRV-023']);
+  const other1 = cat.drivers.find((d) => d.name === 'bmp581').versions.find((v) => v.version !== pins.bmp581);
+  const undeclared = run('bmp581', other1.version);
+  assert.deepEqual([...undeclared.codes], ['CFG-SET-001', 'CFG-DRV-024']);
+  assert.equal(undeclared.ok, true);
 });
 
 test('address assignment search', () => {

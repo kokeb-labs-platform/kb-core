@@ -1,0 +1,30 @@
+{
+  "catalog": "catalogs/driver-compat.json",
+  "description": "The overrides are a list.",
+  "expect": {
+    "errors": [
+      {
+        "code": "KB-RES-001",
+        "subject": "overrides"
+      }
+    ],
+    "ok": false,
+    "warnings": []
+  },
+  "image": {
+    "drivers": [
+      "bmp581"
+    ],
+    "image": "compat",
+    "kb_core": {
+      "version": "0.5.0"
+    },
+    "mcu": {
+      "family": "host"
+    },
+    "overrides": {
+      "bmp581": "x"
+    },
+    "schema": 1
+  }
+}

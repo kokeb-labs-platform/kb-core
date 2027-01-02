@@ -43,6 +43,9 @@ Every part that may be assembled, at every selectable version:
   file's `bindings` map.
 - Optional on a kb-core version: `pins`, the driver pins of that version's own `drivers.lock.yml` (driver name to
   version), read at its tag. The driver's `pinned` is the pin of the kb-core the catalogue was built from.
+- Optional on a kb-core version: `ranges`, the driver versions each handler supports (`handler-ranges.yml` at its tag),
+  and `compat`, the last compatibility record of each tested driver version (`result`, `run`, `sha256`), read from
+  `catalog/compat/` of the checkout the catalogue is built from. See [Driver compatibility](#driver-compatibility).
 - Optional on any version: `osv`, its known-vulnerability scan (`scanned_at`, `database`, `findings`); on a kb-core
   version: `bindings`, the drivers it has a handler binding for. The resolver reads neither; `kb sbom` and the site
   report the scans.
@@ -66,6 +69,8 @@ drivers:
 buses:
   i2c0: {model: guarded, devices: [pcal9555]}
   spi1: {model: owner, devices: [tmc5160]}   # kind from the name, or kind: spi
+overrides:                        # optional: use a version this kb-core refuses
+  - {driver: tmc5160, version: 0.1.0-rc.2, reason: "Why it is safe here, in one line."}
 ```
 
 ## Rules
@@ -86,6 +91,7 @@ warnings are sorted by code, then subject.
 | `mcu.target`, `mcu.port.version`, `rtos` | strings when present | `KB-RES-001`, the path |
 | `drivers[i]` | a name, or `{name, version?}` with strings | `KB-RES-001`, `drivers[i]` or `drivers[i].name` |
 | `buses.<name>` | name `[a-z][a-z0-9_]{0,31}`; `{model, devices, kind?}`; devices are strings | `KB-RES-001`, the path |
+| `overrides[i]` | `{driver, version, reason}`, all three, one per driver; `reason` is one line of 1 to 300 characters, not blank | `KB-RES-001`, `overrides[i]` or the field's path |
 | `language` | `{standard, compilers?}`: 17, 20, 23 or 26; `compilers`: `gcc`, `clang`, `msvc`, `arm_gcc`, `esp_idf` | `KB-RES-001`, `KB-RES-022` |
 
 ### Semantics
@@ -121,6 +127,34 @@ warnings are sorted by code, then subject.
    `null`. A driver named **without** a version whose default does not fit takes that alternative instead and warns
    `KB-RES-W04` (with the same `alternative`); only when nothing fits is it an error. A part with no language block
    is read as C++20 with the KB-CPP20 compiler floors. Compiler versions are quoted strings such as `"12.2"`.
+
+8. **Driver compatibility**, subject the driver name: the state of each driver version with the selected kb-core, below.
+
+### Driver compatibility
+
+[ADR-0045](../adr/ADR-0045-driver-compatibility-after-release.md): a kb-core release is a tested default. The first rule
+that applies gives the state (`state` in `tools/kb/compat.py`, `compatOf` in `configurator/resolver.mjs`):
+
+| # | The driver version | State in the lock | Result |
+| --- | --- | --- | --- |
+| 1 | is the pin of that kb-core | `shipped` | accepted |
+| 2 | has a last record that failed | `refused` | `KB-RES-034` |
+| 3 | is not the pin, and that kb-core has no `ranges` (v0.1.0-rc.6 and older: the pin only) | `refused` | `KB-RES-034` |
+| 4 | belongs to a driver for which that kb-core has no range (or, without `ranges`, no pin) | `undeclared` | accepted, as before ADR-0045; `kb resolve` prints a note |
+| 5 | is outside the range | `refused` | `KB-RES-034` |
+| 6 | is in the range, and its last record passed in a workflow run | `verified` | accepted; `kb resolve` prints a note |
+| 7 | is in the range, without such a record (none, `incomplete`, or made by hand) | `untested` | accepted, `KB-RES-W05` |
+
+- A range `>=LOWER <UPPER` leaves out the candidates of `UPPER`: `<0.2.0` refuses 0.2.0-rc.1.
+- **Override.** `overrides` in the image names the driver, the exact version and a reason. The refused version is then
+  accepted with `KB-RES-W06`, and the lock keeps the state `refused` with the reason. An override of another version,
+  or of
+  a version that is not refused, does nothing and warns `KB-RES-W07`.
+- **Lock.** Each driver gets `compat`: `state`, `record` (the SHA-256 of the record that decided it, else `null`; of the
+  record's JSON with sorted keys and no spaces) and `override` when one was used.
+- A kb-core entry without `pins` (an older catalogue) gives no state, and the lock has no `compat`.
+- Records are per driver. Several verified drivers were not tested together.
+- A schema-2 image takes only kb-core's own pins ([Image and lock](image-lock.md)), so it has no states.
 
 ### Versions
 
@@ -191,11 +225,14 @@ while planning; the result is the same rows, codes, new image, lock and report b
    the first that passes the gates is taken; each newer one that fails is recorded as *held back* with the code of
    its first failing gate. No candidate: the current version stays.
 5. **Driver gates**, in this order, the resolver's own rules: MCU family (`KB-RES-013`), `kb_core_min` against the
-   new kb-core (`KB-RES-014`), a `requires_owner` chip on a guarded bus (`KB-RES-018`), the bus kind in use
+   new kb-core (`KB-RES-014`), a version the new kb-core refuses and the image does not override (`KB-RES-034`), a
+   `requires_owner` chip on a guarded bus (`KB-RES-018`), the bus kind in use
    (`KB-RES-019`), and, when the image has a `language` block, its standard and compilers (`KB-RES-024`,
    `KB-RES-025`; kb-core's candidates pass this gate too).
 6. **New image.** The image with every version explicit (kb-core, an extracted port, each driver, drivers sorted by
-   name), everything else unchanged; it is resolved again and its lock and files are the plan's. Its warnings
+   name), everything else unchanged, except that an override no longer needed is removed. When the new kb-core refuses the
+   version a driver would stay at, the driver takes that kb-core's own pin, a release candidate or an older version
+   too; it is resolved again and its lock and files are the plan's. Its warnings
    (`KB-RES-W01`, `KB-RES-W03`) join the plan's.
 7. **Rows**, one per component (kb-core, an extracted port, each driver): `from` and `to` with their kinds,
    `change` (`none`, `major`, `minor`, `patch`, `prerelease` when only the rc number or the kind changes, or
@@ -249,9 +286,13 @@ changes with their release pages, held-back versions, fixed and remaining vulner
 | `KB-RES-031` | Availability only: the driver needs a peripheral the target does not offer |
 | `KB-RES-032` | Availability only: the driver needs a bus the target does not offer |
 | `KB-RES-033` | Availability only: the driver needs another RTOS |
+| `KB-RES-034` | The selected kb-core refuses the driver version: out of its range, or its test failed |
 | `KB-RES-W01` | A release-candidate pin is selected |
 | `KB-RES-W03` | kb-core is an unreleased development revision |
 | `KB-RES-W04` | An older driver version is used: the default one needs a newer C++ standard or compiler |
+| `KB-RES-W05` | The driver version is untested with the selected kb-core |
+| `KB-RES-W06` | A refused driver version is used: the image overrides it |
+| `KB-RES-W07` | An override without effect: another version is selected, or kb-core does not refuse it |
 
 ### Upgrade codes
 

@@ -425,7 +425,7 @@
       const d = drivers.get(s.name);
       const u = unavail.get(s.name);
       return h('li', { class: 'tray-chip' + (u ? ' bad' : ''), title: u ? u.reason : `${s.name} on ${s.bus}` },
-        h('strong', { text: d ? d.chip : s.name }), h('span', { class: 'sub', text: s.bus }),
+        h('strong', { text: d ? d.chip : s.name }), h('span', { class: 'sub', text: s.bus }), compat('badge', s),
         u ? h('span', { class: 'badge warn', text: 'unavailable' }) : null,
         h('button', { type: 'button', class: 'ghost', id: 'tray-rm-' + s.name, 'aria-label': `Remove ${d ? d.chip : s.name}`, text: '×',
           onclick: () => toggleDriver(d || { name: s.name, chip: s.name }) }));
@@ -570,6 +570,11 @@
     return ids.map((id) => h('option', { value: id, selected: id === current, text: id + (ids.indexOf(id) >= n ? ' (not on this target)' : '') }));
   }
 
+  // The driver states of js/compat.js, which loads later.
+  function compat(what, s, ...rest) {
+    return KB.compat ? KB.compat[what](catalog.kb_core.releases.find((r) => r.version === image.kb_core), s, ...rest) : null;
+  }
+
   function renderAssign() {
     const box = $('assign');
     if (!image.drivers.length) {
@@ -585,21 +590,23 @@
         h('td', {}, h('label', { class: 'visually-hidden', for: 'ver-' + s.name, text: `Version of ${s.name}` }),
           h('select', { id: 'ver-' + s.name, onchange: (e) => {
             s.version = e.target.value;
+            delete s.override; // it names one version
             const nv = d && d.versions.find((x) => x.version === s.version);
             if (nv && !nv.bus.includes(s.via)) { s.via = defaultVia(nv); s.bus = defaultBus(s.via, s); }
             update();
-          } }, d ? visibleVersions(d.versions, s.version).map((x) => h('option', { value: x.version, selected: x.version === s.version, text: verText(x) }))
+          } }, d ? visibleVersions(d.versions, s.version).map((x) => h('option', { value: x.version, selected: x.version === s.version, text: verText(x) + (compat('label', { ...s, version: x.version }) || '') }))
             : h('option', { value: s.version, text: s.version }))),
         h('td', {}, h('label', { class: 'visually-hidden', for: 'via-' + s.name, text: `Bus kind of ${s.name}` }),
           h('select', { id: 'via-' + s.name, disabled: vias.length < 2, onchange: (e) => { s.via = e.target.value; s.bus = defaultBus(s.via, s); update(); } },
             vias.map((b) => h('option', { value: b, selected: b === s.via, text: (kinds[b] && kinds[b].label) || b })))),
         h('td', {}, h('label', { class: 'visually-hidden', for: 'bus-' + s.name, text: `Bus of ${s.name}` }),
           h('select', { id: 'bus-' + s.name, onchange: (e) => { s.bus = e.target.value; update(); } }, busOptions(s.via, s.bus))),
-        h('td', {}, d && d.requires_owner ? h('span', { class: 'badge muted', text: 'owner task only' }) : h('span', { class: 'sub', text: 'either model' })));
+        h('td', {}, d && d.requires_owner ? h('span', { class: 'badge muted', text: 'owner task only' }) : h('span', { class: 'sub', text: 'either model' })),
+        h('td', {}, compat('badge', s), compat('reason', s, update)));
     });
     box.replaceChildren(h('div', { class: 'table-wrap' }, h('table', { class: 'assign' },
       h('caption', { class: 'visually-hidden', text: 'Bus of each selected driver' }),
-      h('thead', {}, h('tr', {}, ['Driver', 'Version', 'Talks over', 'Bus', 'Handler'].map((t) => h('th', { scope: 'col', text: t })))),
+      h('thead', {}, h('tr', {}, ['Driver', 'Version', 'Talks over', 'Bus', 'Handler', 'With this kb-core'].map((t) => h('th', { scope: 'col', text: t })))),
       h('tbody', {}, rows))));
   }
 
@@ -818,6 +825,6 @@
   }
 
   // The page renders at once with the site checks; js/boot.mjs adds the shared resolver and asks for a refresh.
-  KB.ui = { refresh: () => update(false) };
+  KB.ui = { h, refresh: () => update(false) };
   init();
 })(globalThis);

@@ -1,0 +1,42 @@
+{
+  "catalog": "catalogs/driver-compat.json",
+  "description": "An override names one exact version: another version stays refused.",
+  "expect": {
+    "errors": [
+      {
+        "code": "KB-RES-034",
+        "subject": "bmp581"
+      }
+    ],
+    "ok": false,
+    "warnings": [
+      {
+        "code": "KB-RES-W07",
+        "subject": "bmp581"
+      }
+    ]
+  },
+  "image": {
+    "drivers": [
+      {
+        "name": "bmp581",
+        "version": "0.3.0"
+      }
+    ],
+    "image": "compat",
+    "kb_core": {
+      "version": "0.5.0"
+    },
+    "mcu": {
+      "family": "host"
+    },
+    "overrides": [
+      {
+        "driver": "bmp581",
+        "reason": "Bench-tested on our board, report 12.",
+        "version": "0.2.3"
+      }
+    ],
+    "schema": 1
+  }
+}

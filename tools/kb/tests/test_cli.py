@@ -64,6 +64,17 @@ class CliTest(unittest.TestCase):
             self.assertEqual(out, fh.read())
         return os.path.join(out_dir, "kb-image.lock.yml")
 
+    def test_resolve_prints_a_note_for_verified_and_undeclared_drivers(self):
+        cat = os.path.join(common.VECTORS, "catalogs", "driver-compat.json")
+        image = {"schema": 1, "kb_core": {"version": "0.5.0"}, "mcu": {"family": "host"},
+                 "drivers": [{"name": "bmp581", "version": "0.2.1"}, {"name": "pcal9555", "version": "0.2.0"}, "tmc5160"]}
+        code, _, err = self.run_cli("resolve", self.path("image.json", json.dumps(image)), "--catalog", cat)
+        self.assertEqual(code, 0, err)
+        notes = [line for line in err.splitlines() if line.startswith("note:")]
+        self.assertEqual(len(notes), 2, err)
+        self.assertIn("bmp581 0.2.1", notes[0])
+        self.assertIn("pcal9555 0.2.0", notes[1])
+
     def test_resolve_failure(self):
         image = self.path("bad.json", json.dumps({"schema": 1, "kb_core": {"version": "0.4.0"},
                                                   "mcu": {"family": "host"}, "drivers": ["ws2812_rmt"]}))
